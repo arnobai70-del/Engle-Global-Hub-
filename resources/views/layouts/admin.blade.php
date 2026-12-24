@@ -527,7 +527,7 @@
                 @endcan
             </div>
 
-            @canany(['student-enquiries.view', 'student-applications.view', 'courses.view', 'appointments.view', 'payments.view'])
+            @canany(['student-enquiries.view', 'student-applications.view', 'courses.view', 'appointments.view'])
                 <div class="admin-nav-section">
                     <span class="admin-nav-title">SINGAPORE CONSULTANCY</span>
 
@@ -593,14 +593,28 @@
                             <span>Appointments</span>
                         </a>
                     @endcan
+                </div>
+            @endcanany
+
+            @canany(['billing.view', 'payments.view'])
+                <div class="admin-nav-section">
+                    <span class="admin-nav-title">{{ __('FINANCE') }}</span>
+
+                    @can('billing.view')
+                        <a href="{{ route('admin.billing.index', 'quotations') }}" class="admin-nav-link {{ request()->routeIs('admin.billing.*') && request()->route('type') === 'quotations' ? 'active' : '' }}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h6M9 15h4"/></svg>
+                            <span>{{ __('Quotations') }}</span>
+                        </a>
+                        <a href="{{ route('admin.billing.index', 'invoices') }}" class="admin-nav-link {{ request()->routeIs('admin.billing.*') && request()->route('type') === 'invoices' ? 'active' : '' }}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+                            <span>{{ __('Invoices') }}</span>
+                        </a>
+                    @endcan
 
                     @can('payments.view')
-                        <a
-                            href="{{ route('admin.payments.index') }}"
-                            class="admin-nav-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}"
-                        >
+                        <a href="{{ route('admin.payments.index') }}" class="admin-nav-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg>
-                            <span>Payments</span>
+                            <span>{{ __('Payments') }}</span>
                         </a>
                     @endcan
                 </div>

@@ -16,6 +16,7 @@
 <dt>Message</dt><dd class="stu-notes">{{ $enquiry->message ?: 'None' }}</dd>
 <dt>Consent recorded</dt><dd>{{ $enquiry->consented_at->format('Y-m-d H:i') }}</dd>
 </dl></div>
+@include('admin.billing.partials.source-panel', ['source' => $enquiry])
 @can('service-enquiries.manage')
 <div class="egh-card"><h2>Follow-up</h2>
 <p>"Confirmed by staff" is a manual record. Record it only after the booking or visa service is confirmed outside this system.</p>

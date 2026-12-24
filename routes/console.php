@@ -2,6 +2,7 @@
 
 use App\Models\ApiToken;
 use App\Services\Admin\LaunchChecklist;
+use App\Services\Consultancy\BookingSlots;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -10,6 +11,9 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Office time: a quotation is valid until the end of its last day in Dhaka.
+Schedule::command('app:expire-quotations')->dailyAt('00:10')->timezone(BookingSlots::OFFICE_TIMEZONE)->withoutOverlapping();
 
 /*
  * Housekeeping. Requires the server cron entry:

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\PaymentRecord;
 use App\Models\StudentApplication;
 use App\Services\Payments\PaymentRecorder;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +24,7 @@ class PaymentRecordController extends Controller
         $status = array_key_exists((string) $request->query('status'), PaymentRecord::STATUSES) ? (string) $request->query('status') : '';
 
         return view('admin.payments.index', [
-            'payments' => $this->visibleTo($request, PaymentRecord::query())
+            'payments' => PaymentRecord::query()->visibleToStaff($request->user())
                 ->with(['payable', 'recordedBy:id,name', 'verifiedBy:id,name'])
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
                 ->latest('id')->paginate(25)->withQueryString(),
@@ -68,7 +67,7 @@ class PaymentRecordController extends Controller
     {
         $this->authorizeView($request, $payment);
 
-        return view('admin.payments.show', ['payment' => $payment->load(['payable', 'recordedBy:id,name', 'verifiedBy:id,name'])]);
+        return view('admin.payments.show', ['payment' => $payment->load(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'moneyReceipt', 'invoice'])]);
     }
 
     public function receipt(Request $request, PaymentRecord $payment): StreamedResponse
@@ -107,24 +106,6 @@ class PaymentRecordController extends Controller
 
     private function authorizeView(Request $request, PaymentRecord $payment): void
     {
-        abort_unless($this->visibleTo($request, PaymentRecord::query())->whereKey($payment->getKey())->exists(), 403);
-    }
-
-    /**
-     * Staff who cannot see every application only see payments for the
-     * applications assigned to them.
-     *
-     * @param  Builder<PaymentRecord>  $query
-     * @return Builder<PaymentRecord>
-     */
-    private function visibleTo(Request $request, Builder $query): Builder
-    {
-        $user = $request->user();
-        if ($user->can('student-applications.view-all')) {
-            return $query;
-        }
-
-        return $query->where('payable_type', (new StudentApplication)->getMorphClass())
-            ->whereIn('payable_id', StudentApplication::query()->where('assigned_consultant_id', $user->getKey())->select('id'));
+        abort_unless(PaymentRecord::query()->visibleToStaff($request->user())->whereKey($payment->getKey())->exists(), 403);
     }
 }

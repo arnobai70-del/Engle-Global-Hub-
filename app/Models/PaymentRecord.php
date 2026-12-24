@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
@@ -48,7 +50,7 @@ class PaymentRecord extends Model
     /** @var list<string> */
     protected $fillable = [
         'reference', 'payable_type', 'payable_id', 'amount', 'currency', 'method',
-        'paid_on', 'payer_reference', 'purpose', 'receipt_path', 'receipt_mime', 'recorded_by_user_id',
+        'paid_on', 'payer_reference', 'purpose', 'receipt_path', 'receipt_mime', 'recorded_by_user_id', 'invoice_id',
     ];
 
     /** @var list<string> */
@@ -63,6 +65,37 @@ class PaymentRecord extends Model
     public function payable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /** The invoice this payment is for. Older payments may have none. */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(BillingDocument::class, 'invoice_id');
+    }
+
+    /** @return HasOne<MoneyReceipt, $this> */
+    public function moneyReceipt(): HasOne
+    {
+        return $this->hasOne(MoneyReceipt::class);
+    }
+
+    public function methodLabel(): string
+    {
+        return self::METHODS[$this->method] ?? $this->method;
+    }
+
+    /**
+     * Staff who cannot see every application only see payments for the
+     * applications assigned to them.
+     *
+     * @param  Builder<PaymentRecord>  $query
+     */
+    public function scopeVisibleToStaff(Builder $query, User $user): void
+    {
+        if (! $user->can('student-applications.view-all')) {
+            $query->where('payable_type', (new StudentApplication)->getMorphClass())
+                ->whereIn('payable_id', StudentApplication::query()->where('assigned_consultant_id', $user->getKey())->select('id'));
+        }
     }
 
     public function recordedBy(): BelongsTo
@@ -87,6 +120,7 @@ class PaymentRecord extends Model
         return match (true) {
             $payable instanceof StudentApplication => 'Student application '.$payable->reference,
             $payable instanceof ServiceEnquiry => 'Service enquiry '.$payable->reference,
+            $payable instanceof BillingDocument => 'Invoice '.$payable->displayNumber(),
             $payable instanceof FlightEnquiry => 'Flight enquiry '.$payable->reference,
             default => 'Unlinked',
         };

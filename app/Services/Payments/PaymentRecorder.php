@@ -6,6 +6,7 @@ use App\Models\Currency;
 use App\Models\PaymentRecord;
 use App\Models\User;
 use App\Services\ActivityRecorder;
+use App\Services\Billing\MoneyReceiptIssuer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class PaymentRecorder
     /** @var array<string, string> */
     private const RECEIPT_TYPES = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
 
-    public function __construct(private ActivityRecorder $activity) {}
+    public function __construct(private ActivityRecorder $activity, private MoneyReceiptIssuer $receipts) {}
 
     /**
      * @return list<string>
@@ -104,6 +105,10 @@ class PaymentRecorder
         }
 
         DB::transaction(function () use ($payment, $status, $actor, $note): void {
+            // Two people may review at the same moment; only the first decision counts.
+            if (PaymentRecord::query()->lockForUpdate()->findOrFail($payment->getKey())->status !== PaymentRecord::STATUS_PENDING) {
+                throw ValidationException::withMessages(['status' => 'This payment has already been reviewed.']);
+            }
             $payment->forceFill([
                 'status' => $status,
                 'verified_by_user_id' => $actor->getKey(),
@@ -111,6 +116,9 @@ class PaymentRecorder
                 'verification_note' => $note,
             ])->save();
             $this->activity->record($actor, 'payment.'.$status, $payment, ['reference' => $payment->reference]);
+            if ($status === PaymentRecord::STATUS_VERIFIED) {
+                $this->receipts->issue($payment, $actor);
+            }
         });
     }
 

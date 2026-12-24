@@ -65,6 +65,19 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Quotation, invoice and money receipt PDFs. Private: only streamed to
+         * staff with billing access and to the customer they belong to.
+         */
+        'billing_documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/billing-documents'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'legal_documents' => [
             'driver' => 'local',
             'root' => storage_path('app/private/legal-documents'),

@@ -5,7 +5,7 @@ Branch `feature/business-upgrade` (local only, not pushed, not deployed). Contin
 | # | Feature | Status |
 |---|---|---|
 | 1 | Two-factor authentication for staff | Done, tested |
-| 2 | Quotation, invoice and money receipt PDFs | Not started |
+| 2 | Quotation, invoice and money receipt PDFs | Done, tested |
 | 3 | Dues and refunds | Not started |
 | 4 | Online payment (SSLCommerz, bKash) | Not started |
 | 5 | Automatic backup | Not started |
@@ -25,3 +25,16 @@ Baseline before any change: 1109 tests passed.
 - `UserFactory` users have 2FA on by default; use `withoutTwoFactor()` for the other case.
 
 **Owner must do:** change the password of any starter account on the live site (Launch Checklist shows them in red). Every admin needs an authenticator app on the day of deployment.
+
+## 2. Quotations, invoices, money receipts
+
+- Quotations and invoices share one table (`billing_documents`) and one workflow class (`BillingDesk`). Money receipts are in `money_receipts`, one per verified payment.
+- A quotation gets its number when it is created, an invoice when it is issued, so deleted ideas leave no gaps. Nothing is ever deleted. The year in the number follows Dhaka time.
+- "Make invoice" produces a draft invoice, so staff can check it before issuing.
+- Reissuing cancels the old document, opens a corrected draft and moves the payments to the new invoice when that is issued.
+- Staff without `student-applications.view-all` see documents they made, those of their assigned applications and (with enquiry access) those of service enquiries.
+- New permissions: `billing.view`, `billing.manage` (admin, admission consultant, CRM staff), `billing.cancel` (admin).
+- PDFs use mPDF with Hind Siliguri (SIL Open Font Licence, in `resources/fonts`). Bengali and English quotation, invoice and receipt PDFs were opened and looked at. A PDF sent to a customer is kept on the private disk `billing_documents`.
+- Daily job `app:expire-quotations`. PDF making needs the PHP `gd` extension on the server.
+
+**Owner must do:** enter the trade licence number in Admin > Business facts; the PDFs leave it out while it is empty.

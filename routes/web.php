@@ -702,6 +702,7 @@ Route::get(
     ->name('flights.bookings.orders.attempts.confirmation.show');
 
 require __DIR__.'/admin-users-roles.php';
+require __DIR__.'/billing.php';
 
 Route::middleware(['auth', 'verified', 'role:admin|super-admin'])
     ->prefix('admin/institutions')->name('admin.institutions.')

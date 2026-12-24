@@ -104,6 +104,8 @@
 @can('payments.record')<a class="egh-button" href="{{ route('admin.payments.create', ['payable_type' => 'student_application', 'payable_id' => $application->id]) }}">Record offline payment</a>@endcan
 </div>
 
+@include('admin.billing.partials.source-panel', ['source' => $application])
+
 <div class="egh-card">
 <h2>Messages with the student</h2>
 <p>The student can read every message here. Use internal notes for staff-only information.</p>
