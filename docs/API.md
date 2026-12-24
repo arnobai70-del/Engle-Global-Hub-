@@ -25,7 +25,9 @@ Bearer tokens. Only accounts with a verified email can get one. Tokens expire af
 { "token_type": "Bearer", "access_token": "…", "expires_at": "2027-02-13T10:00:00+06:00" }
 ```
 
-Errors: `422` for wrong credentials or an unverified email, and `429` when rate-limited.
+Accounts with two-factor authentication must also send `two_factor_code`, the 6-digit code from the authenticator app. Without it the answer is `422` with an error on `two_factor_code`; ask for the code and send the request again. Staff who must use two-factor authentication but have not set it up cannot get a token, and their older tokens stop working.
+
+Errors: `422` for wrong credentials, an unverified email or a missing or wrong code, and `429` when rate-limited.
 
 Send the token on every other request:
 

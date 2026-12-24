@@ -29,7 +29,7 @@ class ApiAndPaymentReadinessTest extends TestCase
 
     private function student(string $email): array
     {
-        $user = User::factory()->create(['email' => $email, 'password' => 'Secret-pass-123', 'email_verified_at' => now()]);
+        $user = User::factory()->withoutTwoFactor()->create(['email' => $email, 'password' => 'Secret-pass-123', 'email_verified_at' => now()]);
         $user->assignRole('customer');
         $student = Student::query()->create(['first_name' => 'Api', 'last_name' => 'Student', 'email' => $email, 'reference_code' => 'EGH-ST-'.strtoupper(substr(md5($email), 0, 10)), 'status' => 'active']);
         $student->forceFill(['user_id' => $user->id])->save();

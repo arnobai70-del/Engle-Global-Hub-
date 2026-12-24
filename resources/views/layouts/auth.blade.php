@@ -167,7 +167,7 @@
                     </div>
                 @endif
 
-                @if (session('status') && session('status') !== 'verification-link-sent')
+                @if (session('status') && ! in_array(session('status'), ['verification-link-sent', 'two-factor-authentication-enabled', 'two-factor-authentication-confirmed', 'two-factor-authentication-disabled', 'recovery-codes-generated'], true))
                     <div class="auth-alert auth-alert-success" role="status">
                         {{ session('status') }}
                     </div>

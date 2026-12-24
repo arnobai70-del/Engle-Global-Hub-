@@ -11,16 +11,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'account_type'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /**
      * Roles that work in the admin panel, as a role-middleware string.
      */
     public const BACK_OFFICE_ROLES = 'super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager';
+
+    /**
+     * Anyone whose role holds one of these permissions handles money or accounts
+     * and must use two-factor authentication, as must every admin.
+     *
+     * @var list<string>
+     */
+    public const TWO_FACTOR_PERMISSIONS = [
+        'users.manage', 'roles.manage', 'payments.record', 'payments.verify',
+        'refunds.request', 'refunds.approve', 'refunds.pay',
+    ];
 
     /**
      * What a visitor said they are when signing up. It only chooses the welcome
@@ -35,7 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, HasRoles, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * Get the attributes that should be cast.
@@ -47,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -69,5 +82,18 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isBackOffice(): bool
     {
         return $this->hasAnyRole(explode('|', self::BACK_OFFICE_ROLES));
+    }
+
+    public function requiresTwoFactor(): bool
+    {
+        return $this->hasAnyRole(['super-admin', 'admin']) || $this->hasAnyPermission(self::TWO_FACTOR_PERMISSIONS);
+    }
+
+    /**
+     * True while two-factor authentication is required but not set up yet.
+     */
+    public function mustSetUpTwoFactor(): bool
+    {
+        return ! $this->hasEnabledTwoFactorAuthentication() && $this->requiresTwoFactor();
     }
 }

@@ -1,8 +1,7 @@
 <?php
 
 use App\Http\Controllers\AboutController;
-use App\Http\Controllers\Admin\LegalDocumentController as AdminLegalDocumentController;
-use App\Http\Controllers\LegalDocumentController;
+use App\Http\Controllers\Account\TwoFactorSetupController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AffiliateController;
 use App\Http\Controllers\Admin\AgentController;
@@ -28,6 +27,7 @@ use App\Http\Controllers\Admin\IntegrationController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\LanguagePageController;
 use App\Http\Controllers\Admin\LaunchChecklistController;
+use App\Http\Controllers\Admin\LegalDocumentController as AdminLegalDocumentController;
 use App\Http\Controllers\Admin\MasterDataPageController;
 use App\Http\Controllers\Admin\MediaAssetController;
 use App\Http\Controllers\Admin\MenuItemController;
@@ -81,6 +81,7 @@ use App\Http\Controllers\ForumController;
 use App\Http\Controllers\Hotel\HotelController;
 use App\Http\Controllers\Hotel\HotelSearchController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PublicFileController;
@@ -178,6 +179,11 @@ Route::get('/visa', VisaController::class)->middleware('feature:visa')->name('vi
 Route::get('/work-visa/apply', static fn () => redirect()->to(route('work-visa.index').'#quote-form', 301))
     ->middleware('feature:visa')
     ->name('work-visa.apply');
+
+// Two-factor setup. The page shows secrets, so the password is asked again first.
+Route::get('/account/two-factor', TwoFactorSetupController::class)
+    ->middleware(['auth', 'password.confirm'])
+    ->name('two-factor.setup');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 

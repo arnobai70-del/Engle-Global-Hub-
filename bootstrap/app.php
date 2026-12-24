@@ -6,6 +6,7 @@ use App\Http\Controllers\Visa\VisaController;
 use App\Http\Middleware\ApplyRedirects;
 use App\Http\Middleware\EnsureFeatureIsVisible;
 use App\Http\Middleware\RedirectWhenPageIsEmpty;
+use App\Http\Middleware\RequireTwoFactorSetup;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -54,6 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             SetLocale::class,
+            RequireTwoFactorSetup::class,
         ]);
 
         $middleware->alias([

@@ -222,6 +222,9 @@ php artisan app:production-readiness
 - It merges role permissions, so permissions granted on the live site are kept.
 - It adds missing countries without changing live ones.
 - It creates settings, team, destination and content records only when missing, always unpublished.
+- `ProductionSeeder` creates no login. On a new server, create the first super admin with `php artisan app:create-super-admin`; it asks for the password.
+- Staff who handle payments, refunds or users can only open the two-factor setup page until they have set it up. If somebody loses both phone and recovery codes, a super admin resets it on the user's page. If nobody can sign in, run `php artisan app:reset-two-factor person@example.com` on the server.
+- If a starter account from an older release still exists, the Launch Checklist shows a red "Starter accounts" row. Change that password straight away: it is public.
 - Never run `DatabaseSeeder` (it creates `test@example.com`), `HomepageContentSeeder` (it overwrites the live homepage), `CountrySeeder` or `CitySeeder` (they overwrite live edits).
 
 ## 6. Database migration risk review

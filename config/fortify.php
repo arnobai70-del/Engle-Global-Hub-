@@ -124,8 +124,10 @@ return [
     | - Password reset
     | - Email verification
     | - Profile information updates
+    | - Two-factor authentication (required for staff who handle money or
+    |   accounts, see App\Models\User::requiresTwoFactor)
     |
-    | Two-factor authentication and passkeys are intentionally deferred.
+    | Passkeys are intentionally deferred.
     |
     */
 
@@ -134,6 +136,10 @@ return [
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::updateProfileInformation(),
+        Features::twoFactorAuthentication([
+            'confirm' => true,
+            'confirmPassword' => true,
+        ]),
     ],
 
 ];

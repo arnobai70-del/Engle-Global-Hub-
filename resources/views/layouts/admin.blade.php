@@ -810,6 +810,8 @@
                     </div>
                 </div>
 
+                <a class="admin-topbar-link" href="{{ route('two-factor.setup') }}">2FA</a>
+
                 <a class="admin-topbar-link admin-topbar-site-link" href="{{ route('home') }}">View site</a>
 
                 <form method="POST" action="{{ route('logout') }}">

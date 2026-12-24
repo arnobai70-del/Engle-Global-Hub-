@@ -225,6 +225,16 @@
                                 &#128197;
                             </span>
                             <div>
+                                <strong>{{ __('Two-factor authentication') }}</strong>
+                                <span><a href="{{ route('two-factor.setup') }}">{{ auth()->user()->hasEnabledTwoFactorAuthentication() ? __('Two-factor authentication is on.') : __('Set up now') }}</a></span>
+                            </div>
+                        </div>
+
+                        <div class="egho-contact-row">
+                            <span class="egho-contact-icon" aria-hidden="true">
+                                &#128197;
+                            </span>
+                            <div>
                                 <strong>Verified On</strong>
                                 <span>
                                     {{

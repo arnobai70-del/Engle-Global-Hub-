@@ -93,7 +93,7 @@ class AppServiceProvider extends ServiceProvider
 
             $token = ApiToken::findValid($plain);
             $user = $token?->user;
-            if ($token === null || $user === null || ! $user->hasVerifiedEmail()) {
+            if ($token === null || $user === null || ! $user->hasVerifiedEmail() || $user->mustSetUpTwoFactor()) {
                 return null;
             }
 

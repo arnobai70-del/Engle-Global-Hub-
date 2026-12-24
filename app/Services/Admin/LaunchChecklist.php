@@ -9,6 +9,7 @@ use App\Models\Institution;
 use App\Models\MediaAsset;
 use App\Models\StudyDestination;
 use App\Models\TeamMember;
+use App\Models\User;
 use App\Services\Content\PageContent;
 use App\Services\Content\PublicPageAvailability;
 use App\Services\Integrations\IntegrationRegistry;
@@ -17,7 +18,9 @@ use App\Services\PhoneNumber;
 use App\Services\SettingService;
 use App\Services\SiteFacts;
 use App\Services\System\ProductionReadiness;
+use Database\Seeders\LoginAccountSeeder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Throwable;
 
 /**
@@ -251,6 +254,9 @@ class LaunchChecklist
             default => $this->item('Scheduler', self::GREEN, 'Last run '.now()->createFromTimestamp($lastRun)->diffForHumans().'.', null),
         };
 
+        $items[] = $this->starterAccounts();
+        $items[] = $this->staffTwoFactor();
+
         $passed = 0;
         foreach ($this->safely(fn (): array => $this->readiness->checks(), []) as $check) {
             if (in_array($check['label'], self::READINESS_SHOWN_ELSEWHERE, true)) {
@@ -266,6 +272,35 @@ class LaunchChecklist
         $items[] = $this->item('Other production checks', self::GREEN, $passed.' check(s) passed (php artisan app:production-readiness).', null);
 
         return $items;
+    }
+
+    /**
+     * The starter logins have passwords that anyone can read in the public repository.
+     *
+     * @return array{label: string, status: string, detail: string, url: string|null}
+     */
+    private function starterAccounts(): array
+    {
+        $exposed = $this->safely(fn (): array => array_keys(array_filter(
+            array_column(LoginAccountSeeder::ACCOUNTS, 'password', 'email'),
+            fn (string $password, string $email): bool => ($hash = User::query()->where('email', $email)->value('password')) !== null && Hash::check($password, $hash),
+            ARRAY_FILTER_USE_BOTH,
+        )), []);
+
+        return $exposed === []
+            ? $this->item('Starter accounts', self::GREEN, 'No starter account uses its public starter password.', $this->route('admin.users.index'))
+            : $this->item('Starter accounts', self::RED, implode(', ', $exposed).' still uses the starter password published in the repository. Change the password now, or delete the account.', $this->route('admin.users.index'));
+    }
+
+    /** @return array{label: string, status: string, detail: string, url: string|null} */
+    private function staffTwoFactor(): array
+    {
+        $waiting = $this->count(fn (): int => User::query()->whereNull('two_factor_confirmed_at')->whereHas('roles', fn ($query) => $query->where('name', '!=', 'customer'))
+            ->with(['roles.permissions', 'permissions'])->get()->filter(fn (User $user): bool => $user->requiresTwoFactor())->count());
+
+        return $this->item('Two-factor authentication', $waiting === 0 ? self::GREEN : self::AMBER, $waiting === 0
+            ? 'Every staff account that must use it has set it up.'
+            : $waiting.' staff account(s) must still set it up. They can only open the setup page until then.', $this->route('admin.users.index'));
     }
 
     /** @return array{label: string, status: string, detail: string, url: string|null} */
