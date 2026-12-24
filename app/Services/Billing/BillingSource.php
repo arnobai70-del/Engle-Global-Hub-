@@ -90,9 +90,45 @@ class BillingSource
     /** @return array{customer_name: string, customer_email: ?string, customer_phone: ?string, service: string, lines: list<array{description: string, quantity: string, unit_price: string}>} */
     private function fromServiceEnquiry(ServiceEnquiry $enquiry): array
     {
+        $package = $this->packageLines($enquiry);
+        if ($package !== []) {
+            return [...$this->result($enquiry->full_name, $enquiry->email, $enquiry->phone, $enquiry->service, ''), 'lines' => $package];
+        }
+
         return $this->result($enquiry->full_name, $enquiry->email, $enquiry->phone, $enquiry->service, implode(' – ', array_filter([
             $enquiry->service->label(), $enquiry->categoryLabel(), $enquiry->destinationCountry?->name ?? $enquiry->route_or_destination, $enquiry->reference,
         ])));
+    }
+
+    /**
+     * A tour package at the prices the customer saw when they asked.
+     *
+     * @return list<array{description: string, quantity: string, unit_price: string}>
+     */
+    private function packageLines(ServiceEnquiry $enquiry): array
+    {
+        if ($enquiry->package_title === null) {
+            return [];
+        }
+        $line = fn (string $who, int $count, ?string $price): array => [
+            'description' => Str::substr($enquiry->package_title.' – '.$who.($enquiry->travel_date === null ? '' : ' – '.$enquiry->travel_date->toDateString()).' – '.$enquiry->reference, 0, 300),
+            'quantity' => (string) $count, 'unit_price' => (string) $price,
+        ];
+
+        return array_values(array_filter([
+            $enquiry->package_adults > 0 ? $line('adult', $enquiry->package_adults, $enquiry->package_price_adult) : null,
+            $enquiry->package_children > 0 ? $line('child', $enquiry->package_children, $enquiry->package_price_child) : null,
+        ]));
+    }
+
+    /**
+     * Whether a draft can be made without asking staff for anything.
+     *
+     * @param  array{lines: list<array{unit_price: string}>}  $prefill
+     */
+    public static function isPriced(array $prefill): bool
+    {
+        return $prefill['lines'] !== [] && ! in_array('', array_column($prefill['lines'], 'unit_price'), true);
     }
 
     /** @return array{customer_name: string, customer_email: ?string, customer_phone: ?string, service: string, lines: list<array{description: string, quantity: string, unit_price: string}>} */

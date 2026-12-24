@@ -13,7 +13,7 @@
             @else
                 <ul>
                     @foreach($enquiries as $enquiry)
-                        <li><strong>{{ $enquiry->reference }}</strong> — {{ __($enquiry->service->label()) }}@if($enquiry->categoryLabel()) ({{ __($enquiry->categoryLabel()) }})@endif @if($enquiry->destinationCountry), {{ $enquiry->destinationCountry->name }}@endif @if($enquiry->route_or_destination), {{ $enquiry->route_or_destination }}@endif — {{ $enquiry->statusLabel() }} <small>({{ $enquiry->created_at->format('j M Y') }})</small></li>
+                        <li><strong>{{ $enquiry->reference }}</strong> — {{ __($enquiry->service->label()) }}@if($enquiry->package_title): {{ $enquiry->package_title }}@elseif($enquiry->categoryLabel()) ({{ __($enquiry->categoryLabel()) }})@endif @if($enquiry->destinationCountry), {{ $enquiry->destinationCountry->name }}@endif @if($enquiry->route_or_destination), {{ $enquiry->route_or_destination }}@endif — {{ $enquiry->statusLabel() }} <small>({{ $enquiry->created_at->format('j M Y') }})</small></li>
                     @endforeach
                 </ul>
                 {{ $enquiries->links() }}

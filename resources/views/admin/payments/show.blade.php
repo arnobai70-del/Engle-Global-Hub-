@@ -14,8 +14,8 @@
 <dt>Receipt</dt><dd>@if($payment->receipt_mime)<a class="stu-link" href="{{ route('admin.payments.receipt', $payment) }}">Download receipt</a>@else Not attached @endif</dd>
 @if($payment->invoice)<dt>{{ __('Invoice') }}</dt><dd>@can('billing.view')<a class="stu-link" href="{{ route('admin.billing.show', $payment->invoice) }}">{{ $payment->invoice->displayNumber() }}</a>@else{{ $payment->invoice->displayNumber() }}@endcan</dd>@endif
 @if($payment->status === \App\Models\PaymentRecord::STATUS_VERIFIED)<dt>{{ __('Money receipt') }}</dt><dd>@if($payment->moneyReceipt)<a class="stu-link" href="{{ route('admin.payments.money-receipt.show', $payment) }}" target="_blank" rel="noopener">{{ $payment->moneyReceipt->number }}</a> · <a class="stu-link" href="{{ route('admin.payments.money-receipt.show', ['payment' => $payment, 'download' => 1]) }}">{{ __('Download PDF') }}</a>@else @can('payments.verify')<form method="POST" action="{{ route('admin.payments.money-receipt.store', $payment) }}">@csrf<button class="egh-button secondary">{{ __('Make money receipt') }}</button></form>@else — @endcan @endif</dd>@endif
-<dt>Recorded by</dt><dd>{{ $payment->recordedBy?->name ?? '—' }}, {{ $payment->created_at->format('j M Y H:i') }}</dd>
-@if($payment->verified_at)<dt>Reviewed by</dt><dd>{{ $payment->verifiedBy?->name ?? '—' }}, {{ $payment->verified_at->format('j M Y H:i') }}@if($payment->verification_note) — {{ $payment->verification_note }}@endif</dd>@endif
+<dt>Recorded by</dt><dd>{{ $payment->recordedBy?->name ?? '—' }}, {{ \App\Services\Billing\OfficeDate::time($payment->created_at) }}</dd>
+@if($payment->verified_at)<dt>Reviewed by</dt><dd>{{ $payment->verifiedBy?->name ?? '—' }}, {{ \App\Services\Billing\OfficeDate::time($payment->verified_at) }}@if($payment->verification_note) — {{ $payment->verification_note }}@endif</dd>@endif
 </dl></div>
 @can('payments.verify')@if($payment->status === \App\Models\PaymentRecord::STATUS_PENDING)
 <div class="egh-card"><h2>Verify payment</h2>

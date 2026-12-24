@@ -727,3 +727,6 @@
     min-height: 32px;
 }
 
+/* A tick box keeps its own size next to its label, also in form grids. */
+.admin-body .stu-form-grid input[type="checkbox"],
+.admin-body .stu-form-grid input[type="radio"] { width: auto; }

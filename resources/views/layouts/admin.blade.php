@@ -361,6 +361,19 @@
                     </a>
                 @endcan
 
+                @can('tour-packages.view')
+                    <a
+                        href="{{ route('admin.tour-packages.index') }}"
+                        class="admin-nav-link {{ request()->routeIs('admin.tour-packages.*') ? 'active' : '' }}"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 8h16v12H4z"/>
+                            <path d="M9 8V5h6v3M4 13h16"/>
+                        </svg>
+                        <span>{{ __('Tour packages') }}</span>
+                    </a>
+                @endcan
+
                 @can('content.view')
                     <a
                         href="{{ route('admin.team-members.index') }}"

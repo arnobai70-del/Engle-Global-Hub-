@@ -20,6 +20,7 @@ use App\Services\Consultancy\StudentApplicationWorkflow;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -278,5 +279,10 @@ class BillingDocumentTest extends TestCase
         }
 
         $this->assertSame([], [...$missing, ...array_filter(BillingDocument::STATUSES, fn (string $label): bool => ! isset($bengali[$label]))]);
+    }
+
+    public function test_staff_pages_show_the_office_clock(): void
+    {
+        $this->assertSame('25 Dec 2026 01:58', OfficeDate::time(Carbon::parse('2026-12-24 19:58', 'UTC')));
     }
 }

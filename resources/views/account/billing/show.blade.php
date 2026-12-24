@@ -9,7 +9,7 @@
 @if(session('status'))<p class="egho-sample-note" role="status">{{ session('status') }}</p>@endif
 @if($errors->any())<p class="egho-sample-note" role="alert">{{ $errors->first() }}</p>@endif
 <section class="egho-contact-card">
-<p><a href="{{ route('billing.index') }}">{{ __('My bills') }}</a></p>
+<p><a class="v2-link" href="{{ route('billing.index') }}">{{ __('My bills') }}</a></p>
 <h1>{{ __($document->typeLabel()) }} {{ $document->number }}</h1>
 <p><strong>{{ __('Status') }}:</strong> {{ __($document->statusLabel()) }}
 @if($document->isQuotation() && $document->valid_until)<br><strong>{{ __('Valid until') }}:</strong> {{ $document->valid_until->format('j M Y') }}@endif
@@ -26,7 +26,7 @@
 <tr><td style="padding:8px 0"><strong>{{ __('Due') }}</strong></td><td style="text-align:right;white-space:nowrap"><strong>{{ $money($balance->due) }}</strong></td></tr>@endif
 </tbody></table></div>
 @if($payUrl)<p><a class="egho-btn egho-btn-primary" href="{{ $payUrl }}">{{ __('Pay online') }}</a></p>@endif
-<p><a href="{{ route('billing.pdf', ['document' => $document->id, 'download' => 1]) }}">{{ __('Download PDF') }}</a></p>
+<p><a class="v2-link" href="{{ route('billing.pdf', ['document' => $document->id, 'download' => 1]) }}">{{ __('Download PDF') }}</a></p>
 @if($document->isQuotation() && $document->status === \App\Models\BillingDocument::SENT && ! $document->isPastValidity())
 <form method="POST" action="{{ route('billing.accept', $document->id) }}">@csrf<button class="egho-btn egho-btn-primary">{{ __('Accept this quotation') }}</button></form>
 <p><small>{{ __('Accepting is not a payment. Our staff will confirm the next step.') }}</small></p>
@@ -34,7 +34,7 @@
 </section>
 @if($document->isInvoice() && $document->invoicePayments->isNotEmpty())
 <section class="egho-contact-card"><h2>{{ __('Payments received') }}</h2>
-@foreach($document->invoicePayments as $payment)<p><strong>{{ $money($payment->amount) }}</strong> — {{ $payment->paid_on->format('j M Y') }}@if($payment->moneyReceipt) — <a href="{{ route('billing.receipt', ['document' => $document->id, 'payment' => $payment->id, 'download' => 1]) }}">{{ __('Money receipt') }} {{ $payment->moneyReceipt->number }}</a>@endif</p>@endforeach
+@foreach($document->invoicePayments as $payment)<p><strong>{{ $money($payment->amount) }}</strong> — {{ $payment->paid_on->format('j M Y') }}@if($payment->moneyReceipt) — <a class="v2-link" href="{{ route('billing.receipt', ['document' => $document->id, 'payment' => $payment->id, 'download' => 1]) }}">{{ __('Money receipt') }} {{ $payment->moneyReceipt->number }}</a>@endif</p>@endforeach
 </section>
 @endif
 </div></main>

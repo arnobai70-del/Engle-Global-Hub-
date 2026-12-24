@@ -49,6 +49,14 @@
                 </section>
                 @endif
 
+                @if(in_array($page['slug'], ['holiday-packages', 'group-tours', 'private-tours'], true) && app(\App\Services\Content\PublicPageAvailability::class)->isAvailable('tour-packages.index'))
+                <section class="v2-card" aria-labelledby="ready-packages-title">
+                    <h2 id="ready-packages-title" class="v2-card-h2">{{ __('Ready-made tour packages') }}</h2>
+                    <p>{{ __('See our packages with prices and a day-by-day plan.') }}</p>
+                    <a class="v2-btn v2-btn-red" href="{{ route('tour-packages.index') }}">{{ __('See tour packages') }}</a>
+                </section>
+                @endif
+
                 <section class="v2-card" aria-labelledby="how-title">
                     <h2 id="how-title" class="v2-card-h2">{{ __('How it works') }}</h2>
                     <ol class="v2-steps-list">

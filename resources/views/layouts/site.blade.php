@@ -16,7 +16,7 @@
         $branding=rescue(fn()=>app(\App\Services\SettingService::class)->group('branding'),[],false);$headerTagline=app()->getLocale()==='bn'&&filled($branding['header_tagline_bn']??null)?$branding['header_tagline_bn']:(filled($branding['header_tagline']??null)?$branding['header_tagline']:__('Your Gateway to Study in Malaysia'));$siteLogo=$siteLogo??asset('images/eagle-global-hub-logo.png');
         $currentLocale=app()->getLocale();
         $routeName=(string) request()->route()?->getName();
-        $leanPage=request()->routeIs('home','consultancy.malaysia','consultancy.singapore','consultancy.malaysia.guides.index','consultancy.guides.index','about','why-us','support','services.show','explore-bangladesh.index','explore-bangladesh.show','consultancy.malaysia.eligibility','consultancy.malaysia.courses','consultancy.malaysia.cost-calculator','appointments.book');
+        $leanPage=request()->routeIs('home','consultancy.malaysia','consultancy.singapore','consultancy.malaysia.guides.index','consultancy.guides.index','about','why-us','support','services.show','explore-bangladesh.index','explore-bangladesh.show','tour-packages.index','tour-packages.show','admin.tour-packages.preview','consultancy.malaysia.eligibility','consultancy.malaysia.courses','consultancy.malaysia.cost-calculator','appointments.book');
         $flightsUrl=auth()->check()?(auth()->user()->can('flights.search')?route('flights.index'):route('dashboard')):route('login');
         $phoneHref=app(\App\Services\SiteFacts::class)->telUrl();
     @endphp
@@ -108,13 +108,14 @@
                     ])),
                 ])
                 @endfeature
-                <details class="sg-dd" @if($navActive(['visa.', 'work-visa.', 'services.', 'travel-services.', 'hotels.', 'tours.', 'flights.', 'service-enquiries.'])) data-active @endif>
+                <details class="sg-dd" @if($navActive(['visa.', 'work-visa.', 'services.', 'travel-services.', 'hotels.', 'tours.', 'tour-packages.', 'flights.', 'service-enquiries.'])) data-active @endif>
                     <summary>{{ __('Visa & Travel') }}</summary>
                     <div class="sg-dd-menu">
                         @feature('visa')<a href="{{ route('services.show', 'tourist-visa') }}">{{ __('Tourist Visa') }}</a><a href="{{ route('services.show', 'business-visa') }}">{{ __('Business Visa') }}</a><a href="{{ route('work-visa.index') }}">{{ __('Work Visa') }}</a>@endfeature
                         <a href="{{ route('services.show', 'air-ticket') }}">{{ __('Air Tickets') }}</a>
                         @feature('hotels')<a href="{{ route('hotels.index') }}">{{ __('Hotels') }}</a>@endfeature
                         <a href="{{ route('services.show', 'holiday-packages') }}">{{ __('Holiday Packages') }}</a>
+                        @if($pageAvailable('tour-packages.index'))<a href="{{ route('tour-packages.index') }}">{{ __('Tour Packages') }}</a>@endif
                         <a href="{{ route('services.show', 'group-tours') }}">{{ __('Group Tours') }}</a>
                         <a href="{{ route('services.show', 'foreigner-support') }}">{{ __('Foreigner Support') }}</a>
                         <a href="{{ route('travel-services.index') }}">{{ __('All travel services') }}</a>

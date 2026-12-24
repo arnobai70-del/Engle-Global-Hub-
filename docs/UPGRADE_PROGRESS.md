@@ -10,7 +10,7 @@ Branch `feature/business-upgrade` (local only, not pushed, not deployed). Contin
 | 4 | Online payment (SSLCommerz, bKash) | Built, tested with faked providers only, switched off |
 | 5 | Automatic backup | Done. Restore proven on local MariaDB; no real off-server storage tested |
 | 6 | SMS and WhatsApp updates | Built, tested with faked providers only, everything off. SMS provider not chosen yet |
-| 7 | Tour packages | Not started |
+| 7 | Tour packages | Done, tested. No real package was entered |
 
 Baseline before any change: 1109 tests passed.
 
@@ -96,3 +96,32 @@ Documentation limits:
 **Pending:** the SMS provider's own request format. `HttpSmsSender` sends an HTTPS POST with configurable field names and success answer; that must be checked against the documentation of the provider the owner chooses.
 
 **Owner must supply:** the SMS provider with its address, API key, sender ID and documentation; a Meta business account with `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and approved templates in Bengali and English. The admin page lists the template names and the order of their values.
+
+## 7. Tour packages
+
+- Public pages: `/tour-packages` (filters: destination, length, highest price) and one page per package. The live tour search stays at `/tours`.
+- Admin › Tour packages: short form first, the rest under "More options". Days can be added, removed and moved. "Duplicate package" copies the plan and makes its own copies of the photos, as a draft.
+- Prices are in BDT. Publishing needs a price and a summary. Drafts are hidden from the list, search, sitemap and menus; staff have a preview. The menu item appears by itself with the first published package.
+- "Book or enquire" makes a `ServiceEnquiry` that keeps the package name and prices of that moment, also after the package changes or is deleted. The page says it is a request, not a confirmed booking.
+- "Make quotation" / "Make invoice" on the enquiry makes the draft in one click (adults and children as separate items) and opens the draft that already exists instead of making a second one. If there is no child price, staff fill in the form.
+- New permissions: `tour-packages.view`, `tour-packages.manage` (admin, CRM staff, content editor; the SEO manager can only look).
+
+**Owner must supply:** the real packages, prices and photos.
+
+## Final checks (25 December 2026)
+
+- Whole test suite: 1208 tests passed, none failed (1109 before this work).
+- `npm run build` and Pint: no errors.
+- MariaDB 10.11 with data: all new migrations back and forward again; users, payments, enquiries, permissions and menus unchanged.
+- Browser (Edge, 1366 and 390 pixels wide) as super admin, admin, CRM staff, SEO manager, customer and guest. 2FA setup and login with a code worked. Forbidden pages answered 403.
+- Full path in the browser: package, enquiry, quotation, customer accepts, invoice, part payment, dues, full payment, money receipt, refund with a second person.
+- Fixed on the way: tick boxes in admin forms, visible links in My bills, and payment and refund times now follow the Dhaka clock.
+
+## Before going live
+
+1. Back up the live database first, then deploy and run the migrations.
+2. Run `php artisan db:seed --class=ProductionSeeder --force`: it adds the new permissions and the menu item and keeps permissions already granted.
+3. The scheduler (every minute) and the queue worker must run; payments, backups, reminders and messages need them.
+4. PHP needs `gd`, `zip` and `mbstring`; the server needs `mysqldump`/`mariadb-dump` for backups.
+5. Admins are asked to set up 2FA at their next sign-in. Emergency reset: see section 1.
+6. Change any starter password that the launch checklist shows.

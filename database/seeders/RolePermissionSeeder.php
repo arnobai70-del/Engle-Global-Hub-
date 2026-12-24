@@ -95,6 +95,9 @@ class RolePermissionSeeder extends Seeder
             'messages.view',
             'messages.manage',
 
+            'tour-packages.view',
+            'tour-packages.manage',
+
             'seo.manage',
 
             'content.approve',
@@ -217,6 +220,9 @@ class RolePermissionSeeder extends Seeder
 
             'messages.view',
             'messages.manage',
+
+            'tour-packages.view',
+            'tour-packages.manage',
             'seo.manage',
             'forums.moderate',
             'rewards.manage',
@@ -276,14 +282,16 @@ class RolePermissionSeeder extends Seeder
                 'service-enquiries.view', 'service-enquiries.manage',
                 'appointments.view', 'appointments.manage', 'forums.moderate',
                 'billing.view', 'billing.manage', 'messages.view',
+                'tour-packages.view', 'tour-packages.manage',
             ],
             'content-editor' => [
                 'dashboard.view',
                 'content.view', 'content.manage', 'master-data.view', 'forums.moderate',
+                'tour-packages.view', 'tour-packages.manage',
             ],
             'seo-manager' => [
                 'dashboard.view',
-                'content.view', 'seo.manage',
+                'content.view', 'seo.manage', 'tour-packages.view',
             ],
         ];
 

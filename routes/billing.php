@@ -25,6 +25,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
         Route::middleware('can:billing.manage')->group(function () {
             Route::get('/{type}/create', [BillingDocumentController::class, 'create'])->whereIn('type', ['quotations', 'invoices'])->name('create');
             Route::post('/{type}', [BillingDocumentController::class, 'store'])->whereIn('type', ['quotations', 'invoices'])->name('store');
+            Route::post('/{type}/quick', [BillingDocumentController::class, 'quick'])->whereIn('type', ['quotations', 'invoices'])->name('quick');
             Route::get('/documents/{document}/edit', [BillingDocumentController::class, 'edit'])->name('edit');
             Route::patch('/documents/{document}', [BillingDocumentController::class, 'update'])->name('update');
             Route::post('/documents/{document}/send', [BillingDocumentController::class, 'send'])->name('send');

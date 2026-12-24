@@ -3,6 +3,7 @@
 namespace App\Services\Billing;
 
 use App\Services\Consultancy\BookingSlots;
+use Carbon\CarbonInterface;
 
 /**
  * The calendar day in the office. The server clock runs on UTC, which is still
@@ -18,5 +19,11 @@ class OfficeDate
     public static function inDays(int $days): string
     {
         return now(BookingSlots::OFFICE_TIMEZONE)->addDays($days)->toDateString();
+    }
+
+    /** A saved moment as staff in the office read it on their clock. */
+    public static function time(CarbonInterface $moment): string
+    {
+        return $moment->copy()->setTimezone(BookingSlots::OFFICE_TIMEZONE)->format('j M Y H:i');
     }
 }

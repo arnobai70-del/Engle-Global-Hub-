@@ -8,6 +8,7 @@ use App\Models\Destination;
 use App\Models\Institution;
 use App\Models\LegalDocument;
 use App\Models\Offer;
+use App\Models\TourPackage;
 use App\Services\Consultancy\StudyCountries;
 use App\Services\Content\PublicPageAvailability;
 use App\Services\Feature\FeatureManager;
@@ -117,6 +118,14 @@ class SitemapController extends Controller
                     'priority' => '0.5',
                     'lastmod' => $destination->updated_at?->toAtomString(),
                 ];
+            }
+        }
+
+        $packages = TourPackage::query()->published()->orderBy('id')->get(['slug', 'updated_at']);
+        if ($packages->isNotEmpty()) {
+            $urls[] = ['loc' => route('tour-packages.index'), 'priority' => '0.8'];
+            foreach ($packages as $package) {
+                $urls[] = ['loc' => route('tour-packages.show', $package->slug), 'priority' => '0.7', 'lastmod' => $package->updated_at?->toAtomString()];
             }
         }
 

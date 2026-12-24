@@ -30,7 +30,7 @@ final class MenuTidyTest extends TestCase
         $this->seed(ProductionSeeder::class);
         $this->seed(ProductionSeeder::class);
 
-        $this->assertSame($before + 6, MenuItem::query()->count(), 'only the six missing Explore sub-items are added; nothing is deleted');
+        $this->assertSame($before + 7, MenuItem::query()->count(), 'only the six missing Explore sub-items and Tour Packages are added; nothing is deleted');
         $menu = app(MenuService::class);
 
         $visa = $this->children($menu->tree('header'), 'Visa Services');
@@ -97,7 +97,7 @@ final class MenuTidyTest extends TestCase
         $this->assertFalse((bool) $home->is_active, 'hidden, not deleted');
         $this->assertNotContains('Home', array_column(app(MenuService::class)->tree('header'), 'label'));
         $this->assertStringContainsString('>Home</a>', (string) $this->get(route('consultancy.malaysia'))->getContent(), 'breadcrumbs keep Home');
-        $this->assertSame($before + 6, MenuItem::query()->count());
+        $this->assertSame($before + 7, MenuItem::query()->count());
 
         $this->assertSame(5, StudyDestination::query()->count());
         $this->assertSame(0, StudyDestination::query()->published()->count(), 'the seeder publishes nothing');

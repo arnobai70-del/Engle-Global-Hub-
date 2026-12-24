@@ -17,6 +17,7 @@ use App\Services\Payments\PaymentRecorder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -67,6 +68,28 @@ class BillingDocumentController extends Controller
         ]);
 
         return $this->form($document, $source, $lines);
+    }
+
+    /** One click from an enquiry whose prices are known: makes the draft, or opens the draft that is already there. */
+    public function quick(Request $request, string $type): RedirectResponse
+    {
+        $source = $this->source($request) ?? abort(404);
+        $prefill = $this->sources->prefill($source);
+        if (! BillingSource::isPriced($prefill)) {
+            return redirect()->route('admin.billing.create', ['type' => $type, 'source_type' => BillingSource::key($source), 'source_id' => $source->getKey()]);
+        }
+
+        $document = DB::transaction(function () use ($source, $type, $prefill, $request): BillingDocument {
+            $source::query()->lockForUpdate()->findOrFail($source->getKey());
+
+            return BillingDocument::query()->whereMorphedTo('source', $source)->where(['type' => self::TYPES[$type], 'status' => BillingDocument::DRAFT])->latest('id')->first()
+                ?? $this->desk->create(self::TYPES[$type], [
+                    ...$prefill, 'locale' => 'en', 'currency' => 'BDT', 'valid_until' => OfficeDate::inDays(7), 'due_date' => OfficeDate::inDays(7),
+                    'customer_address' => null, 'discount' => null, 'service_charge' => null, 'vat_rate' => null, 'terms' => null,
+                ], $source, $request->user());
+        }, 3);
+
+        return $this->toShow($document, __('Draft ready. Check it, then send or issue it.'));
     }
 
     public function store(SaveBillingDocumentRequest $request, string $type): RedirectResponse

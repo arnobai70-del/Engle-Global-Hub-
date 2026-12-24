@@ -11,8 +11,8 @@
 @if($refund->payment->invoice)<dt>{{ __('Invoice') }}</dt><dd>{{ $refund->payment->invoice->displayNumber() }}</dd>@endif
 <dt>{{ __('Reason') }}</dt><dd>{{ $refund->reason }}</dd>
 <dt>{{ __('Method') }}</dt><dd>{{ __($refund->methodLabel()) }}</dd>
-<dt>{{ __('Requested by') }}</dt><dd>{{ $refund->requestedBy?->name ?? '—' }}, {{ $refund->created_at->format('j M Y H:i') }}</dd>
-@if($refund->reviewed_at)<dt>{{ __('Reviewed by') }}</dt><dd>{{ $refund->reviewedBy?->name ?? '—' }}, {{ $refund->reviewed_at->format('j M Y H:i') }}@if($refund->review_note) — {{ $refund->review_note }}@endif</dd>@endif
+<dt>{{ __('Requested by') }}</dt><dd>{{ $refund->requestedBy?->name ?? '—' }}, {{ \App\Services\Billing\OfficeDate::time($refund->created_at) }}</dd>
+@if($refund->reviewed_at)<dt>{{ __('Reviewed by') }}</dt><dd>{{ $refund->reviewedBy?->name ?? '—' }}, {{ \App\Services\Billing\OfficeDate::time($refund->reviewed_at) }}@if($refund->review_note) — {{ $refund->review_note }}@endif</dd>@endif
 @if($refund->status === PaymentRefund::PAID)<dt>{{ __('Paid on') }}</dt><dd>{{ $refund->paid_on->format('j M Y') }} — {{ $refund->paidBy?->name ?? __('System') }}</dd>
 <dt>{{ __('Transaction reference') }}</dt><dd>{{ $refund->payment_reference ?? '—' }}</dd>
 <dt>{{ __('Proof') }}</dt><dd>@if($refund->proof_mime)<a class="stu-link" href="{{ route('admin.refunds.proof', $refund) }}">{{ __('Download proof') }}</a>@else — @endif</dd>@endif
