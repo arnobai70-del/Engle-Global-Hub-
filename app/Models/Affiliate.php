@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Affiliate extends Model
 {
@@ -31,5 +32,16 @@ class Affiliate extends Model
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    /** A free code made from the name, for example RAHIM-7K2Q. */
+    public static function newReferralCode(string $name): string
+    {
+        $start = Str::upper(Str::limit(Str::slug(Str::before(trim($name), ' ')), 20, '')) ?: 'EGH';
+        do {
+            $code = $start.'-'.Str::upper(Str::random(4));
+        } while (self::query()->where('referral_code', $code)->exists());
+
+        return $code;
     }
 }

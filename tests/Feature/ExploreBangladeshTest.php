@@ -47,7 +47,7 @@ class ExploreBangladeshTest extends TestCase
         $this->get(route('sitemap'))->assertDontSee(route('explore-bangladesh.index'), false);
     }
 
-    public function test_publishing_requires_summary_and_cover_needs_alt_text(): void
+    public function test_publishing_requires_summary_and_cover_alt_text_is_filled_in(): void
     {
         $sylhet = Destination::query()->where('slug', 'sylhet')->sole();
         $payload = ['name' => 'Sylhet', 'slug' => 'sylhet', 'country_id' => $sylhet->country_id, 'sort_order' => 2];
@@ -56,7 +56,8 @@ class ExploreBangladeshTest extends TestCase
             ->assertSessionHasErrors('summary');
         $this->actingAs($this->admin())->patch(route('admin.destinations.update', $sylhet), [
             ...$payload, 'cover_image' => UploadedFile::fake()->image('tea.jpg', 800, 600),
-        ])->assertSessionHasErrors('cover_image_alt');
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Sylhet', $sylhet->refresh()->cover_image_alt);
 
         $this->assertFalse($sylhet->refresh()->is_published);
     }

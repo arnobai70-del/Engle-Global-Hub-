@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Student extends Model
 {
@@ -63,5 +64,14 @@ class Student extends Model
             ->whereNotNull('email_verified_at')
             ->whereDoesntHave('student')
             ->first();
+    }
+
+    public static function newReferenceCode(): string
+    {
+        do {
+            $reference = 'EGH-ST-'.Str::upper(Str::random(10));
+        } while (self::query()->where('reference_code', $reference)->exists());
+
+        return $reference;
     }
 }

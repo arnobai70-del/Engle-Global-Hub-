@@ -8,6 +8,7 @@ use App\Models\Country;
 use App\Models\Destination;
 use App\Models\DestinationImage;
 use App\Services\ActivityRecorder;
+use App\Services\Content\FormPhoto;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ use Illuminate\View\View;
 
 class DestinationController extends Controller
 {
-    public function __construct(private ActivityRecorder $activity) {}
+    public function __construct(private ActivityRecorder $activity, private FormPhoto $photos) {}
 
     public function index(Request $request): View
     {
@@ -91,11 +92,12 @@ class DestinationController extends Controller
 
     private function save(Destination $destination, SaveDestinationRequest $request): void
     {
-        $destination->fill($request->safe()->except(['cover_image', 'gallery_image', 'gallery_alt', 'recommended_ids']));
+        $destination->fill($request->safe()->except(['cover_image', 'cover_image_library', 'gallery_image', 'gallery_image_library', 'gallery_alt', 'recommended_ids']));
         $oldCover = $destination->cover_image_path;
 
-        if ($request->hasFile('cover_image')) {
-            $destination->cover_image_path = $request->file('cover_image')->store('destinations', 'public');
+        $destination->cover_image_path = $this->photos->path($request, 'cover_image', 'destinations') ?? $oldCover;
+        if ($destination->cover_image_path !== null && blank($destination->cover_image_alt)) {
+            $destination->cover_image_alt = $destination->name;
         }
 
         $destination->save();
@@ -108,10 +110,11 @@ class DestinationController extends Controller
             $destination->recommendations()->sync(collect($request->validated('recommended_ids') ?? [])->values()->mapWithKeys(fn ($id, int $index): array => [(int) $id => ['sort_order' => $index]])->all());
         }
 
-        if ($request->hasFile('gallery_image')) {
+        $galleryPhoto = $this->photos->path($request, 'gallery_image', 'destinations');
+        if ($galleryPhoto !== null) {
             $destination->images()->create([
-                'path' => $request->file('gallery_image')->store('destinations', 'public'),
-                'alt_text' => $request->validated('gallery_alt'),
+                'path' => $galleryPhoto,
+                'alt_text' => $request->validated('gallery_alt') ?: $destination->name,
                 'sort_order' => (int) $destination->images()->max('sort_order') + 1,
             ]);
         }

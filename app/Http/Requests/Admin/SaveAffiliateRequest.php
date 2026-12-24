@@ -42,7 +42,7 @@ class SaveAffiliateRequest extends FormRequest
             'email' => strtolower($this->text('email') ?? ''),
             'phone' => $this->text('phone'),
             'organization_name' => $this->text('organization_name'),
-            'referral_code' => strtoupper($this->text('referral_code') ?? ''),
+            'referral_code' => strtoupper($this->text('referral_code') ?? $this->route('affiliate')?->referral_code ?? Affiliate::newReferralCode((string) $this->text('name'))),
             'website_url' => $this->text('website_url'),
             'notes' => $this->text('notes'),
         ]);

@@ -68,7 +68,7 @@ class TeamMemberManagementTest extends TestCase
             ->assertOk()->assertSee($photoUrl)->assertSee('Photo of New Consultant');
         $this->actingAs($admin)->get(route('admin.team-members.edit', $member))
             ->assertOk()->assertSee('Current photo')->assertSee($photoUrl)
-            ->assertSee('Current photo of New Consultant');
+            ->assertSee('Current photo');
 
         $this->actingAs($admin)->patch(route('admin.team-members.update', $member), [
             'name' => 'New Consultant', 'role_title' => 'Admission Consultant', 'sort_order' => 2,
@@ -106,15 +106,14 @@ class TeamMemberManagementTest extends TestCase
             ->assertDontSee('Unverified Consultant');
     }
 
-    public function test_photo_selection_preview_script_is_in_admin_rendered_page(): void
+    public function test_the_form_can_preview_an_upload_and_open_the_photo_library(): void
     {
         $admin = $this->user('admin');
         $this->actingAs($admin)->get(route('admin.team-members.create'))
             ->assertOk()
-            ->assertSee('team-photo-input')
-            ->assertSee('team-selected-photo-preview')
-            ->assertSee('URL.createObjectURL')
-            ->assertSee('New photo preview (not saved yet)');
+            ->assertSee('data-photo-preview', false)
+            ->assertSee('data-photo-open', false)
+            ->assertSee('js/egh-admin.js', false);
     }
 
     public function test_team_member_validation_rejects_duplicates_and_non_images(): void

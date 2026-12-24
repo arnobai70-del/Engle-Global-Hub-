@@ -3,11 +3,11 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Destination;
+use App\Services\Content\FormPhoto;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\File;
 use Illuminate\Validation\Validator;
 
 class SaveDestinationRequest extends FormRequest
@@ -43,10 +43,10 @@ class SaveDestinationRequest extends FormRequest
             'meta_description' => ['nullable', 'string', 'max:170'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
             'is_published' => ['boolean'],
-            'cover_image' => ['nullable', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max(4096)],
-            'cover_image_alt' => ['nullable', 'required_with:cover_image', 'string', 'max:200'],
-            'gallery_image' => ['nullable', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max(4096)],
-            'gallery_alt' => ['nullable', 'required_with:gallery_image', 'string', 'max:200'],
+            ...FormPhoto::rules('cover_image'),
+            'cover_image_alt' => ['nullable', 'string', 'max:200'],
+            ...FormPhoto::rules('gallery_image'),
+            'gallery_alt' => ['nullable', 'string', 'max:200'],
             'recommended_ids' => ['nullable', 'array', 'max:8'],
             'recommended_ids.*' => ['integer', Rule::exists('destinations', 'id'), Rule::notIn([$destination?->getKey()])],
         ];
@@ -56,8 +56,6 @@ class SaveDestinationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'cover_image_alt.required_with' => 'Describe the cover image for visitors using screen readers and for search engines.',
-            'gallery_alt.required_with' => 'Describe the gallery image.',
             'latitude.required_with' => 'Enter both latitude and longitude, or leave both empty.',
             'longitude.required_with' => 'Enter both latitude and longitude, or leave both empty.',
         ];
@@ -79,7 +77,7 @@ class SaveDestinationRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             if ($this->boolean('is_published') && blank($this->input('summary'))) {
-                $validator->errors()->add('summary', 'Add a verified summary before publishing.');
+                $validator->errors()->add('summary', __('Add a verified summary before publishing.'));
             }
         });
     }

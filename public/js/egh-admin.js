@@ -130,4 +130,199 @@
         });
         input.addEventListener('blur', close);
     }
+
+    // A link to a closed section (page#section) opens it.
+    const openTarget = function () {
+        const target = window.location.hash.length > 1 && document.getElementById(window.location.hash.slice(1));
+        if (target && target.tagName === 'DETAILS') {
+            target.open = true;
+            target.scrollIntoView();
+        }
+    };
+    openTarget();
+    window.addEventListener('hashchange', openTarget);
+
+    // Forms: warn before leaving with unsaved changes, and show where an error is.
+    let leaving = false;
+    const forms = Array.from(document.querySelectorAll('[data-admin-form]'));
+    const markDirty = function (form) {
+        form.setAttribute('data-dirty', '');
+        const note = form.querySelector('[data-unsaved-note]');
+        if (note) {
+            note.textContent = form.dataset.unsaved;
+        }
+    };
+    forms.forEach(function (form) {
+        if (form.hasAttribute('data-dirty')) {
+            markDirty(form);
+        }
+        ['input', 'change'].forEach(function (name) {
+            form.addEventListener(name, function () {
+                markDirty(form);
+            });
+        });
+        // A required field in a closed group could not be shown by the browser, so open the group.
+        form.addEventListener('invalid', function (event) {
+            let group = event.target.closest('details');
+            while (group) {
+                group.open = true;
+                group = group.parentElement.closest('details');
+            }
+        }, true);
+    });
+    document.addEventListener('submit', function (event) {
+        if (!event.defaultPrevented) {
+            leaving = true;
+        }
+    });
+    window.addEventListener('pageshow', function () {
+        leaving = false;
+    });
+    window.addEventListener('beforeunload', function (event) {
+        if (!leaving && forms.some(function (form) {
+            return form.hasAttribute('data-dirty');
+        })) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+    });
+    const problem = document.querySelector('[data-form-errors]');
+    if (problem) {
+        problem.focus();
+    }
+
+    // Fields that belong to one choice only, e.g. <div data-show-for="faq" data-show-field="type">.
+    document.querySelectorAll('[data-show-field]').forEach(function (part) {
+        const form = part.closest('form');
+        const field = form && form.elements[part.dataset.showField];
+        if (!field) {
+            return;
+        }
+        const update = function () {
+            const visible = part.dataset.showFor.split(' ').includes(field.value);
+            part.hidden = !visible;
+            part.querySelectorAll('input, select, textarea').forEach(function (input) {
+                input.disabled = !visible;
+            });
+        };
+        field.addEventListener('change', update);
+        update();
+    });
+
+    // Photo fields: preview an upload, or choose from the media library in a dialog.
+    let picker = null;
+    const openPicker = function (button, choose) {
+        if (picker) {
+            picker.remove();
+        }
+        picker = document.createElement('dialog');
+        picker.className = 'admin-picker';
+        picker.setAttribute('aria-label', button.dataset.title);
+        const head = document.createElement('div');
+        const search = document.createElement('input');
+        const close = document.createElement('button');
+        const grid = document.createElement('div');
+        const empty = document.createElement('p');
+        search.type = 'search';
+        search.placeholder = button.dataset.search;
+        search.setAttribute('aria-label', button.dataset.search);
+        close.type = 'button';
+        close.className = 'egh-button secondary';
+        close.textContent = button.dataset.close;
+        close.addEventListener('click', function () {
+            picker.close();
+        });
+        empty.textContent = button.dataset.empty;
+        empty.hidden = true;
+        empty.setAttribute('role', 'status');
+        head.className = 'admin-picker-head';
+        grid.className = 'admin-picker-grid';
+        head.append(search, close);
+        picker.append(head, grid, empty);
+        document.body.append(picker);
+
+        let request = 0;
+        const load = function () {
+            const mine = ++request;
+            const url = new URL(button.dataset.url, window.location.origin);
+            url.searchParams.set('search', search.value);
+            window.fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('The photos could not be loaded.');
+                }
+                return response.json();
+            }).then(function (data) {
+                if (mine !== request) {
+                    return;
+                }
+                grid.replaceChildren.apply(grid, data.photos.map(function (photo) {
+                    const item = document.createElement('button');
+                    const image = document.createElement('img');
+                    const name = document.createElement('span');
+                    item.type = 'button';
+                    image.src = photo.url;
+                    image.alt = '';
+                    image.loading = 'lazy';
+                    name.textContent = photo.alt;
+                    item.append(image, name);
+                    item.addEventListener('click', function () {
+                        choose(photo);
+                        picker.close();
+                    });
+                    return item;
+                }));
+                empty.hidden = data.photos.length > 0;
+            }).catch(function () {
+                grid.replaceChildren();
+                empty.hidden = false;
+            });
+        };
+        let timer = 0;
+        search.addEventListener('input', function () {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(load, 250);
+        });
+        load();
+        picker.showModal();
+    };
+    document.addEventListener('change', function (event) {
+        const field = event.target.type === 'file' && event.target.closest('[data-photo-field]');
+        const file = field && event.target.files[0];
+        if (!file) {
+            return;
+        }
+        const image = field.querySelector('[data-photo-preview]');
+        const id = field.querySelector('[data-photo-id]');
+        if (image.src.indexOf('blob:') === 0) {
+            URL.revokeObjectURL(image.src);
+        }
+        image.src = URL.createObjectURL(file);
+        image.hidden = false;
+        field.querySelector('[data-photo-name]').textContent = file.name;
+        if (id) {
+            id.value = '';
+        }
+    });
+    document.querySelectorAll('[data-photo-open]').forEach(function (button) {
+        button.hidden = typeof window.HTMLDialogElement !== 'function';
+    });
+    document.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-photo-open]');
+        if (!button) {
+            return;
+        }
+        const field = button.closest('[data-photo-field]');
+        openPicker(button, function (photo) {
+            const image = field.querySelector('[data-photo-preview]');
+            image.src = photo.url;
+            image.hidden = false;
+            field.querySelector('[data-photo-id]').value = photo.id;
+            field.querySelector('input[type="file"]').value = '';
+            field.querySelector('[data-photo-name]').textContent = photo.alt;
+            const form = field.closest('[data-admin-form]');
+            if (form) {
+                markDirty(form);
+            }
+        });
+    });
 }());

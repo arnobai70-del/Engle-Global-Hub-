@@ -1,9 +1,14 @@
-@if($errors->any())<div class="egh-alert is-error"><ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <div class="stu-form-grid">
-<label>First name<input name="first_name" value="{{ old('first_name', $student->first_name ?? '') }}" required maxlength="100"></label><label>Last name<input name="last_name" value="{{ old('last_name', $student->last_name ?? '') }}" required maxlength="100"></label>
-<label>Email<input type="email" name="email" value="{{ old('email', $student->email ?? '') }}" required maxlength="255"></label><label>Phone<input type="tel" name="phone" value="{{ old('phone', $student->phone ?? '') }}" maxlength="32"></label>
-<label>Reference code<input name="reference_code" value="{{ old('reference_code', $student->reference_code ?? '') }}" required maxlength="64"></label><label>Date of birth<input type="date" name="date_of_birth" value="{{ old('date_of_birth', isset($student) && $student->date_of_birth ? $student->date_of_birth->format('Y-m-d') : '') }}" min="1900-01-01" max="{{ now()->format('Y-m-d') }}"></label>
-<label>Country<select name="country_id"><option value="">Not specified</option>@foreach($countries as $country)<option value="{{ $country->id }}" @selected((string) old('country_id', $student->country_id ?? '') === (string) $country->id)>{{ $country->name }} ({{ $country->iso2 }})</option>@endforeach</select></label>
-<label>Status<select name="status">@foreach($statuses as $status)<option value="{{ $status }}" @selected(old('status', $student->status ?? \App\Models\Student::STATUS_ACTIVE) === $status)>{{ ucfirst($status) }}</option>@endforeach</select></label>
-<label class="stu-full">Private admin notes<textarea name="notes" maxlength="5000">{{ old('notes', $student->notes ?? '') }}</textarea></label></div>
-<div class="admin-form-actions"><button class="egh-button">{{ $submitLabel }}</button><a class="egh-button secondary" href="{{ route('admin.students.index') }}">Cancel</a></div>
+    <x-admin.form.field name="first_name" label="First name" :value="$student->first_name ?? null" maxlength="100" required />
+    <x-admin.form.field name="last_name" label="Last name" :value="$student->last_name ?? null" maxlength="100" required />
+    <x-admin.form.field name="email" type="email" label="Email" :value="$student->email ?? null" maxlength="255" required />
+    <x-admin.form.field name="phone" type="tel" label="Phone" :value="$student->phone ?? null" maxlength="32" />
+</div>
+<x-admin.form.group title="More options" :fields="['reference_code', 'date_of_birth', 'country_id', 'status', 'notes']">
+    <x-admin.form.field name="reference_code" label="Reference code" :value="$student->reference_code ?? null" maxlength="64" auto="Filled in by the system" />
+    <x-admin.form.field name="date_of_birth" type="date" label="Date of birth" :value="isset($student) ? $student->date_of_birth?->format('Y-m-d') : null" min="1900-01-01" max="{{ now()->format('Y-m-d') }}" />
+    <x-admin.form.field name="country_id" label="Country" :value="isset($student) ? $student->country_id : $countries->firstWhere('iso2', 'BD')?->id" :options="$countries->pluck('name', 'id')" empty="Not specified" />
+    <x-admin.form.field name="status" label="Status" :value="$student->status ?? \App\Models\Student::STATUS_ACTIVE" :options="collect($statuses)->mapWithKeys(fn ($status) => [$status => __(ucfirst($status))])" />
+    <x-admin.form.field name="notes" label="Private admin notes" :value="$student->notes ?? null" rows="4" maxlength="5000" full />
+</x-admin.form.group>
+<x-admin.form.actions :cancel="route('admin.students.index')" />

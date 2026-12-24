@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveTeamMemberRequest;
 use App\Models\TeamMember;
 use App\Services\ActivityRecorder;
+use App\Services\Content\FormPhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class TeamMemberController extends Controller
 {
-    public function __construct(private ActivityRecorder $activity) {}
+    public function __construct(private ActivityRecorder $activity, private FormPhoto $photos) {}
 
     public function index(): View
     {
@@ -64,11 +65,7 @@ class TeamMemberController extends Controller
         $member->fill($request->safe()->only(['name', 'role_title', 'bio', 'sort_order', 'is_published']));
         $oldPhoto = $member->photo_path;
 
-        if ($request->hasFile('photo')) {
-            $member->photo_path = $request->file('photo')->store('team', 'public');
-        } elseif ($request->boolean('remove_photo')) {
-            $member->photo_path = null;
-        }
+        $member->photo_path = $this->photos->path($request, 'photo', 'team') ?? ($request->boolean('remove_photo') ? null : $oldPhoto);
 
         $member->save();
 

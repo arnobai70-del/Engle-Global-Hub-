@@ -1,71 +1,111 @@
 @extends('layouts.admin')
-@section('title', $entry->exists ? $entry->title : 'New '.$entry->type->label())
+@section('title', $entry->exists ? $entry->title : __('Add').': '.__($entry->type->label()))
 @section('content')
-@php($type = $entry->type)
-<x-admin.page-header :title="$entry->exists ? $entry->title : 'New '.$type->label()" :description="$type->label().' · '.ucfirst($entry->status ?? 'draft')" icon="W" eyebrow="Website CMS"><a class="egh-button secondary" href="{{ route('admin.content.index', ['type' => $type->value]) }}">Back</a>@if($entry->exists) <a class="egh-button secondary" href="{{ route('admin.content.preview', $entry) }}" target="_blank" rel="noopener">Preview</a>@endif</x-admin.page-header>
+@php
+    $type = $entry->type;
+    $T = \App\Enums\ContentType::class;
+    $isFaq = $type === $T::Faq;
+    $isSection = $type === $T::PageSection;
+    $isStory = $type === $T::SuccessStory;
+    $isArticle = ! $isFaq && ! $isSection;
+    $hasContact = $type->hasLocation() || in_array($type, [$T::CompanyProfile, $T::BusinessService], true);
+    $published = $entry->status === \App\Models\ContentEntry::STATUS_PUBLISHED;
+    $photoOptions = $media->mapWithKeys(fn ($asset) => [$asset->id => $asset->alt_text]);
+@endphp
+<x-admin.page-header :title="$entry->exists ? $entry->title : __('Add').': '.__($type->label())" :description="__($type->label()).' · '.__(ucfirst($entry->status ?? 'draft'))" icon="W" :eyebrow="__('Website')"><a class="egh-button secondary" href="{{ route('admin.content.index', ['type' => $type->value]) }}">{{ __('Back') }}</a>@if($entry->exists && $isArticle) <a class="egh-button secondary" href="{{ route('admin.content.preview', $entry) }}" target="_blank" rel="noopener">{{ __('Preview') }}</a>@endif @if($entry->publicUrl()) <a class="egh-button secondary" href="{{ $entry->publicUrl() }}" target="_blank" rel="noopener">{{ __('View') }}</a>@endif</x-admin.page-header>
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
-@if($errors->any())<div class="egh-alert is-error" role="alert"><ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<div class="egh-card">
-<p>Write plain text. Leave a blank line between paragraphs. HTML is removed. @if($type->requiresOfficialSource())<strong>State only facts you can confirm from the official sources listed below (for example ICA, MOE or the institution). Do not state fees, approval rates or processing times unless the source says so.</strong>@endif @if($type->requiresConsent())<strong>Publish only with the student's written consent.</strong>@endif @if($type->requiresOwnerApproval())<strong>Registration details, certificates and completed projects must be approved by the owner before publishing. Editing the text removes an earlier approval.</strong>@endif</p>
-<form method="POST" action="{{ $entry->exists ? route('admin.content.update', $entry) : route('admin.content.store') }}">@csrf @if($entry->exists) @method('PATCH') @else <input type="hidden" name="type" value="{{ $type->value }}"> @endif
+<x-admin.form :action="$entry->exists ? route('admin.content.update', $entry) : route('admin.content.store')" :method="$entry->exists ? 'PATCH' : 'POST'">
+@unless($entry->exists)<input type="hidden" name="type" value="{{ $type->value }}">@endunless
+@if($type->requiresOfficialSource())<p><strong>{{ __('State only facts you can confirm from the official sources listed below (for example ICA, MOE or the institution). Do not state fees, approval rates or processing times unless the source says so.') }}</strong></p>@endif
+@if($type->requiresConsent())<p>{{ __('The name is shown as the student agreed, the summary is their quote, and the photo is used only with their consent.') }} <strong>{{ __("Publish only with the student's written consent.") }}</strong></p>@endif
+@if($type->requiresOwnerApproval())<p><strong>{{ __('Registration details, certificates and completed projects must be approved by the owner before publishing. Editing the text removes an earlier approval.') }}</strong></p>@endif
 <div class="stu-form-grid">
-<label>Title<input name="title" value="{{ old('title', $entry->title) }}" maxlength="200" required></label>
-@if($type === \App\Enums\ContentType::PageSection)
-<label>Page section<select name="slug" required>@foreach($pageSections as $slug => $label)<option value="{{ $slug }}" @selected(old('slug', $entry->slug) === $slug)>{{ $label }}</option>@endforeach</select></label>
+@if($isFaq)
+    <x-admin.form.field name="title" label="Question" :value="$entry->title" maxlength="200" required full />
+    <x-admin.form.field name="body" label="Answer" hint="Needed before publishing" :value="$entry->body" rows="5" maxlength="30000" full />
+@elseif($isSection)
+    <x-admin.form.field name="slug" label="Page section" :value="$entry->slug" :options="collect($pageSections)->map(fn ($label) => __($label))" required full />
+    <x-admin.form.field name="body" label="Text" hint="Plain text; blank lines start new paragraphs. For a list, start each line with a dash: - Title: text" :value="$entry->body" rows="10" maxlength="30000" full />
 @else
-<label>URL slug<input name="slug" value="{{ old('slug', $entry->slug) }}" maxlength="160" placeholder="generated from the title"></label>
+    <x-admin.form.field name="title" :label="$isStory ? 'Student name' : 'Title'" :value="$entry->title" maxlength="200" required />
+    @if($isStory)
+    <x-admin.form.field name="location" label="University or college" :value="$entry->location" maxlength="200" />
+    @elseif($type === $T::Guide)
+    <x-admin.form.field name="country_id" label="Study country" hint="Which study page lists this guide" :value="$entry->country_id" :options="$studyCountries->pluck('name', 'id')" empty="Singapore (default)" />
+    @elseif($type->hasLocation())
+    <x-admin.form.field name="location" label="Location / address" :value="$entry->location" maxlength="200" />
+    @elseif($type === $T::BusinessService)
+    <x-admin.form.field name="category" label="Category" :value="$entry->category" maxlength="100" auto="export-import or civil-construction" />
+    @endif
+    <x-admin.form.field name="summary" :label="$isStory ? 'What the student said' : 'Summary'" hint="Needed before publishing" :value="$entry->summary" rows="2" maxlength="500" full />
+    @if(! $isStory)<x-admin.form.field name="body" label="Text" hint="Plain text; blank lines start new paragraphs" :value="$entry->body" rows="8" maxlength="30000" full />@endif
+    @if($type->requiresOfficialSource())<x-admin.form.field name="source_urls_text" label="Official sources" hint="One https link per line; needed before publishing" :value="implode(chr(10), $entry->source_urls ?? [])" rows="3" full />@endif
+    <x-admin.form.photo name="cover_photo" idName="cover_media_id" :currentId="$entry->cover_media_id" removable />
 @endif
-<label>{{ $type === \App\Enums\ContentType::SuccessStory ? 'Programme (for example Diploma in Business)' : 'Category' }}<input name="category" value="{{ old('category', $entry->category) }}" maxlength="100" placeholder="{{ $type === \App\Enums\ContentType::BusinessService ? 'export-import or civil-construction' : '' }}"></label>
-<label>Display order<input type="number" name="sort_order" min="0" value="{{ old('sort_order', $entry->sort_order ?? 0) }}" required></label>
-<label class="stu-full">Summary<textarea name="summary" maxlength="500" rows="2">{{ old('summary', $entry->summary) }}</textarea></label>
-<label class="stu-full">Body<textarea name="body" maxlength="30000" rows="10">{{ old('body', $entry->body) }}</textarea></label>
-<label>Bengali title (needs native review)<input name="title_bn" lang="bn" value="{{ old('title_bn', $entry->title_bn) }}" maxlength="200"></label>
-<label class="stu-full">Bengali summary<textarea name="summary_bn" lang="bn" maxlength="500" rows="2">{{ old('summary_bn', $entry->summary_bn) }}</textarea></label>
-<label class="stu-full">Bengali body<textarea name="body_bn" lang="bn" maxlength="30000" rows="6">{{ old('body_bn', $entry->body_bn) }}</textarea></label>
-@if($type === \App\Enums\ContentType::Guide)
-<label>Study country (which study page lists this guide)<select name="country_id"><option value="">Singapore (default)@if(filled($entry->location) && $entry->country_id === null) — Location "{{ $entry->location }}" matched no country @endif</option>@foreach($studyCountries as $studyCountry)<option value="{{ $studyCountry->id }}" @selected((string) old('country_id', $entry->country_id) === (string) $studyCountry->id)>{{ $studyCountry->name }}</option>@endforeach</select></label>
-@endif
-@if($type->hasLocation() || in_array($type, [\App\Enums\ContentType::CompanyProfile, \App\Enums\ContentType::BusinessService], true))
-<label>Location / address<input name="location" value="{{ old('location', $entry->location) }}" maxlength="200"></label>
-<label>Contact phone<input name="contact_phone" value="{{ old('contact_phone', $entry->contact_phone) }}" maxlength="32"></label>
-<label>Contact email<input type="email" name="contact_email" value="{{ old('contact_email', $entry->contact_email) }}" maxlength="254"></label>
-<label>Website (https)<input type="url" name="website_url" value="{{ old('website_url', $entry->website_url) }}" maxlength="2048"></label>
-<label>Latitude (for a future map)<input name="latitude" value="{{ old('latitude', $entry->latitude) }}" inputmode="decimal"></label>
-<label>Longitude<input name="longitude" value="{{ old('longitude', $entry->longitude) }}" inputmode="decimal"></label>
-@endif
-<label>Cover image (from Media Library)<select name="cover_media_id"><option value="">None</option>@foreach($media as $asset)<option value="{{ $asset->id }}" @selected((string) old('cover_media_id', $entry->cover_media_id) === (string) $asset->id)>{{ $asset->alt_text }}</option>@endforeach</select></label>
-<label>Gallery images<select name="gallery_media_ids[]" multiple size="5">@foreach($media as $asset)<option value="{{ $asset->id }}" @selected(collect(old('gallery_media_ids', $entry->exists ? $entry->gallery->pluck('id')->all() : []))->contains($asset->id))>{{ $asset->alt_text }}</option>@endforeach</select></label>
-<label class="stu-full">Sources (one https link per line{{ $type->requiresOfficialSource() ? '; required to publish' : '' }})<textarea name="source_urls_text" rows="3">{{ old('source_urls_text', implode("\n", $entry->source_urls ?? [])) }}</textarea></label>
+</div>
 @if($type->requiresConsent())
-<p class="stu-full stu-muted">Testimonial: the title is the student's name as they agreed to be shown, the summary is their quote, and the cover image is their photo (only with their consent).</p>
-<label>University or college<input name="location" value="{{ old('location', $entry->location) }}" maxlength="200"></label>
-<label>Intake (for example September 2025)<input name="intake" value="{{ old('intake', $entry->intake) }}" maxlength="40"></label>
-<label>Consent reference (e.g. signed form ID)<input name="consent_reference" value="{{ old('consent_reference', $entry->consent_reference) }}" maxlength="200"></label>
-<label>Consent date<input type="date" name="consent_recorded_at" value="{{ old('consent_recorded_at', $entry->consent_recorded_at?->format('Y-m-d')) }}" max="{{ now()->toDateString() }}"></label>
+<x-admin.form.group title="Consent" hint="Needed before publishing" :fields="['consent_reference', 'consent_recorded_at']" :open="$entry->exists && $entry->consent_recorded_at === null">
+    <x-admin.form.field name="consent_reference" label="Consent reference" :value="$entry->consent_reference" maxlength="200" auto="For example: signed form number" />
+    <x-admin.form.field name="consent_recorded_at" type="date" label="Consent date" :value="$entry->consent_recorded_at?->format('Y-m-d')" max="{{ now()->toDateString() }}" />
+</x-admin.form.group>
 @endif
-<label>Related destinations<select name="related_destination_ids[]" multiple size="4">@foreach($destinations as $destination)<option value="{{ $destination->id }}" @selected(collect(old('related_destination_ids', $entry->related_destination_ids ?? []))->contains($destination->id))>{{ $destination->name }}</option>@endforeach</select></label>
-<label>Related content (internal links)<select name="related_entry_ids[]" multiple size="4">@foreach($otherEntries as $other)@if($other->id !== $entry->id)<option value="{{ $other->id }}" @selected(collect(old('related_entry_ids', $entry->related_entry_ids ?? []))->contains($other->id))>{{ $other->title }} ({{ $other->type->label() }})</option>@endif @endforeach</select></label>
-<label>Review status<select name="review_status"><option value="">Not tracked</option>@foreach(\App\Models\ContentEntry::REVIEW_STATUSES as $value => $label)<option value="{{ $value }}" @selected(old('review_status', $entry->review_status) === $value)>{{ $label }}</option>@endforeach</select></label>
-<label>Facts last checked against sources<input type="date" name="last_verified_at" value="{{ old('last_verified_at', $entry->last_verified_at?->format('Y-m-d')) }}" max="{{ now()->toDateString() }}"></label>
-<label class="stu-full">Internal review notes (never shown publicly)<textarea name="review_notes" maxlength="5000" rows="3">{{ old('review_notes', $entry->review_notes) }}</textarea></label>
-<label>SEO title (max 70)<input name="seo_title" value="{{ old('seo_title', $entry->seo_title) }}" maxlength="70"></label>
-<label>SEO description (max 170)<input name="seo_description" value="{{ old('seo_description', $entry->seo_description) }}" maxlength="170"></label>
-<label>Canonical URL (only if different)<input type="url" name="canonical_url" value="{{ old('canonical_url', $entry->canonical_url) }}" maxlength="2048"></label>
-</div>
-<div class="admin-form-actions"><button class="egh-button">Save draft changes</button></div>
-</form>
-</div>
+<x-admin.form.group title="Bengali" hint="English is shown while these are empty" :fields="$isFaq ? ['title_bn', 'body_bn'] : ($isSection ? ['body_bn'] : ['title_bn', 'summary_bn', 'body_bn'])">
+    @unless($isSection)<x-admin.form.field name="title_bn" :label="$isFaq ? 'Question in Bengali' : 'Title in Bengali'" :value="$entry->title_bn" maxlength="200" bn full />@endunless
+    @if($isArticle)<x-admin.form.field name="summary_bn" label="Summary in Bengali" :value="$entry->summary_bn" rows="2" maxlength="500" bn full />@endif
+    <x-admin.form.field name="body_bn" :label="$isFaq ? 'Answer in Bengali' : 'Text in Bengali'" :value="$entry->body_bn" rows="6" maxlength="30000" bn full />
+</x-admin.form.group>
+@if($isArticle)
+<x-admin.form.group title="More options" :fields="array_values(array_filter([$isStory ? 'body' : null, $type !== $T::BusinessService ? 'category' : null, $isStory ? 'intake' : null, ...($hasContact ? ['contact_phone', 'contact_email', 'website_url', 'latitude', 'longitude'] : []), $type->requiresOfficialSource() ? null : 'source_urls_text', 'related_destination_ids', 'related_entry_ids']))">
+    @if($isStory)
+    <x-admin.form.field name="body" label="The full story" :value="$entry->body" rows="6" maxlength="30000" full />
+    <x-admin.form.field name="intake" label="Intake" :value="$entry->intake" maxlength="40" auto="For example: September 2025" />
+    @endif
+    @if($type !== $T::BusinessService)<x-admin.form.field name="category" :label="$isStory ? 'Programme' : 'Category'" :value="$entry->category" maxlength="100" />@endif
+    @if($hasContact)
+    @unless($type->hasLocation())<x-admin.form.field name="location" label="Location / address" :value="$entry->location" maxlength="200" />@endunless
+    <x-admin.form.field name="contact_phone" type="tel" label="Contact phone" :value="$entry->contact_phone" maxlength="32" />
+    <x-admin.form.field name="contact_email" type="email" label="Contact email" :value="$entry->contact_email" maxlength="254" />
+    <x-admin.form.field name="website_url" type="url" label="Website" :value="$entry->website_url" maxlength="2048" auto="https://" />
+    <x-admin.form.field name="latitude" label="Latitude (for the map)" :value="$entry->latitude" inputmode="decimal" auto="23.8103" />
+    <x-admin.form.field name="longitude" label="Longitude" :value="$entry->longitude" inputmode="decimal" auto="90.4125" />
+    @endif
+    @unless($type->requiresOfficialSource())<x-admin.form.field name="source_urls_text" label="Sources" hint="One https link per line" :value="implode(chr(10), $entry->source_urls ?? [])" rows="2" full />@endunless
+    <label><span class="admin-label">{{ __('Related destinations') }}</span><select name="related_destination_ids[]" multiple size="4">@foreach($destinations as $destination)<option value="{{ $destination->id }}" @selected(collect(old('related_destination_ids', $entry->related_destination_ids ?? []))->contains($destination->id))>{{ $destination->name }}</option>@endforeach</select></label>
+    <label><span class="admin-label">{{ __('Related content') }}</span><select name="related_entry_ids[]" multiple size="4">@foreach($otherEntries as $other)@if($other->id !== $entry->id)<option value="{{ $other->id }}" @selected(collect(old('related_entry_ids', $entry->related_entry_ids ?? []))->contains($other->id))>{{ $other->title }} ({{ __($other->type->label()) }})</option>@endif @endforeach</select></label>
+</x-admin.form.group>
+<x-admin.form.group title="Photos" :fields="['gallery_uploads', 'gallery_media_ids']">
+    <label class="stu-full"><span class="admin-label">{{ __('Add gallery photos') }}</span><small>{{ __('JPG, PNG or WebP, at most 4 MB') }}</small><input type="file" name="gallery_uploads[]" multiple accept="image/jpeg,image/png,image/webp"></label>
+    @if($photoOptions->isNotEmpty())<label class="stu-full"><span class="admin-label">{{ __('Gallery photos from the library') }}</span><select name="gallery_media_ids[]" multiple size="5">@foreach($photoOptions as $id => $alt)<option value="{{ $id }}" @selected(collect(old('gallery_media_ids', $entry->exists ? $entry->gallery->pluck('id')->all() : []))->contains($id))>{{ $alt }}</option>@endforeach</select></label>@endif
+</x-admin.form.group>
+<x-admin.form.group title="SEO" hint="Filled in from the title and summary while empty" :fields="['slug', 'seo_title', 'seo_description', 'canonical_url']">
+    <x-admin.form.field name="slug" label="Web address" :value="$entry->slug" maxlength="160" auto="made from the title" />
+    <x-admin.form.field name="seo_title" label="Search title (at most 70 letters)" :value="$entry->seo_title" maxlength="70" />
+    <x-admin.form.field name="seo_description" label="Search description (at most 170 letters)" :value="$entry->seo_description" maxlength="170" full />
+    <x-admin.form.field name="canonical_url" type="url" label="Main address of this text (only if it is on another page)" :value="$entry->canonical_url" maxlength="2048" full />
+</x-admin.form.group>
+@endif
+<x-admin.form.group title="Publishing" :fields="$isFaq ? ['sort_order', 'category', 'review_status', 'last_verified_at', 'review_notes'] : ['sort_order', 'review_status', 'last_verified_at', 'review_notes']">
+    <x-admin.form.field name="sort_order" type="number" min="0" label="Display order" :value="$entry->sort_order ?? 0" required />
+    @if($isFaq)<x-admin.form.field name="category" label="Category" :value="$entry->category" maxlength="100" />@endif
+    <x-admin.form.field name="review_status" label="Review status" :value="$entry->review_status" :options="array_map('__', \App\Models\ContentEntry::REVIEW_STATUSES)" empty="Not tracked" />
+    <x-admin.form.field name="last_verified_at" type="date" label="Facts last checked against sources" :value="$entry->last_verified_at?->format('Y-m-d')" max="{{ now()->toDateString() }}" />
+    <x-admin.form.field name="review_notes" label="Internal review notes (never shown publicly)" :value="$entry->review_notes" rows="3" maxlength="5000" full />
+</x-admin.form.group>
+<x-admin.form.actions :published="$published" />
+</x-admin.form>
 @if($entry->exists)
-<div class="egh-card"><h2>Publishing</h2>
-<p>Status: <strong>{{ ucfirst($entry->status) }}</strong>@if($entry->publicUrl()) — <a class="stu-link" href="{{ $entry->publicUrl() }}" target="_blank" rel="noopener">view public page</a>@endif</p>
-@if($type->requiresOwnerApproval())<p>Owner approval: {{ $entry->owner_approved_at ? 'approved by '.($entry->approvedBy?->name ?? 'owner').' on '.$entry->owner_approved_at->format('j M Y') : 'not approved' }}</p>
-@can('content.approve')@if(! $entry->owner_approved_at)<form method="POST" action="{{ route('admin.content.approve', $entry) }}">@csrf<button class="egh-button secondary">Approve claims as owner</button></form>@endif @endcan @endif
-@if($entry->publishBlockers() !== [])<ul>@foreach($entry->publishBlockers() as $blocker)<li>{{ $blocker }}</li>@endforeach</ul>@endif
-<div class="stu-filter">@foreach(['published' => 'Publish', 'draft' => 'Move to draft', 'archived' => 'Archive'] as $value => $label)@if($entry->status !== $value)<form method="POST" action="{{ route('admin.content.status', $entry) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ $value }}"><button class="egh-button {{ $value === 'published' ? '' : 'secondary' }}">{{ $label }}</button></form>@endif @endforeach</div>
+<div class="egh-card"><h2>{{ __('Publishing') }}</h2>
+<p>{{ __('Status') }}: <strong>{{ __(ucfirst($entry->status)) }}</strong></p>
+@if($type->requiresOwnerApproval())<p>{{ __('Owner approval') }}: {{ $entry->owner_approved_at ? __('approved by :name on :date', ['name' => $entry->approvedBy?->name ?? __('owner'), 'date' => $entry->owner_approved_at->format('j M Y')]) : __('not approved') }}</p>
+@can('content.approve')@if(! $entry->owner_approved_at)<form method="POST" action="{{ route('admin.content.approve', $entry) }}">@csrf<button class="egh-button secondary">{{ __('Approve claims as owner') }}</button></form>@endif @endcan @endif
+@if(! $published && $entry->publishBlockers() !== [])<p>{{ __('Before publishing:') }}</p><ul>@foreach($entry->publishBlockers() as $blocker)<li>{{ $blocker }}</li>@endforeach</ul>@endif
+<div class="stu-filter">
+@if($entry->status !== 'archived')<form method="POST" action="{{ route('admin.content.status', $entry) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="archived"><button class="egh-button secondary">{{ __('Archive') }}</button></form>@endif
 </div>
-<div class="egh-card admin-table-card"><h2>Revision history</h2>
-<table class="stu-table"><thead><tr><th>Saved</th><th>By</th><th>Status</th><th></th></tr></thead><tbody>
-@foreach($entry->revisions->take(20) as $revision)<tr><td>{{ $revision->created_at->format('Y-m-d H:i') }}</td><td>{{ $revision->user?->name ?? '—' }}</td><td>{{ $revision->status }}</td><td>@if(! $loop->first)<form method="POST" action="{{ route('admin.content.restore', $entry) }}">@csrf<input type="hidden" name="revision" value="{{ $revision->id }}"><button class="egh-button secondary">Restore</button></form>@endif</td></tr>@endforeach
-</tbody></table></div>
+</div>
+<details class="egh-card admin-group"><summary><strong>{{ __('Earlier versions') }}</strong> <span>{{ __('Go back to an earlier text') }}</span><i>{{ $entry->revisions->count() }}</i></summary>
+<table class="stu-table"><thead><tr><th>{{ __('Saved') }}</th><th>{{ __('By') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead><tbody>
+@foreach($entry->revisions->take(20) as $revision)<tr><td>{{ $revision->created_at->format('Y-m-d H:i') }}</td><td>{{ $revision->user?->name ?? '—' }}</td><td>{{ __(ucfirst($revision->status)) }}</td><td>@if(! $loop->first)<form method="POST" action="{{ route('admin.content.restore', $entry) }}">@csrf<input type="hidden" name="revision" value="{{ $revision->id }}"><button class="egh-button secondary">{{ __('Restore') }}</button></form>@endif</td></tr>@endforeach
+</tbody></table></details>
 @endif
 @endsection

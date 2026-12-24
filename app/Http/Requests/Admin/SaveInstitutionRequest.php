@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Institution;
+use App\Services\Content\FormPhoto;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,6 +25,7 @@ class SaveInstitutionRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255', Rule::unique('institutions', 'email')->ignore($institution)],
             'phone' => ['nullable', 'string', 'max:32', 'regex:/^\+?[0-9\s().-]{7,32}$/'],
             'website_url' => ['nullable', 'url:http,https', 'max:2048'],
+            'logo' => FormPhoto::rules('logo')['logo'],
             'logo_media_id' => ['nullable', 'integer', Rule::exists('media_assets', 'id')],
             'registration_number' => [
                 'nullable', 'string', 'max:100',

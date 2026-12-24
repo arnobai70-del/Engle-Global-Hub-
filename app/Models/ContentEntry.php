@@ -139,19 +139,22 @@ class ContentEntry extends Model
         $blockers = [];
 
         if ($this->review_status !== null && $this->review_status !== self::REVIEW_APPROVED) {
-            $blockers[] = 'Review status is "'.(self::REVIEW_STATUSES[$this->review_status] ?? $this->review_status).'". An owner must mark it approved before publishing.';
+            $blockers[] = __('Review status is ":status". An owner must mark it approved before publishing.', ['status' => __(self::REVIEW_STATUSES[$this->review_status] ?? $this->review_status)]);
         }
         if (trim((string) $this->summary) === '' && ! in_array($this->type, [ContentType::PageSection, ContentType::Faq], true)) {
-            $blockers[] = 'Add a summary.';
+            $blockers[] = __('Add a summary.');
+        }
+        if ($this->type === ContentType::Faq && trim((string) $this->body) === '') {
+            $blockers[] = __('Write the answer.');
         }
         if ($this->type->requiresOwnerApproval() && $this->owner_approved_at === null) {
-            $blockers[] = 'An owner (super admin) must approve these claims before publishing.';
+            $blockers[] = __('An owner (super admin) must approve these claims before publishing.');
         }
         if ($this->type->requiresOfficialSource() && collect($this->source_urls ?? [])->filter(fn ($url) => is_string($url) && str_starts_with($url, 'https://'))->isEmpty()) {
-            $blockers[] = 'Add at least one official https source for the information.';
+            $blockers[] = __('Add at least one official https source for the information.');
         }
         if ($this->type->requiresConsent() && ($this->consent_recorded_at === null || blank($this->consent_reference))) {
-            $blockers[] = "Record the student's consent (reference and date) before publishing.";
+            $blockers[] = __("Record the student's consent (reference and date) before publishing.");
         }
 
         return $blockers;

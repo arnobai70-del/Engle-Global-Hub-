@@ -7,6 +7,8 @@ use App\Http\Requests\Admin\UpdateHomepageSettingsRequest;
 use App\Http\Requests\Admin\UpsertHomepageBlockRequest;
 use App\Models\HomepageBlock;
 use App\Models\NewsletterSubscriber;
+use App\Services\Content\FormPhoto;
+use App\Services\HomepageContentService;
 use App\Services\SettingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -27,9 +29,28 @@ class HomepageContentController extends Controller
         'footer_link' => 'Additional footer links',
     ];
 
-    public function __construct(private readonly SettingService $settings) {}
+    /** Form field => setting key, per settings group. */
+    private const FIELDS = [
+        'general' => ['site_name' => 'site_name', 'site_tagline' => 'site_tagline', 'footer_description' => 'footer_description'],
+        'contact' => ['phone' => 'phone', 'email' => 'email', 'address' => 'address', 'hours' => 'hours'],
+        'social' => ['facebook_url' => 'facebook_url', 'instagram_url' => 'instagram_url', 'linkedin_url' => 'linkedin_url', 'youtube_url' => 'youtube_url', 'tiktok_url' => 'tiktok_url'],
+        'homepage' => [
+            'destination_autoplay_interval' => 'destination_autoplay_interval',
+            'hero_eyebrow' => 'hero_eyebrow', 'hero_title' => 'hero_title', 'hero_accent' => 'hero_accent', 'hero_subtitle' => 'hero_subtitle', 'hero_side_text' => 'hero_side_text',
+            'services_title' => 'services_title', 'services_subtitle' => 'services_subtitle', 'destinations_title' => 'destinations_title', 'destinations_subtitle' => 'destinations_subtitle',
+            'benefits_title' => 'benefits_title', 'benefits_subtitle' => 'benefits_subtitle', 'testimonials_title' => 'testimonials_title', 'testimonials_subtitle' => 'testimonials_subtitle',
+            'newsletter_title' => 'newsletter_title', 'newsletter_subtitle' => 'newsletter_subtitle', 'journey_title' => 'journey_title', 'journey_copy' => 'journey_copy',
+        ],
+        'app' => ['app_title' => 'app_title', 'app_subtitle' => 'app_subtitle', 'google_play_url' => 'google_play_url', 'app_store_url' => 'app_store_url'],
+        'seo' => [
+            'seo_title' => 'home_meta_title', 'seo_description' => 'home_meta_description', 'canonical_url' => 'home_canonical_url', 'og_title' => 'home_og_title',
+            'og_description' => 'home_og_description', 'robots' => 'home_robots', 'twitter_card' => 'home_twitter_card',
+        ],
+    ];
 
-    public function index(): View
+    public function __construct(private readonly SettingService $settings, private readonly FormPhoto $photos) {}
+
+    public function index(HomepageContentService $content): View
     {
         return view('admin.homepage.index', [
             'sections' => self::SECTIONS,
@@ -40,6 +61,7 @@ class HomepageContentController extends Controller
             'homepage' => $this->settings->group('homepage'),
             'appSettings' => $this->settings->group('app'),
             'seo' => $this->settings->group('seo'),
+            'seoDefaults' => $content->home()['seo'],
             'newsletterCount' => NewsletterSubscriber::query()->count(),
             'recentSubscribers' => NewsletterSubscriber::query()->latest('subscribed_at')->limit(10)->get(),
         ]);
@@ -49,65 +71,20 @@ class HomepageContentController extends Controller
     {
         $data = $request->validated();
 
-        $this->saveGroup('general', [
-            'site_name' => $data['site_name'],
-            'site_tagline' => $data['site_tagline'] ?? null,
-            'footer_description' => $data['footer_description'] ?? null,
-        ]);
-        $this->saveGroup('contact', [
-            'phone' => $data['phone'] ?? null,
-            'email' => $data['email'] ?? null,
-            'address' => $data['address'] ?? null,
-            'hours' => $data['hours'] ?? null,
-        ]);
-        $this->saveGroup('social', [
-            'facebook_url' => $data['facebook_url'] ?? null,
-            'instagram_url' => $data['instagram_url'] ?? null,
-            'linkedin_url' => $data['linkedin_url'] ?? null,
-            'youtube_url' => $data['youtube_url'] ?? null,
-            'tiktok_url' => $data['tiktok_url'] ?? null,
-        ]);
-        $this->saveGroup('homepage', [
-            'destination_autoplay_interval' => (string) ($data['destination_autoplay_interval'] ?? 2200),
-            'hero_eyebrow' => $data['hero_eyebrow'] ?? null,
-            'hero_title' => $data['hero_title'],
-            'hero_accent' => $data['hero_accent'] ?? null,
-            'hero_subtitle' => $data['hero_subtitle'] ?? null,
-            'hero_side_text' => $data['hero_side_text'] ?? null,
-            'services_title' => $data['services_title'] ?? null,
-            'services_subtitle' => $data['services_subtitle'] ?? null,
-            'destinations_title' => $data['destinations_title'] ?? null,
-            'destinations_subtitle' => $data['destinations_subtitle'] ?? null,
-            'benefits_title' => $data['benefits_title'] ?? null,
-            'benefits_subtitle' => $data['benefits_subtitle'] ?? null,
-            'testimonials_title' => $data['testimonials_title'] ?? null,
-            'testimonials_subtitle' => $data['testimonials_subtitle'] ?? null,
-            'newsletter_title' => $data['newsletter_title'] ?? null,
-            'newsletter_subtitle' => $data['newsletter_subtitle'] ?? null,
-            'journey_title' => $data['journey_title'] ?? null,
-            'journey_copy' => $data['journey_copy'] ?? null,
-        ]);
+        // The page saves section by section, so only the fields that were sent may change.
+        foreach (self::FIELDS as $group => $fields) {
+            foreach ($fields as $field => $key) {
+                if (array_key_exists($field, $data)) {
+                    $this->settings->set($group, $key, $data[$field] === null ? null : (string) $data[$field], 'string', true);
+                }
+            }
+        }
         foreach (['hero', 'flight_search', 'assurances', 'promotions', 'services', 'destinations', 'service_panels', 'benefits', 'testimonials', 'app', 'newsletter'] as $section) {
             $key = 'show_'.$section;
             if ($request->exists($key)) {
                 $this->settings->set('homepage', $key, $request->boolean($key) ? '1' : '0', 'string', true);
             }
         }
-        $this->saveGroup('app', [
-            'app_title' => $data['app_title'] ?? null,
-            'app_subtitle' => $data['app_subtitle'] ?? null,
-            'google_play_url' => $data['google_play_url'] ?? null,
-            'app_store_url' => $data['app_store_url'] ?? null,
-        ]);
-        $this->saveGroup('seo', [
-            'home_meta_title' => $data['seo_title'],
-            'home_meta_description' => $data['seo_description'],
-            'home_canonical_url' => $data['canonical_url'] ?? null,
-            'home_og_title' => $data['og_title'] ?? null,
-            'home_og_description' => $data['og_description'] ?? null,
-            'home_robots' => $data['robots'] ?? 'index,follow',
-            'home_twitter_card' => $data['twitter_card'] ?? 'summary_large_image',
-        ]);
 
         $fileSettings = [
             'logo' => ['general', 'logo_path', 'homepage/site'],
@@ -117,11 +94,11 @@ class HomepageContentController extends Controller
         ];
 
         foreach ($fileSettings as $field => [$group, $key, $directory]) {
-            if (! $request->hasFile($field)) {
+            $newPath = $this->photos->path($request, $field, $directory);
+            if ($newPath === null) {
                 continue;
             }
             $oldPath = $this->settings->get($group, $key);
-            $newPath = $request->file($field)->store($directory, 'public');
             $this->settings->set($group, $key, $newPath, 'string', true);
             $this->deleteManagedFile(is_string($oldPath) ? $oldPath : null);
         }
@@ -157,20 +134,13 @@ class HomepageContentController extends Controller
         return back()->with('status', 'Homepage block deleted.');
     }
 
-    /** @param array<string, mixed> $values */
-    private function saveGroup(string $group, array $values): void
-    {
-        foreach ($values as $key => $value) {
-            $this->settings->set($group, $key, $value, 'string', true);
-        }
-    }
-
     /** @param array<string, mixed> $data @return array<string, mixed> */
     private function blockPayload(UpsertHomepageBlockRequest $request, array $data, ?HomepageBlock $existing = null): array
     {
         $imagePath = $existing?->image_path;
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('homepage/blocks', 'public');
+        $newPhoto = $this->photos->path($request, 'image', 'homepage/blocks');
+        if ($newPhoto !== null) {
+            $imagePath = $newPhoto;
         } elseif (! empty($data['image_url'])) {
             $imagePath = $data['image_url'];
         }
@@ -184,7 +154,7 @@ class HomepageContentController extends Controller
             'section' => $data['section'], 'key' => $key,
             'title' => $data['title'] ?? null, 'subtitle' => $data['subtitle'] ?? null,
             'body' => $data['body'] ?? null, 'image_path' => $imagePath,
-            'image_alt' => $data['image_alt'] ?? null, 'icon' => $data['icon'] ?? null,
+            'image_alt' => $data['image_alt'] ?? ($imagePath !== null ? ($data['title'] ?? null) : null), 'icon' => $data['icon'] ?? null,
             'url' => $data['url'] ?? null, 'cta_label' => $data['cta_label'] ?? null,
             'meta' => ! empty($data['meta']) ? json_decode($data['meta'], true, 512, JSON_THROW_ON_ERROR) : null,
             'sort_order' => (int) $data['sort_order'], 'is_active' => $request->boolean('is_active'),

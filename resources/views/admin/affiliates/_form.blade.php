@@ -1,12 +1,14 @@
-@if($errors->any())<div class="egh-alert is-error"><ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<div class="af-form-grid">
-<label>Name<input name="name" value="{{ old('name', $affiliate->name ?? '') }}" required maxlength="150"></label>
-<label>Email<input type="email" name="email" value="{{ old('email', $affiliate->email ?? '') }}" required maxlength="255"></label>
-<label>Phone<input type="tel" name="phone" value="{{ old('phone', $affiliate->phone ?? '') }}" maxlength="32"></label>
-<label>Organization<input name="organization_name" value="{{ old('organization_name', $affiliate->organization_name ?? '') }}" maxlength="150"></label>
-<label>Referral code<input name="referral_code" value="{{ old('referral_code', $affiliate->referral_code ?? '') }}" required maxlength="64"></label>
-<label>Website<input type="url" name="website_url" value="{{ old('website_url', $affiliate->website_url ?? '') }}" maxlength="2048" placeholder="https://example.com"></label>
-<label>Country<select name="country_id"><option value="">Not specified</option>@foreach($countries as $country)<option value="{{ $country->id }}" @selected((string) old('country_id', $affiliate->country_id ?? '') === (string) $country->id)>{{ $country->name }} ({{ $country->iso2 }})</option>@endforeach</select></label>
-<label>Status<select name="status" required>@foreach($statuses as $status)<option value="{{ $status }}" @selected(old('status', $affiliate->status ?? \App\Models\Affiliate::STATUS_PENDING) === $status)>{{ ucfirst($status) }}</option>@endforeach</select></label>
-<label class="af-full">Internal notes<textarea name="notes" maxlength="5000">{{ old('notes', $affiliate->notes ?? '') }}</textarea></label>
-</div><div class="admin-form-actions"><button class="egh-button">{{ $submitLabel }}</button><a class="egh-button secondary" href="{{ route('admin.affiliates.index') }}">Cancel</a></div>
+<div class="stu-form-grid">
+    <x-admin.form.field name="name" label="Name" :value="$affiliate->name ?? null" maxlength="150" required />
+    <x-admin.form.field name="email" type="email" label="Email" :value="$affiliate->email ?? null" maxlength="255" required />
+    <x-admin.form.field name="phone" type="tel" label="Phone" :value="$affiliate->phone ?? null" maxlength="32" />
+    <x-admin.form.field name="organization_name" label="Organization" :value="$affiliate->organization_name ?? null" maxlength="150" />
+</div>
+<x-admin.form.group title="More options" :fields="['referral_code', 'website_url', 'country_id', 'status', 'notes']">
+    <x-admin.form.field name="referral_code" label="Referral code" :value="$affiliate->referral_code ?? null" maxlength="64" auto="made from the name" />
+    <x-admin.form.field name="status" label="Status" :value="$affiliate->status ?? \App\Models\Affiliate::STATUS_PENDING" :options="collect($statuses)->mapWithKeys(fn ($status) => [$status => __(ucfirst($status))])" />
+    <x-admin.form.field name="website_url" type="url" label="Website" :value="$affiliate->website_url ?? null" maxlength="2048" auto="https://" />
+    <x-admin.form.field name="country_id" label="Country" :value="isset($affiliate) ? $affiliate->country_id : $countries->firstWhere('iso2', 'BD')?->id" :options="$countries->pluck('name', 'id')" empty="Not specified" />
+    <x-admin.form.field name="notes" label="Internal notes" :value="$affiliate->notes ?? null" rows="4" maxlength="5000" full />
+</x-admin.form.group>
+<x-admin.form.actions :cancel="route('admin.affiliates.index')" />

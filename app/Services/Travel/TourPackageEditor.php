@@ -6,6 +6,7 @@ use App\Http\Requests\Admin\SaveTourPackageRequest;
 use App\Models\TourPackage;
 use App\Models\User;
 use App\Services\ActivityRecorder;
+use App\Services\Content\FormPhoto;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ use Throwable;
  */
 class TourPackageEditor
 {
-    public function __construct(private ActivityRecorder $activity) {}
+    public function __construct(private ActivityRecorder $activity, private FormPhoto $photos) {}
 
     public function save(TourPackage $package, SaveTourPackageRequest $request): TourPackage
     {
@@ -31,16 +32,17 @@ class TourPackageEditor
 
         try {
             DB::transaction(function () use ($package, $data, $request, $isNew, &$stored, &$obsolete): void {
-                $package->fill(collect($data)->except(['cover_image', 'gallery_images', 'remove_images', 'plan', 'slug'])->all());
+                $package->fill(collect($data)->except(['cover_image', 'cover_image_library', 'gallery_images', 'remove_images', 'plan', 'slug'])->all());
                 // The address stays the same when the title changes, so shared links keep working.
                 $package->slug = $data['slug'] ?? ($isNew ? TourPackage::freeSlug($data['title']) : $package->slug);
                 $package->is_published = $request->willBePublished();
                 if ($isNew) {
                     $package->created_by_user_id = $request->user()->getKey();
                 }
-                if ($request->hasFile('cover_image')) {
+                $cover = $this->photos->path($request, 'cover_image', TourPackage::IMAGE_FOLDER);
+                if ($cover !== null) {
                     $obsolete[] = $package->cover_image_path;
-                    $package->cover_image_path = $stored[] = $this->store($request->file('cover_image'));
+                    $package->cover_image_path = $stored[] = $cover;
                 }
                 $package->save();
                 $this->replacePlan($package, $data['plan']);

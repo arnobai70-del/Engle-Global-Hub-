@@ -43,7 +43,7 @@ class SaveStudentRequest extends FormRequest
             'email' => strtolower($this->text('email') ?? ''),
             'phone' => $this->text('phone'),
             'date_of_birth' => $this->text('date_of_birth'),
-            'reference_code' => strtoupper($this->text('reference_code') ?? ''),
+            'reference_code' => strtoupper($this->text('reference_code') ?? $this->route('student')?->reference_code ?? Student::newReferenceCode()),
             'notes' => $this->text('notes'),
         ]);
     }

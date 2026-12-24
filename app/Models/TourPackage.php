@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\Billing\Money;
 use App\Services\Billing\OfficeDate;
+use App\Services\Content\FreeSlug;
 use Database\Factories\TourPackageFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -121,12 +122,6 @@ class TourPackage extends Model
     /** A free address made from the wanted text, with -2, -3 … when it is taken. */
     public static function freeSlug(string $text, ?int $exceptId = null): string
     {
-        $base = Str::limit(Str::slug($text), 150, '') ?: 'tour-package';
-        $slug = $base;
-        for ($number = 2; self::query()->where('slug', $slug)->when($exceptId !== null, fn (Builder $query) => $query->whereKeyNot($exceptId))->exists(); $number++) {
-            $slug = $base.'-'.$number;
-        }
-
-        return $slug;
+        return FreeSlug::make($text, self::query()->when($exceptId !== null, fn (Builder $query) => $query->whereKeyNot($exceptId)), 'tour-package');
     }
 }

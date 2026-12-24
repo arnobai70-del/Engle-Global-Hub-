@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MediaAsset;
 use App\Services\ActivityRecorder;
+use App\Services\Content\FormPhoto;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +29,22 @@ class MediaAssetController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    /** Photos for the "choose from the library" window inside the admin forms. */
+    public function picker(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('search', ''));
+        $assets = MediaAsset::query()
+            ->when($search !== '', fn ($query) => $query->where(fn ($match) => $match
+                ->where('alt_text', 'like', '%'.$search.'%')->orWhere('original_name', 'like', '%'.$search.'%')->orWhere('caption', 'like', '%'.$search.'%')))
+            ->latest('id')->simplePaginate(24);
+
+        return response()->json([
+            'photos' => $assets->getCollection()->map(fn (MediaAsset $asset): array => ['id' => $asset->getKey(), 'url' => $asset->url(), 'alt' => $asset->alt_text])->values(),
+            'more' => $assets->hasMorePages(),
+        ]);
+    }
+
+    public function store(Request $request, FormPhoto $photos): RedirectResponse
     {
         $data = $request->validate([
             'image' => ['required', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max(4096)],
@@ -36,23 +53,7 @@ class MediaAssetController extends Controller
             'collection' => ['required', Rule::in(array_keys(MediaAsset::COLLECTIONS))],
         ]);
 
-        $file = $request->file('image');
-        $size = @getimagesize($file->getRealPath()) ?: [null, null];
-        $asset = MediaAsset::query()->create([
-            'collection' => $data['collection'],
-            'path' => $file->store('media', 'public'),
-            'original_name' => mb_substr(basename($file->getClientOriginalName()), 0, 200),
-            'mime_type' => (string) $file->getMimeType(),
-            'size_bytes' => (int) $file->getSize(),
-            'width' => $size[0],
-            'height' => $size[1],
-            'alt_text' => $data['alt_text'],
-            'caption' => $data['caption'] ?? null,
-            'is_published' => false,
-            'sort_order' => (int) MediaAsset::query()->where('collection', $data['collection'])->max('sort_order') + 1,
-            'uploaded_by_user_id' => $request->user()->getKey(),
-        ]);
-        $this->activity->record($request->user(), 'media.uploaded', $asset, ['collection' => $asset->collection]);
+        $photos->add($request->file('image'), $data['alt_text'], $data['collection'], $data['caption'] ?? null, $request->user());
 
         return back()->with('status', 'Image uploaded as a draft.');
     }

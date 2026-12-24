@@ -70,7 +70,7 @@ class StudentEnquiryConverter
                 'last_name' => $lastName,
                 'email' => $email,
                 'phone' => $enquiry->phone,
-                'reference_code' => $this->newStudentReference(),
+                'reference_code' => Student::newReferenceCode(),
                 'status' => Student::STATUS_ACTIVE,
             ]);
         }
@@ -116,14 +116,5 @@ class StudentEnquiryConverter
         $lastName = array_pop($parts);
 
         return [Str::limit(implode(' ', $parts), 100, ''), Str::limit($lastName, 100, '')];
-    }
-
-    private function newStudentReference(): string
-    {
-        do {
-            $reference = 'EGH-ST-'.Str::upper(Str::random(10));
-        } while (Student::query()->where('reference_code', $reference)->exists());
-
-        return $reference;
     }
 }

@@ -24,7 +24,7 @@ class OfferController extends Controller
 
     public function create(): View
     {
-        return view('admin.offers.form', ['offer' => new Offer(['sort_order' => 0]), 'services' => BusinessService::cases()]);
+        return view('admin.offers.form', ['offer' => new Offer(['sort_order' => (int) Offer::query()->max('sort_order') + 1]), 'services' => BusinessService::cases()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -66,16 +66,19 @@ class OfferController extends Controller
             'is_published' => $request->boolean('is_published'),
         ]);
 
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'slug' => ['required', 'string', 'max:160', Rule::unique('offers', 'slug')->ignore($offer)],
             'service' => ['nullable', Rule::enum(BusinessService::class)],
-            'summary' => ['required', 'string', 'max:300'],
+            'summary' => [Rule::requiredIf($request->boolean('is_published')), 'nullable', 'string', 'max:300'],
             'terms' => ['nullable', 'string', 'max:5000'],
             'valid_from' => ['nullable', 'date_format:Y-m-d'],
             'valid_until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:valid_from'],
             'is_published' => ['boolean'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
-        ]);
+        ], ['summary.required' => __('Write a short summary before publishing.')]);
+        $data['summary'] = (string) ($data['summary'] ?? '');
+
+        return $data;
     }
 }

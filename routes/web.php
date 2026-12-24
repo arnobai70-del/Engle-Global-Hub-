@@ -34,6 +34,7 @@ use App\Http\Controllers\Admin\MediaAssetController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\NewsTickerController;
 use App\Http\Controllers\Admin\PaymentRecordController;
+use App\Http\Controllers\Admin\QuickEditController;
 use App\Http\Controllers\Admin\ReportPageController;
 use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\Admin\RewardProgramController;
@@ -1278,7 +1279,10 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
             Route::delete('/seo/redirects/{redirect}', [SeoController::class, 'destroyRedirect'])->whereNumber('redirect')->name('seo.redirects.destroy');
         });
 
+        Route::patch('/quick/{type}/{id}', [QuickEditController::class, 'update'])->whereNumber('id')->name('quick.update');
+        Route::post('/quick/{type}/{id}/duplicate', [QuickEditController::class, 'duplicate'])->whereNumber('id')->name('quick.duplicate');
         Route::get('/media', [MediaAssetController::class, 'index'])->middleware('can:content.view')->name('media.index');
+        Route::get('/media/picker', [MediaAssetController::class, 'picker'])->middleware('can:content.view')->name('media.picker');
         Route::middleware('can:content.manage')->group(function () {
             Route::post('/media', [MediaAssetController::class, 'store'])->name('media.store');
             Route::patch('/media/{asset}', [MediaAssetController::class, 'update'])->whereNumber('asset')->name('media.update');

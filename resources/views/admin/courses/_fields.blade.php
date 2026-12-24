@@ -1,11 +1,15 @@
 <div class="stu-form-grid">
-<label>Institution<select name="institution_id" required>@foreach($institutions as $institution)<option value="{{ $institution->id }}" @selected((string) old('institution_id', $course?->institution_id) === (string) $institution->id)>{{ $institution->name }}</option>@endforeach</select></label>
-<label>Course name<input name="name" value="{{ old('name', $course?->name) }}" maxlength="200" required></label>
-<label>Study level<select name="study_level"><option value="">Not specified</option>@foreach($levels as $value => $label)<option value="{{ $value }}" @selected(old('study_level', $course?->study_level) === $value)>{{ $label }}</option>@endforeach</select></label>
-<label>Subject area (for the course finder, e.g. Business, Computing, Engineering)<input name="subject" maxlength="80" list="course-subjects" value="{{ old('subject', $course?->subject) }}"><datalist id="course-subjects">@foreach(\App\Models\Course::query()->whereNotNull('subject')->distinct()->orderBy('subject')->pluck('subject') as $subject)<option value="{{ $subject }}">@endforeach</datalist></label>
-<label>Duration (months)<input type="number" name="duration_months" min="1" max="120" value="{{ old('duration_months', $course?->duration_months) }}"></label>
-<label>Tuition note (as published by the institution)<input name="tuition_note" maxlength="300" value="{{ old('tuition_note', $course?->tuition_note) }}"></label>
-<label>Yearly tuition in MYR, as published (number only, used for the budget filter)<input type="number" name="tuition_fee_myr" min="1" step="1" value="{{ old('tuition_fee_myr', $course?->tuition_fee_myr) }}"></label>
-<label>Source link (institution page, https)<input type="url" name="source_url" maxlength="2048" value="{{ old('source_url', $course?->source_url) }}"></label>
-<label><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $course?->is_active ?? true))> Active</label>
+    <x-admin.form.field name="institution_id" label="Institution" :value="$course?->institution_id" :options="$institutions->pluck('name', 'id')" required />
+    <x-admin.form.field name="name" label="Course name" :value="$course?->name" maxlength="200" required />
+    <x-admin.form.field name="study_level" label="Study level" :value="$course?->study_level" :options="array_map('__', $levels)" empty="Not specified" />
+    <x-admin.form.field name="tuition_fee_myr" type="number" min="1" step="1" label="Yearly tuition (MYR)" hint="As published by the institution; used for the budget filter" :value="$course?->tuition_fee_myr" />
 </div>
+<x-admin.form.group title="More options" :fields="['subject', 'duration_months', 'tuition_note', 'source_url', 'is_active']">
+    <x-admin.form.field name="subject" label="Subject area" :value="$course?->subject" maxlength="80" list="course-subjects" auto="For example: Business, Computing, Engineering" />
+    <datalist id="course-subjects">@foreach(\App\Models\Course::query()->whereNotNull('subject')->distinct()->orderBy('subject')->pluck('subject') as $subject)<option value="{{ $subject }}">@endforeach</datalist>
+    <x-admin.form.field name="duration_months" type="number" min="1" max="120" label="Duration (months)" :value="$course?->duration_months" />
+    <x-admin.form.field name="tuition_note" label="Tuition note" hint="As published by the institution" :value="$course?->tuition_note" maxlength="300" full />
+    <x-admin.form.field name="source_url" type="url" label="Source link (institution page)" :value="$course?->source_url" maxlength="2048" auto="https://" full />
+    <x-admin.form.check name="is_active" label="Active" :checked="$course?->is_active ?? true" />
+</x-admin.form.group>
+<x-admin.form.actions />

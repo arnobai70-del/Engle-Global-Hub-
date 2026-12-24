@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Services\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateHomepageSettingsRequest extends FormRequest
 {
@@ -28,7 +29,7 @@ class UpdateHomepageSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'site_name' => ['required', 'string', 'max:120'],
+            'site_name' => ['sometimes', 'required', 'string', 'max:120'],
             'site_tagline' => ['nullable', 'string', 'max:180'],
             // International format, for example +8801953626481 (spaces and dashes are allowed).
             'phone' => ['nullable', 'string', 'max:80', 'regex:/^\+[1-9][0-9\s-]{7,18}$/'],
@@ -54,7 +55,7 @@ class UpdateHomepageSettingsRequest extends FormRequest
             'show_app' => ['nullable', 'boolean'],
             'show_newsletter' => ['nullable', 'boolean'],
             'hero_eyebrow' => ['nullable', 'string', 'max:160'],
-            'hero_title' => ['required', 'string', 'max:180'],
+            'hero_title' => ['sometimes', 'required', 'string', 'max:180'],
             'hero_accent' => ['nullable', 'string', 'max:120'],
             'hero_subtitle' => ['nullable', 'string', 'max:500'],
             'hero_side_text' => ['nullable', 'string', 'max:255'],
@@ -74,17 +75,21 @@ class UpdateHomepageSettingsRequest extends FormRequest
             'newsletter_subtitle' => ['nullable', 'string', 'max:500'],
             'journey_title' => ['nullable', 'string', 'max:180'],
             'journey_copy' => ['nullable', 'string', 'max:600'],
-            'seo_title' => ['required', 'string', 'max:70'],
-            'seo_description' => ['required', 'string', 'max:180'],
+            'seo_title' => ['sometimes', 'required', 'string', 'max:70'],
+            'seo_description' => ['sometimes', 'required', 'string', 'max:180'],
             'canonical_url' => ['nullable', 'url:http,https', 'max:500'],
             'og_title' => ['nullable', 'string', 'max:100'],
             'og_description' => ['nullable', 'string', 'max:250'],
             'robots' => ['nullable', 'string', 'max:120'],
             'twitter_card' => ['nullable', 'string', 'in:summary,summary_large_image'],
             'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
+            'logo_library' => ['nullable', 'integer', Rule::exists('media_assets', 'id')],
             'hero_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
+            'hero_image_library' => ['nullable', 'integer', Rule::exists('media_assets', 'id')],
             'og_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
+            'og_image_library' => ['nullable', 'integer', Rule::exists('media_assets', 'id')],
             'journey_background' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
+            'journey_background_library' => ['nullable', 'integer', Rule::exists('media_assets', 'id')],
         ];
     }
 

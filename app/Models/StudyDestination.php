@@ -156,11 +156,11 @@ class StudyDestination extends Model
     public function publishBlockers(): array
     {
         return array_values(array_filter([
-            filled($this->intro) ? null : 'Write the introduction (English).',
-            $this->section('requirement')->contains(fn (StudyDestinationItem $item): bool => filled($item->title)) ? null : 'Add at least one entry requirement.',
-            $this->section('visa_step')->contains(fn (StudyDestinationItem $item): bool => filled($item->title)) ? null : 'Add at least one student visa step.',
-            $this->hasVerifiedSource() ? null : 'Add at least one official source you have checked (https link, "verify before publishing" switched off).',
-            $this->hero_media_id !== null && blank($this->hero_alt) ? 'Write the alt text (English) for the hero image.' : null,
+            filled($this->intro) ? null : __('Write the introduction (English).'),
+            $this->section('requirement')->contains(fn (StudyDestinationItem $item): bool => filled($item->title)) ? null : __('Add at least one entry requirement.'),
+            $this->section('visa_step')->contains(fn (StudyDestinationItem $item): bool => filled($item->title)) ? null : __('Add at least one student visa step.'),
+            $this->hasVerifiedSource() ? null : __('Add at least one official source you have checked (https link, "verify before publishing" switched off).'),
+            $this->hero_media_id !== null && blank($this->hero_alt) ? __('Write the alt text (English) for the hero image.') : null,
         ]));
     }
 

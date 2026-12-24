@@ -78,13 +78,13 @@ class HomepageContentManagementTest extends TestCase
         $this->actingAs($admin)->get(route('admin.homepage.index'))
             ->assertOk()
             ->assertSee('You can view this page but not change it')
-            ->assertSee('<fieldset class="home-lock" disabled', false)
+            ->assertSee('<fieldset class="admin-lock" disabled', false)
             ->assertDontSee('+ Add new content block');
 
         $this->actingAs($this->superAdmin())->get(route('admin.homepage.index'))
             ->assertDontSee('You can view this page but not change it')
-            ->assertDontSee('<fieldset class="home-lock" disabled', false)
-            ->assertSee('Save Settings');
+            ->assertDontSee('<fieldset class="admin-lock" disabled', false)
+            ->assertSee('Save this section');
     }
 
     public function test_bengali_login_keeps_the_translated_default_name(): void

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\TourPackage;
+use App\Services\Content\FormPhoto;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -48,7 +49,7 @@ class SaveTourPackageRequest extends FormRequest
             'nights' => ['required', 'integer', 'min:0', 'max:'.self::MAX_DAYS],
             'price_adult' => [Rule::requiredIf($this->willBePublished()), ...$price],
             'summary' => [Rule::requiredIf($this->willBePublished()), 'nullable', 'string', 'max:500'],
-            'cover_image' => ['nullable', $image],
+            ...FormPhoto::rules('cover_image'),
             'cover_image_alt' => ['nullable', 'string', 'max:200'],
             'price_child' => ['nullable', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'seats' => ['nullable', 'integer', 'min:1', 'max:999'],

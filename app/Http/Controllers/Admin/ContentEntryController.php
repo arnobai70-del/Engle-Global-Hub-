@@ -11,6 +11,8 @@ use App\Models\Destination;
 use App\Models\MediaAsset;
 use App\Services\Admin\WorkQueues;
 use App\Services\Content\ContentPublisher;
+use App\Services\Content\FormPhoto;
+use App\Services\Content\FreeSlug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -20,7 +22,7 @@ use Illuminate\View\View;
 
 class ContentEntryController extends Controller
 {
-    public function __construct(private ContentPublisher $publisher) {}
+    public function __construct(private ContentPublisher $publisher, private FormPhoto $photos) {}
 
     public function index(Request $request): View
     {
@@ -44,7 +46,11 @@ class ContentEntryController extends Controller
     {
         $type = ContentType::tryFrom((string) $request->query('type')) ?? abort(404);
 
-        return view('admin.content.form', ['entry' => new ContentEntry(['type' => $type, 'sort_order' => 0]), ...$this->options()]);
+        return view('admin.content.form', ['entry' => new ContentEntry([
+            'type' => $type,
+            'sort_order' => (int) ContentEntry::query()->where('type', $type->value)->max('sort_order') + 1,
+            'slug' => $type === ContentType::PageSection ? (string) $request->query('section') : null,
+        ]), ...$this->options()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -55,7 +61,7 @@ class ContentEntryController extends Controller
         [$attributes, $gallery] = $this->validated($request, $entry);
         $this->publisher->save($entry, $attributes, $gallery, $request->user());
 
-        return redirect()->route('admin.content.edit', $entry)->with('status', 'Saved as a draft.');
+        return $this->saved($request, $entry);
     }
 
     public function edit(ContentEntry $entry): View
@@ -68,7 +74,33 @@ class ContentEntryController extends Controller
         [$attributes, $gallery] = $this->validated($request, $entry);
         $this->publisher->save($entry, $attributes, $gallery, $request->user());
 
-        return redirect()->route('admin.content.edit', $entry)->with('status', 'Saved.');
+        return $this->saved($request, $entry);
+    }
+
+    /**
+     * The two buttons of the form: the text is always saved; publishing also needs the
+     * rules of the content type, and what is missing is listed on the saved draft.
+     */
+    private function saved(Request $request, ContentEntry $entry): RedirectResponse
+    {
+        $redirect = redirect()->route('admin.content.edit', $entry);
+        $isPublished = $entry->status === ContentEntry::STATUS_PUBLISHED;
+
+        if ($request->has('is_published') && $request->boolean('is_published') !== $isPublished) {
+            if ($isPublished) {
+                $this->publisher->setStatus($entry, ContentEntry::STATUS_DRAFT, $request->user());
+
+                return $redirect->with('status', __('Saved and taken off the website.'));
+            }
+            if ($entry->publishBlockers() !== []) {
+                return $redirect->withErrors(['status' => $entry->publishBlockers()])->with('status', __('Your text is saved as a draft. It is not on the website yet.'));
+            }
+            $this->publisher->publish($entry, $request->user());
+
+            return $redirect->with('status', __('Saved and published.'));
+        }
+
+        return $redirect->with('status', $isPublished ? __('Saved. It is on the website.') : __('Saved as a draft. It is not on the website.'));
     }
 
     public function status(Request $request, ContentEntry $entry): RedirectResponse
@@ -113,9 +145,14 @@ class ContentEntryController extends Controller
         $type = $entry->type;
         $request->merge([
             // An existing entry keeps its URL unless a new slug is entered explicitly.
-            'slug' => Str::slug((string) ($request->input('slug') ?: ($entry->exists ? $entry->slug : $request->input('title')))),
+            'slug' => Str::slug((string) ($request->input('slug') ?: $entry->slug)) ?: FreeSlug::make((string) $request->input('title'), ContentEntry::query()->where('type', $type->value), str_replace('_', '-', $type->value)),
+            'sort_order' => $request->input('sort_order') ?? $entry->sort_order ?? 0,
             'source_urls' => collect(preg_split('/\R/', (string) $request->input('source_urls_text', '')))->map(fn ($line) => trim($line))->filter()->values()->all(),
         ]);
+
+        if ($type === ContentType::PageSection && blank($request->input('title'))) {
+            $request->merge(['title' => ContentType::pageSections()[$request->input('slug')] ?? $entry->title]);
+        }
 
         $slugRule = $type === ContentType::PageSection
             ? Rule::in(array_keys(ContentType::pageSections()))
@@ -140,6 +177,9 @@ class ContentEntryController extends Controller
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'cover_media_id' => ['nullable', 'integer', Rule::exists(MediaAsset::class, 'id')],
+            'cover_photo' => FormPhoto::rules('cover_photo')['cover_photo'],
+            'gallery_uploads' => ['nullable', 'array', 'max:12'],
+            'gallery_uploads.*' => FormPhoto::rules('cover_photo')['cover_photo'],
             'gallery_media_ids' => ['nullable', 'array', 'max:24'],
             'gallery_media_ids.*' => ['integer', Rule::exists(MediaAsset::class, 'id')],
             'source_urls' => ['array', 'max:10'],
@@ -170,7 +210,13 @@ class ContentEntryController extends Controller
             }
         }
         $gallery = array_map('intval', $data['gallery_media_ids'] ?? []);
-        unset($data['gallery_media_ids']);
+        foreach ($request->file('gallery_uploads', []) as $file) {
+            $gallery[] = $this->photos->add($file, $data['title'], 'general', null, $request->user())->getKey();
+        }
+        if ($request->hasAny(['cover_media_id', 'remove_cover_photo']) || $request->hasFile('cover_photo')) {
+            $data['cover_media_id'] = $this->photos->assetId($request, 'cover_photo', isset($data['cover_media_id']) ? (int) $data['cover_media_id'] : null, $data['title']);
+        }
+        unset($data['gallery_media_ids'], $data['gallery_uploads'], $data['cover_photo']);
         $data['related_destination_ids'] = array_map('intval', $data['related_destination_ids'] ?? []);
         $data['related_entry_ids'] = array_map('intval', $data['related_entry_ids'] ?? []);
 

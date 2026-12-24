@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\Content\FormPhoto;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\File;
 
 class SaveTeamMemberRequest extends FormRequest
 {
@@ -26,7 +26,7 @@ class SaveTeamMemberRequest extends FormRequest
             'bio' => ['nullable', 'string', 'max:3000'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
             'is_published' => ['boolean'],
-            'photo' => ['nullable', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max(2048)],
+            ...FormPhoto::rules('photo', 2048),
             'remove_photo' => ['boolean'],
         ];
     }

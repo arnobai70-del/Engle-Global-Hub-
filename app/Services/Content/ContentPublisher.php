@@ -16,7 +16,7 @@ class ContentPublisher
 {
     /** Fields copied into revision snapshots and restorable from them. */
     private const SNAPSHOT_FIELDS = [
-        'slug', 'title', 'summary', 'body', 'title_bn', 'summary_bn', 'body_bn', 'category', 'location',
+        'slug', 'title', 'summary', 'body', 'title_bn', 'summary_bn', 'body_bn', 'category', 'location', 'country_id', 'intake',
         'contact_phone', 'contact_email', 'website_url', 'latitude', 'longitude', 'cover_media_id', 'source_urls',
         'consent_reference', 'consent_recorded_at', 'related_destination_ids', 'related_entry_ids',
         'seo_title', 'seo_description', 'canonical_url', 'sort_order',
