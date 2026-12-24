@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BusinessService;
+use App\Services\Billing\InvoiceBalance;
 use App\Services\Billing\OfficeDate;
 use App\Services\Consultancy\StudentPortal;
 use Database\Factories\BillingDocumentFactory;
@@ -123,6 +124,38 @@ class BillingDocument extends Model
     public function invoicePayments(): HasMany
     {
         return $this->hasMany(PaymentRecord::class, 'invoice_id')->latest('paid_on')->latest('id');
+    }
+
+    /** Total, paid, refunded and due, worked out from payments and refunds. */
+    public function balance(): InvoiceBalance
+    {
+        return InvoiceBalance::of($this);
+    }
+
+    /**
+     * Adds the paid and refunded sums, so a list needs one query.
+     *
+     * @param  Builder<BillingDocument>  $query
+     */
+    public function scopeWithBalance(Builder $query): void
+    {
+        $query->select('billing_documents.*')->selectRaw(InvoiceBalance::COLUMNS_SQL);
+    }
+
+    /**
+     * Issued invoices with money still to pay.
+     *
+     * @param  Builder<BillingDocument>  $query
+     */
+    public function scopeWithDue(Builder $query): void
+    {
+        $query->where('type', self::INVOICE)->where('status', self::ISSUED)->whereRaw(InvoiceBalance::DUE_SQL.' > 0');
+    }
+
+    /** Whole days past the due date; zero when it is not late. */
+    public function daysLate(): int
+    {
+        return $this->due_date === null ? 0 : max(0, (int) $this->due_date->diffInDays(OfficeDate::today()));
     }
 
     public function isQuotation(): bool

@@ -45,6 +45,16 @@
 @if((float) $document->vat_rate > 0)<tr><td colspan="3">{{ __('VAT') }} ({{ $document->vat_rate }}%)</td><td>{{ $money($document->vat_amount) }}</td></tr>@endif
 <tr><td colspan="3"><strong>{{ __('Total') }}</strong></td><td><strong>{{ $money($document->total) }}</strong></td></tr>
 </tfoot></table></div>
+@if($document->isInvoice() && ! $document->isDraft())@php $balance = $document->balance(); @endphp
+<div class="egh-card admin-table-card"><h2>{{ __('Payments') }}</h2>
+<p>{{ __('Total') }}: <strong>{{ $money($balance->total) }}</strong> · {{ __('Paid') }}: <strong>{{ $money($balance->paid) }}</strong> · {{ __('Refunded') }}: <strong>{{ $money($balance->refunded) }}</strong> · {{ __('Due') }}: <strong>{{ $money($balance->due) }}</strong>@if($document->isIssuedInvoice()) — {{ __($balance->label()) }}@if($balance->due->isPositive() && $document->daysLate() > 0), {{ __(':days days late', ['days' => $document->daysLate()]) }}@endif @endif</p>
+@if($balance->overpaid->isPositive())<p>{{ __('The customer has paid :amount more than this invoice. Refund it if it is not needed.', ['amount' => $money($balance->overpaid)]) }}</p>@endif
+@if($document->invoicePayments->isNotEmpty())<table class="stu-table"><thead><tr><th>{{ __('Reference') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Paid on') }}</th><th>{{ __('Status') }}</th><th>{{ __('Money receipt') }}</th></tr></thead><tbody>
+@foreach($document->invoicePayments as $payment)<tr><td>@can('payments.view')<a class="stu-link" href="{{ route('admin.payments.show', $payment) }}">{{ $payment->reference }}</a>@else{{ $payment->reference }}@endcan</td><td>{{ $money($payment->amount) }}</td><td>{{ $payment->paid_on->format('Y-m-d') }}</td><td>{{ __($payment->statusLabel()) }}</td><td>{{ $payment->moneyReceipt?->number ?? '—' }}</td></tr>@endforeach
+</tbody></table>@endif
+@can('payments.record')@if($balance->due->isPositive())<p><a class="egh-button" href="{{ route('admin.payments.create', ['payable_type' => 'invoice', 'payable_id' => $document->id]) }}">{{ __('Record a payment') }}</a></p>@endif @endcan
+</div>
+@endif
 @can('billing.cancel')@if(! $cancelled)
 <details class="egh-card admin-more" @if($errors->has('cancel_reason')) open @endif><summary><strong>{{ $document->isDraft() ? __('Cancel this draft') : __('Cancel or correct') }}</strong></summary>
 <form method="POST" action="{{ route('admin.billing.cancel', $document) }}">@csrf

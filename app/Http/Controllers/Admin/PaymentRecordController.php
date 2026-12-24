@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BillingDocument;
 use App\Models\PaymentRecord;
 use App\Models\StudentApplication;
+use App\Services\Billing\InvoiceBalance;
+use App\Services\Billing\RefundDesk;
 use App\Services\Payments\PaymentRecorder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -39,7 +42,8 @@ class PaymentRecordController extends Controller
         return view('admin.payments.create', [
             'payable' => $payable,
             'payableType' => (string) $request->query('payable_type'),
-            'currencies' => PaymentRecorder::currencies(),
+            'currencies' => $payable instanceof BillingDocument ? [$payable->currency] : PaymentRecorder::currencies(),
+            'open' => $payable instanceof BillingDocument ? (string) InvoiceBalance::open($payable) : null,
         ]);
     }
 
@@ -48,7 +52,7 @@ class PaymentRecordController extends Controller
         $data = $request->validate([
             'payable_type' => ['required', Rule::in(array_keys(PaymentRecord::PAYABLES))],
             'payable_id' => ['required', 'integer'],
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
+            'amount' => ['required', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
             'currency' => ['required', Rule::in(PaymentRecorder::currencies())],
             'method' => ['required', Rule::in(array_keys(PaymentRecord::METHODS))],
             'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
@@ -67,7 +71,9 @@ class PaymentRecordController extends Controller
     {
         $this->authorizeView($request, $payment);
 
-        return view('admin.payments.show', ['payment' => $payment->load(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'moneyReceipt', 'invoice'])]);
+        return view('admin.payments.show', ['payment' => $payment->load(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'moneyReceipt', 'invoice', 'refunds.requestedBy:id,name']),
+            'refundable' => $payment->status === PaymentRecord::STATUS_VERIFIED ? RefundDesk::refundable($payment) : null,
+        ]);
     }
 
     public function receipt(Request $request, PaymentRecord $payment): StreamedResponse
@@ -95,7 +101,9 @@ class PaymentRecordController extends Controller
         abort_if($class === null, 404);
         $payable = $class::query()->findOrFail($id);
 
-        if ($payable instanceof StudentApplication) {
+        if ($payable instanceof BillingDocument) {
+            abort_unless($payable->isIssuedInvoice() && BillingDocument::query()->visibleToStaff($request->user())->whereKey($id)->exists(), 403);
+        } elseif ($payable instanceof StudentApplication) {
             Gate::authorize('view', $payable);
         } else {
             abort_unless($request->user()->can('student-applications.view-all'), 403);

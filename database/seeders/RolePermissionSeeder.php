@@ -86,6 +86,10 @@ class RolePermissionSeeder extends Seeder
             'billing.manage',
             'billing.cancel',
 
+            'refunds.request',
+            'refunds.approve',
+            'refunds.pay',
+
             'seo.manage',
 
             'content.approve',
@@ -199,6 +203,10 @@ class RolePermissionSeeder extends Seeder
             'billing.view',
             'billing.manage',
             'billing.cancel',
+
+            'refunds.request',
+            'refunds.approve',
+            'refunds.pay',
             'seo.manage',
             'forums.moderate',
             'rewards.manage',
@@ -244,7 +252,7 @@ class RolePermissionSeeder extends Seeder
                 'student-enquiries.view', 'student-enquiries.manage',
                 'student-applications.view', 'student-applications.manage',
                 'courses.view', 'appointments.view', 'appointments.manage',
-                'payments.view', 'payments.record',
+                'payments.view', 'payments.record', 'refunds.request',
                 'billing.view', 'billing.manage',
             ],
             'visa-officer' => [

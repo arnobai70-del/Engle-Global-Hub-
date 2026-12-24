@@ -22,7 +22,7 @@ class BillingController extends Controller
     public function index(Request $request): View
     {
         return view('account.billing.index', [
-            'documents' => BillingDocument::query()->visibleToCustomer($request->user())->latest('issue_date')->latest('id')->paginate(20),
+            'documents' => BillingDocument::query()->visibleToCustomer($request->user())->withBalance()->latest('issue_date')->latest('id')->paginate(20),
         ]);
     }
 

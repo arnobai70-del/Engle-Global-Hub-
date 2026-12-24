@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Account\BillingController;
 use App\Http\Controllers\Admin\BillingDocumentController;
+use App\Http\Controllers\Admin\DuesController;
 use App\Http\Controllers\Admin\MoneyReceiptController;
+use App\Http\Controllers\Admin\RefundController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,6 +38,26 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
     ->group(function () {
         Route::get('/{payment}/money-receipt', [MoneyReceiptController::class, 'show'])->middleware('can:payments.view')->name('show');
         Route::post('/{payment}/money-receipt', [MoneyReceiptController::class, 'store'])->middleware('can:payments.verify')->name('store');
+    });
+
+/*
+ * Dues and refunds. Asking, approving and paying a refund are separate permissions.
+ */
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+    ->prefix('admin')->name('admin.')->whereNumber(['payment', 'refund'])
+    ->group(function () {
+        Route::middleware('can:billing.view')->group(function () {
+            Route::get('/dues', [DuesController::class, 'index'])->name('dues.index');
+            Route::get('/dues/export', [DuesController::class, 'export'])->name('dues.export');
+        });
+        Route::middleware('can:payments.view')->group(function () {
+            Route::get('/refunds', [RefundController::class, 'index'])->name('refunds.index');
+            Route::get('/refunds/{refund}', [RefundController::class, 'show'])->name('refunds.show');
+            Route::get('/refunds/{refund}/proof', [RefundController::class, 'proof'])->name('refunds.proof');
+        });
+        Route::post('/payments/{payment}/refunds', [RefundController::class, 'store'])->middleware('can:refunds.request')->name('payments.refunds.store');
+        Route::patch('/refunds/{refund}/review', [RefundController::class, 'review'])->middleware('can:refunds.approve')->name('refunds.review');
+        Route::patch('/refunds/{refund}/pay', [RefundController::class, 'pay'])->middleware('can:refunds.pay')->name('refunds.pay');
     });
 
 Route::middleware(['auth', 'verified'])

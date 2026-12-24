@@ -20,6 +20,10 @@
 @if((float) $document->service_charge > 0)<tr><td style="padding:6px 0">{{ __('Service charge') }}</td><td style="text-align:right">{{ $money($document->service_charge) }}</td></tr>@endif
 @if((float) $document->vat_rate > 0)<tr><td style="padding:6px 0">{{ __('VAT') }}</td><td style="text-align:right">{{ $money($document->vat_amount) }}</td></tr>@endif
 <tr><td style="padding:8px 0"><strong>{{ __('Total') }}</strong></td><td style="text-align:right;white-space:nowrap"><strong>{{ $money($document->total) }}</strong></td></tr>
+@if($document->isIssuedInvoice())@php $balance = $document->balance(); @endphp
+<tr><td style="padding:6px 0">{{ __('Paid') }}</td><td style="text-align:right;white-space:nowrap">{{ $money($balance->paid) }}</td></tr>
+@if($balance->refunded->isPositive())<tr><td style="padding:6px 0">{{ __('Refunded') }}</td><td style="text-align:right;white-space:nowrap">{{ $money($balance->refunded) }}</td></tr>@endif
+<tr><td style="padding:8px 0"><strong>{{ __('Due') }}</strong></td><td style="text-align:right;white-space:nowrap"><strong>{{ $money($balance->due) }}</strong></td></tr>@endif
 </tbody></table></div>
 <p><a href="{{ route('billing.pdf', ['document' => $document->id, 'download' => 1]) }}">{{ __('Download PDF') }}</a></p>
 @if($document->isQuotation() && $document->status === \App\Models\BillingDocument::SENT && ! $document->isPastValidity())

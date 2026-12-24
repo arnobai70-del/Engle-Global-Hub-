@@ -6,7 +6,7 @@ Branch `feature/business-upgrade` (local only, not pushed, not deployed). Contin
 |---|---|---|
 | 1 | Two-factor authentication for staff | Done, tested |
 | 2 | Quotation, invoice and money receipt PDFs | Done, tested |
-| 3 | Dues and refunds | Not started |
+| 3 | Dues and refunds | Done, tested |
 | 4 | Online payment (SSLCommerz, bKash) | Not started |
 | 5 | Automatic backup | Not started |
 | 6 | SMS and WhatsApp updates | Not started |
@@ -38,3 +38,12 @@ Baseline before any change: 1109 tests passed.
 - Daily job `app:expire-quotations`. PDF making needs the PHP `gd` extension on the server.
 
 **Owner must do:** enter the trade licence number in Admin > Business facts; the PDFs leave it out while it is empty.
+
+## 3. Dues and refunds
+
+- Total, paid, refunded and due are always worked out from verified payments and paid refunds (`InvoiceBalance`). No balance is stored.
+- A payment recorded for an invoice also shows on the enquiry or application it belongs to. It cannot be more than what is still open, counting payments that wait for verification. Older payments stay unlinked and keep working.
+- Refund steps: requested, approved or rejected, paid. The requester cannot approve, super admin included. Waiting and approved refunds already reserve their amount. An approved refund that was not paid can still be stopped.
+- After a refund is paid the due goes up again by that amount. If the service itself was cancelled, cancel the invoice as well and nothing is due.
+- New permissions: `refunds.request` (admin, admission consultant), `refunds.approve`, `refunds.pay` (admin). Seeing refunds needs `payments.view`.
+- Checked on MariaDB 10.11 with six processes at once: 90 invoices got 90 continuous numbers, and refunds and part payments stopped below the limit. The three new migrations ran forwards, back and forwards again with data in the tables.

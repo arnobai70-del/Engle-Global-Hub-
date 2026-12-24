@@ -1,0 +1,38 @@
+@extends('layouts.admin')
+@php use App\Models\PaymentRefund; @endphp
+@section('title', __('Refund').' '.$refund->reference)
+@section('content')
+<x-admin.page-header :title="$refund->reference" :description="__($refund->statusLabel())" icon="R" :eyebrow="__('Finance')"><a class="egh-button secondary" href="{{ route('admin.refunds.index') }}">{{ __('Back') }}</a></x-admin.page-header>
+@if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
+@if($errors->any())<div class="egh-alert is-error" role="alert"><ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+<div class="egh-card"><dl class="stu-show">
+<dt>{{ __('Amount') }}</dt><dd><strong>{{ \App\Services\Billing\Money::format($refund->amount, $refund->currency) }}</strong></dd>
+<dt>{{ __('Payment') }}</dt><dd><a class="stu-link" href="{{ route('admin.payments.show', $refund->payment) }}">{{ $refund->payment->reference }}</a> ({{ \App\Services\Billing\Money::format($refund->payment->amount, $refund->payment->currency) }}) — {{ $refund->payment->payableLabel() }}</dd>
+@if($refund->payment->invoice)<dt>{{ __('Invoice') }}</dt><dd>{{ $refund->payment->invoice->displayNumber() }}</dd>@endif
+<dt>{{ __('Reason') }}</dt><dd>{{ $refund->reason }}</dd>
+<dt>{{ __('Method') }}</dt><dd>{{ __($refund->methodLabel()) }}</dd>
+<dt>{{ __('Requested by') }}</dt><dd>{{ $refund->requestedBy?->name ?? '—' }}, {{ $refund->created_at->format('j M Y H:i') }}</dd>
+@if($refund->reviewed_at)<dt>{{ __('Reviewed by') }}</dt><dd>{{ $refund->reviewedBy?->name ?? '—' }}, {{ $refund->reviewed_at->format('j M Y H:i') }}@if($refund->review_note) — {{ $refund->review_note }}@endif</dd>@endif
+@if($refund->status === PaymentRefund::PAID)<dt>{{ __('Paid on') }}</dt><dd>{{ $refund->paid_on->format('j M Y') }} — {{ $refund->paidBy?->name ?? __('System') }}</dd>
+<dt>{{ __('Transaction reference') }}</dt><dd>{{ $refund->payment_reference ?? '—' }}</dd>
+<dt>{{ __('Proof') }}</dt><dd>@if($refund->proof_mime)<a class="stu-link" href="{{ route('admin.refunds.proof', $refund) }}">{{ __('Download proof') }}</a>@else — @endif</dd>@endif
+</dl></div>
+@can('refunds.approve')@if(in_array($refund->status, [PaymentRefund::REQUESTED, PaymentRefund::APPROVED], true))
+<div class="egh-card"><h2>{{ $refund->status === PaymentRefund::REQUESTED ? __('Approve or reject') : __('Stop this refund') }}</h2>
+@if((int) $refund->requested_by_user_id === (int) auth()->id())<p>{{ __('You asked for this refund, so another person must review it.') }}</p>@else
+<form method="POST" action="{{ route('admin.refunds.review', $refund) }}">@csrf @method('PATCH')
+<div class="stu-form-grid"><label class="stu-full">{{ __('Note (needed when you reject)') }}<textarea name="review_note" maxlength="500">{{ old('review_note') }}</textarea></label></div>
+<div class="admin-form-actions">@if($refund->status === PaymentRefund::REQUESTED)<button class="egh-button" name="decision" value="approve">{{ __('Approve') }}</button> @endif<button class="egh-button danger" name="decision" value="reject">{{ __('Reject') }}</button></div></form>
+@endif</div>
+@endif @endcan
+@can('refunds.pay')@if($refund->status === PaymentRefund::APPROVED)
+<div class="egh-card"><h2>{{ __('Mark as paid') }}</h2><p>{{ __('Give the money back first, then record it here.') }}</p>
+<form method="POST" action="{{ route('admin.refunds.pay', $refund) }}" enctype="multipart/form-data">@csrf @method('PATCH')
+<div class="stu-form-grid">
+<label>{{ __('Method') }}<select name="method" required>@foreach(\App\Models\PaymentRecord::METHODS as $value => $label)<option value="{{ $value }}" @selected(old('method', $refund->method) === $value)>{{ __($label) }}</option>@endforeach</select></label>
+<label>{{ __('Paid on') }}<input type="date" name="paid_on" max="{{ \App\Services\Billing\OfficeDate::today() }}" value="{{ old('paid_on', \App\Services\Billing\OfficeDate::today()) }}" required></label>
+<label>{{ __('Transaction reference') }}<input name="payment_reference" maxlength="100" value="{{ old('payment_reference') }}"></label>
+<label>{{ __('Proof (PDF, JPG or PNG; max 5 MB)') }}<input type="file" name="proof" accept=".pdf,.jpg,.jpeg,.png"></label>
+</div><div class="admin-form-actions"><button class="egh-button">{{ __('Mark as paid') }}</button></div></form></div>
+@endif @endcan
+@endsection

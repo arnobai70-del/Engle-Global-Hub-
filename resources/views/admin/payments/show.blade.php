@@ -24,4 +24,20 @@
 <div class="stu-form-grid"><label>Decision<select name="status"><option value="verified">Verified — money received</option><option value="rejected">Rejected</option></select></label><label class="stu-full">Note<textarea name="verification_note" maxlength="1000"></textarea></label></div>
 <div class="admin-form-actions"><button class="egh-button">Save decision</button></div></form></div>
 @endif @endcan
+@if($payment->refunds->isNotEmpty() || ($refundable?->isPositive() && auth()->user()->can('refunds.request')))
+<div class="egh-card admin-table-card"><h2>{{ __('Refunds') }}</h2>
+@if($payment->refunds->isNotEmpty())<table class="stu-table"><thead><tr><th>{{ __('Reference') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th>{{ __('Requested by') }}</th></tr></thead><tbody>
+@foreach($payment->refunds as $refund)<tr><td><a class="stu-link" href="{{ route('admin.refunds.show', $refund) }}">{{ $refund->reference }}</a></td><td>{{ \App\Services\Billing\Money::format($refund->amount, $refund->currency) }}</td><td>{{ __($refund->statusLabel()) }}</td><td>{{ $refund->requestedBy?->name ?? '—' }}</td></tr>@endforeach
+</tbody></table>@endif
+@can('refunds.request')@if($refundable?->isPositive())
+<details class="admin-more" @if($errors->hasAny(['amount', 'reason'])) open @endif><summary><strong>{{ __('Ask for a refund') }}</strong></summary>
+<form method="POST" action="{{ route('admin.payments.refunds.store', $payment) }}">@csrf
+<div class="stu-form-grid" style="margin-top:14px">
+<label>{{ __('Amount') }}<input type="number" name="amount" step="0.01" min="0.01" max="{{ $refundable }}" value="{{ old('amount', $refundable) }}" required></label>
+<label>{{ __('Method') }}<select name="method" required>@foreach(\App\Models\PaymentRecord::METHODS as $value => $label)<option value="{{ $value }}" @selected(old('method', $payment->method) === $value)>{{ __($label) }}</option>@endforeach</select></label>
+<label class="stu-full">{{ __('Reason') }}<textarea name="reason" maxlength="500" required>{{ old('reason') }}</textarea></label>
+</div><div class="admin-form-actions"><button class="egh-button">{{ __('Ask for a refund') }}</button></div></form></details>
+@endif @endcan
+</div>
+@endif
 @endsection

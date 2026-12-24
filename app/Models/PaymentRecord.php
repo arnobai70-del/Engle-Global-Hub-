@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
@@ -45,6 +46,7 @@ class PaymentRecord extends Model
         'student_application' => StudentApplication::class,
         'service_enquiry' => ServiceEnquiry::class,
         'flight_enquiry' => FlightEnquiry::class,
+        'invoice' => BillingDocument::class,
     ];
 
     /** @var list<string> */
@@ -79,6 +81,12 @@ class PaymentRecord extends Model
         return $this->hasOne(MoneyReceipt::class);
     }
 
+    /** @return HasMany<PaymentRefund, $this> */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(PaymentRefund::class)->latest('id');
+    }
+
     public function methodLabel(): string
     {
         return self::METHODS[$this->method] ?? $this->method;
@@ -86,15 +94,20 @@ class PaymentRecord extends Model
 
     /**
      * Staff who cannot see every application only see payments for the
-     * applications assigned to them.
+     * applications assigned to them and for invoices they may open.
      *
      * @param  Builder<PaymentRecord>  $query
      */
     public function scopeVisibleToStaff(Builder $query, User $user): void
     {
         if (! $user->can('student-applications.view-all')) {
-            $query->where('payable_type', (new StudentApplication)->getMorphClass())
-                ->whereIn('payable_id', StudentApplication::query()->where('assigned_consultant_id', $user->getKey())->select('id'));
+            $query->where(function (Builder $query) use ($user): void {
+                $query->where(fn (Builder $query) => $query->where('payable_type', (new StudentApplication)->getMorphClass())
+                    ->whereIn('payable_id', StudentApplication::query()->where('assigned_consultant_id', $user->getKey())->select('id')));
+                if ($user->can('billing.view')) {
+                    $query->orWhereIn('invoice_id', BillingDocument::query()->visibleToStaff($user)->select('id'));
+                }
+            });
         }
     }
 
