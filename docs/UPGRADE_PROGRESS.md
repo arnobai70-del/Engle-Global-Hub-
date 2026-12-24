@@ -125,3 +125,192 @@ Documentation limits:
 4. PHP needs `gd`, `zip` and `mbstring`; the server needs `mysqldump`/`mariadb-dump` for backups.
 5. Admins are asked to set up 2FA at their next sign-in. Emergency reset: see section 1.
 6. Change any starter password that the launch checklist shows.
+
+# Prompt 2: easier dashboard
+
+## Step 1: what is there today
+
+Roles: SA super admin, A admin, AC admission consultant, VO visa officer, CRM CRM staff, CE content editor, SEO SEO manager. Agents and customers have no page here. The roles come from the route rules and `RolePermissionSeeder`; the live site may have extra permissions granted by hand.
+
+### Admin pages and the roles that can open them
+
+| Page | Roles |
+| --- | --- |
+| `/admin/access-test` | SA A |
+| `/admin/activity-logs` | SA |
+| `/admin/affiliates` | SA A |
+| `/admin/affiliates/create` | SA A |
+| `/admin/affiliates/{affiliate}` | SA A |
+| `/admin/affiliates/{affiliate}/edit` | SA A |
+| `/admin/agents` | SA A |
+| `/admin/agents/create` | SA A |
+| `/admin/agents/{agent}` | SA A |
+| `/admin/agents/{agent}/edit` | SA A |
+| `/admin/appointments` | SA A AC VO CRM |
+| `/admin/backups` | SA A |
+| `/admin/billing/documents/{document}` | SA A AC CRM |
+| `/admin/billing/documents/{document}/edit` | SA A AC CRM |
+| `/admin/billing/{type}` | SA A AC CRM |
+| `/admin/billing/{type}/create` | SA A AC CRM |
+| `/admin/bookings` | SA A |
+| `/admin/bookings/{booking}` | SA A |
+| `/admin/business-facts` | SA |
+| `/admin/categories` | SA A |
+| `/admin/contact-directory` | SA A CE |
+| `/admin/content` | SA A CE SEO |
+| `/admin/content-approvals` | SA |
+| `/admin/content/create` | SA A CE |
+| `/admin/content/{entry}/edit` | SA A CE |
+| `/admin/content/{entry}/preview` | SA A CE |
+| `/admin/courses` | SA A AC |
+| `/admin/courses/{course}/edit` | SA A |
+| `/admin/currencies` | SA A |
+| `/admin/destinations` | SA A CE |
+| `/admin/destinations/create` | SA A CE |
+| `/admin/destinations/{destination}/edit` | SA A CE |
+| `/admin/destinations/{destination}/listings/{listing}/edit` | SA A CE |
+| `/admin/dues` | SA A AC CRM |
+| `/admin/eligibility-rules` | SA A AC |
+| `/admin/eligibility-rules/{rule}/edit` | SA A |
+| `/admin/features` | SA |
+| `/admin/flight-enquiries` | SA A |
+| `/admin/flight-enquiries/{enquiry}` | SA A |
+| `/admin/forums` | SA A CRM CE |
+| `/admin/homepage` | SA A |
+| `/admin/institutions` | SA A |
+| `/admin/institutions/create` | SA A |
+| `/admin/institutions/{institution}` | SA A |
+| `/admin/institutions/{institution}/edit` | SA A |
+| `/admin/integrations` | SA |
+| `/admin/languages` | SA A |
+| `/admin/launch-checklist` | SA A |
+| `/admin/legal-documents` | SA A |
+| `/admin/master-data` | SA A |
+| `/admin/media` | SA A CE SEO |
+| `/admin/menus` | SA A |
+| `/admin/menus/create` | SA A |
+| `/admin/menus/{item}/edit` | SA A |
+| `/admin/messages` | SA A CRM |
+| `/admin/messages/log` | SA A CRM |
+| `/admin/news-ticker` | SA A CE SEO |
+| `/admin/news-ticker/create` | SA A CE |
+| `/admin/news-ticker/{newsItem}/edit` | SA A CE |
+| `/admin/offers` | SA A CE SEO |
+| `/admin/offers/create` | SA A CE |
+| `/admin/offers/{offer}/edit` | SA A CE |
+| `/admin/online-payments` | SA A AC |
+| `/admin/payments` | SA A AC |
+| `/admin/payments/create` | SA A AC |
+| `/admin/payments/{payment}` | SA A AC |
+| `/admin/refunds` | SA A AC |
+| `/admin/refunds/{refund}` | SA A AC |
+| `/admin/reports` | SA A |
+| `/admin/reviews` | SA A CE SEO |
+| `/admin/rewards` | SA A |
+| `/admin/role-test` | SA A |
+| `/admin/roles` | SA A |
+| `/admin/roles/create` | SA |
+| `/admin/roles/{role}` | SA A |
+| `/admin/roles/{role}/edit` | SA |
+| `/admin/seo` | SA A SEO |
+| `/admin/service-destinations` | SA A CE |
+| `/admin/service-enquiries` | SA A CRM |
+| `/admin/service-enquiries/{enquiry}` | SA A CRM |
+| `/admin/settings` | SA A |
+| `/admin/settings/manage` | SA A |
+| `/admin/student-applications` | SA A AC VO |
+| `/admin/student-applications/students/{student}/create` | SA A AC VO |
+| `/admin/student-applications/{application}` | SA A AC VO |
+| `/admin/student-applications/{application}/documents/{document}` | SA A AC VO |
+| `/admin/student-enquiries` | SA A AC CRM |
+| `/admin/student-enquiries/{enquiry}` | SA A AC CRM |
+| `/admin/students` | SA A |
+| `/admin/students/create` | SA A |
+| `/admin/students/{student}` | SA A |
+| `/admin/students/{student}/edit` | SA A |
+| `/admin/study-destinations` | SA A CE SEO |
+| `/admin/study-destinations/{studyDestination}/edit` | SA A CE |
+| `/admin/system-logs` | SA |
+| `/admin/team` | SA A CE SEO |
+| `/admin/team/create` | SA A CE |
+| `/admin/team/{teamMember}/edit` | SA A CE |
+| `/admin/tour-packages` | SA A CRM CE SEO |
+| `/admin/tour-packages/create` | SA A CRM CE |
+| `/admin/tour-packages/{tourPackage}/edit` | SA A CRM CE |
+| `/admin/tour-packages/{tourPackage}/preview` | SA A CRM CE SEO |
+| `/admin/translations` | SA A CE SEO |
+| `/admin/upcoming-success` | SA A AC VO |
+| `/admin/users` | SA A |
+| `/admin/users/create` | SA A |
+| `/admin/users/{user}` | SA A |
+| `/admin/users/{user}/edit` | SA A |
+
+### Forms, their fields and what the browser requires
+
+The count is of different field names in the page file. A repeated row or a list built in a loop counts once.
+
+| Form | Fields | Required now | All fields |
+| --- | --- | --- | --- |
+| homepage/index | 36 | site_name, hero_title, seo_title, seo_description | site_name, site_tagline, logo, phone, email, address, hours, footer_description, …_url, destination_autoplay_interval, show_…, hero_eyebrow, hero_image, hero_title, hero_accent, hero_subtitle, hero_side_text, …_title, …_subtitle, app_title, app_subtitle, google_play_url, app_store_url, newsletter_title, newsletter_subtitle, journey_title, journey_background, journey_copy, seo_title, seo_description, canonical_url, robots, og_title, og_image, og_description, twitter_card |
+| study-destinations/form | 33 | slug | slug, name_in_sentence, name_bn_locative, name_bn, hero_title, hero_title_bn, intro, intro_bn, hero_media_id, hero_alt, hero_alt_bn, intakes, intakes_bn, visa_name, visa_name_bn, visa_authority, visa_authority_bn, processing_time, processing_time_bn, processing_source_url, processing_source_label, currency_code, bdt_rate, bdt_rate_checked_on, items[…][…][body], items[…][…][body_bn], items[…][…][amount], items[…][…][title], items[…][…][title_bn], items[…][…][source_url], items[…][…][source_label], items[…][…][needs_verification], items[…][…][remove] |
+| content/form | 30 | title, slug, sort_order | title, slug, category, sort_order, summary, body, title_bn, summary_bn, body_bn, country_id, location, contact_phone, contact_email, website_url, latitude, longitude, cover_media_id, gallery_media_ids[], source_urls_text, intake, consent_reference, consent_recorded_at, related_destination_ids[], related_entry_ids[], review_status, last_verified_at, review_notes, seo_title, seo_description, canonical_url |
+| tour-packages/form | 30 | title, destination, days | title, destination, days, nights, price_adult, cover_image, summary, items[days][…][title], items[days][…][description], items[days][…][title_bn], items[days][…][description_bn], price_child, seats, included, not_included, terms, items[departures][…][date], remove_images[], gallery_images[], title_bn, destination_bn, summary_bn, included_bn, not_included_bn, terms_bn, slug, meta_title, meta_description, cover_image_alt, sort_order |
+| destinations/form | 25 | name, country_id, sort_order | name, slug, country_id, name_bn, region, category, sort_order, summary, summary_bn, description, description_bn, best_time_to_visit, how_to_get_there, travel_tips, latitude, longitude, meta_title, meta_description, cover_image, cover_image_alt, gallery_image, gallery_alt, recommended_ids[], is_featured, is_published |
+| menus/form | 16 | label_en, icon, sort_order | label_en, label_bn, parent_id, link_type, route_target, external_url, fragment, description_en, description_bn, icon, feature, visibility, roles[], sort_order, open_in_new_tab, is_active |
+| billing/form | 15 | customer_name | customer_name, customer_phone, customer_email, items[lines][…][description], items[lines][…][quantity], items[lines][…][unit_price], …, service, discount, service_charge, vat_rate, locale, currency, customer_address, terms |
+| rewards/index | 13 | name, customer_email, points, reason | name, slug, starts_on, ends_on, points_expire_after_days, description, earning_rules, terms, is_published, reward_program_id, customer_email, points, reason |
+| student-applications/show | 12 | status, document_type, document, scheduled_at, body | status, student_note, internal_note, internal_notes, review_note, document_type, document, scheduled_at, mode, staff_user_id, location_or_link, body |
+| institutions/_form | 11 | name | name, email, phone, website_url, logo_media_id, registration_number, country_id, status, address, notes, is_public |
+| legal-documents/index | 11 | title, document_type, issuer, original_pdf, confirm_official_source, confirm_redacted_copy | title, document_type, issuer, reference_number, issued_at, expires_at, original_pdf, redacted_pdf, remove_redacted_copy, confirm_official_source, confirm_redacted_copy |
+| agents/_form | 10 | name, email, status | name, email, phone, company_name, partner_type, website_url, registration_number, country_id, status, notes |
+| affiliates/_form | 9 | name, email, referral_code, status | name, email, phone, organization_name, referral_code, website_url, country_id, status, notes |
+| contact-directory/index | 9 | label, phone | label, phone, contact_name, department, availability, sort_order, is_active, is_public, kind |
+| courses/_fields | 9 | institution_id, name | institution_id, name, study_level, subject, duration_months, tuition_note, tuition_fee_myr, source_url, is_active |
+| destinations/_listing-fields | 9 | type, name, sort_order | type, name, area, price_range, description, website_url, map_url, sort_order, is_published |
+| eligibility-rules/_fields | 9 | study_level, sort_order | study_level, qualifications[], min_gpa, min_english, max_gap_years, sort_order, note_en, note_bn, is_active |
+| offers/form | 9 | title, sort_order, summary | title, slug, service, sort_order, valid_from, valid_until, summary, terms, is_published |
+| students/_form | 9 | first_name, last_name, email, reference_code | first_name, last_name, email, phone, reference_code, date_of_birth, country_id, status, notes |
+| appointments/index | 7 | none | days[], start, end, slot_minutes, days_ahead, notice_hours, modes[] |
+| news-ticker/form | 7 | text | text, text_bn, url, badge, starts_at, ends_at, is_published |
+| payments/create | 7 | amount, currency, method, paid_on, purpose | amount, currency, method, paid_on, payer_reference, purpose, receipt |
+| student-applications/_fields | 7 | destination_country_id | destination_country_id, institution_id, course_id, course_intake_id, course_name, intake, assigned_consultant_id |
+| team-members/form | 7 | name, role_title, sort_order | name, role_title, sort_order, photo, remove_photo, bio, is_published |
+| media/index | 6 | image, alt_text | image, collection, alt_text, caption, sort_order, is_published |
+| refunds/show | 6 | provider_note, method, paid_on | review_note, provider_note, method, paid_on, payment_reference, proof |
+| appointments/_update | 5 | scheduled_at | scheduled_at, mode, staff_user_id, location_or_link, status |
+| forums/index | 5 | name | visibility, requires_approval, is_active, name, description |
+| messages/index | 5 | none | sms, whatsapp, bn, en, template |
+| payments/show | 5 | amount, method, reason | status, verification_note, amount, method, reason |
+| seo/index | 5 | from_path, to_url | title, description, from_path, to_url, status_code |
+| student-enquiries/show | 5 | none | status, assigned_to_user_id, email, follow_up_at, internal_notes |
+| users/create | 5 | name, email, role, password, password_confirmation | name, email, role, password, password_confirmation |
+| users/edit | 5 | name, email, role | name, email, role, password, password_confirmation |
+| news-ticker/index | 4 | none | news_enabled, news_speed, news_label, news_label_bn |
+| content/approvals | 3 | confirm_reviewed, confirm_sources, reason | confirm_reviewed, confirm_sources, reason |
+| features/index | 3 | none | enabled, …, message |
+| flight-enquiries/show | 3 | none | status, quoted_total_bdt, admin_notes |
+| service-enquiries/show | 3 | none | status, assigned_to_user_id, internal_notes |
+| translations/index | 3 | none | locale, search, value |
+| billing/show | 2 | cancel_reason | online_part_amount, cancel_reason |
+| courses/edit | 2 | starts_on | starts_on, application_deadline |
+| courses/index | 2 | none | search, institution |
+| menus/index | 2 | none | header_tagline, header_tagline_bn |
+| roles/create | 2 | name | name, permissions[] |
+| roles/edit | 2 | name | name, permissions[] |
+| service-destinations/index | 2 | country_id | sort_order, country_id |
+
+### Proposed menu (waiting for the owner's "ok")
+
+- **Overview:** Dashboard, Approvals, Reports
+- **Customers & Enquiries:** Service enquiries, Flight enquiries, Bookings, Agents, Affiliates, SMS and WhatsApp, Forums, Rewards
+- **Study Abroad:** Student enquiries, Students, Applications, Appointments, Institutions, Courses & intakes, Eligibility rules, Study destinations, Upcoming success
+- **Travel & Tours:** Tour packages, Destinations, Offers, Services & countries
+- **Finance:** Quotations, Invoices, Dues, Payments, Online payments, Refunds
+- **Website:** Homepage, Website content, Media library, Menus & branding, Business facts, Contact directory, Team, News ticker, Reviews, Legal documents, SEO & redirects, Translations
+- **System:** Users, Roles & permissions, Settings, Feature control, API & integrations, Backups, Activity logs, System logs, Launch checklist, Lists: countries, currencies, languages, categories
+
+Every page stays and keeps its address. Categories, currencies, countries and languages become one "Lists" entry with tabs. Homepage gets its own menu entry.
+
+New role `finance`: quotations, invoices, dues, payments, online payments, refunds, receipts. It may record and verify payments and ask for, approve and pay refunds, but never both steps of the same record. Two-factor authentication is required.
+
+Sample short form (Destinations, 25 fields): 5 shown first (name, region, category, photo, summary; only the name is required for a draft), 20 in closed groups: More options 8, Bengali 3, Photos 3, SEO 3, Publishing 3.
