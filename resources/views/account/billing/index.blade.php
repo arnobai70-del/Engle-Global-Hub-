@@ -13,6 +13,7 @@
 <p>{{ __('You have no quotations or invoices yet.') }}</p>
 @endforelse
 {{ $documents->links() }}
+<p><a href="{{ route('messages.account') }}">{{ __('SMS and WhatsApp updates') }}</a></p>
 </section>
 </div></main>
 </x-site.portal>

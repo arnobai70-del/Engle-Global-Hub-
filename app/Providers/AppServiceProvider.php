@@ -16,6 +16,7 @@ use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\SitemapController;
 use App\Models\ApiToken;
 use App\Models\User;
+use App\Observers\CustomerMessageObserver;
 use App\Services\Backup\BackupContents;
 use App\Services\Feature\FeatureManager;
 use App\Services\Feature\FeatureRegistry;
@@ -24,6 +25,8 @@ use App\Services\HomepageContentService;
 use App\Services\Hotel\UnavailableHotelSearchProvider;
 use App\Services\Integrations\UnavailableMessaging;
 use App\Services\Localization\OverridableTranslationLoader;
+use App\Services\Messaging\HttpSmsSender;
+use App\Services\Messaging\WhatsAppCloudSender;
 use App\Services\Payments\UnavailablePaymentGateway;
 use App\Services\SettingService;
 use App\Services\SiteFacts;
@@ -58,8 +61,8 @@ class AppServiceProvider extends ServiceProvider
 
             return is_string($class) && is_a($class, PaymentGateway::class, true) ? $app->make($class) : new UnavailablePaymentGateway;
         });
-        $this->app->bind(SmsSender::class, UnavailableMessaging::class);
-        $this->app->bind(WhatsAppSender::class, UnavailableMessaging::class);
+        $this->app->bind(SmsSender::class, HttpSmsSender::class);
+        $this->app->bind(WhatsAppSender::class, WhatsAppCloudSender::class);
         $this->app->bind(MapProvider::class, UnavailableMessaging::class);
 
         $this->app->extend('translation.loader', fn (Loader $loader): Loader => new OverridableTranslationLoader($loader));
@@ -89,6 +92,10 @@ class AppServiceProvider extends ServiceProvider
         $this->servePublicUploadsWithoutStorageLink();
 
         Event::listen(BackupManifestWasCreated::class, BackupContents::class);
+
+        foreach (CustomerMessageObserver::MODELS as $model) {
+            $model::observe(CustomerMessageObserver::class);
+        }
 
         Auth::viaRequest('egh-api-token', function (Request $request): ?User {
             $plain = $request->bearerToken();

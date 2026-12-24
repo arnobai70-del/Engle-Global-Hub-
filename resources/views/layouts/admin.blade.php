@@ -753,6 +753,16 @@
                 </div>
             @endcan
 
+            @can('messages.view')
+                <div class="admin-nav-section">
+                    <span class="admin-nav-title">{{ __('CUSTOMER UPDATES') }}</span>
+                    <a href="{{ route('admin.messages.index') }}" class="admin-nav-link {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
+                        <span>{{ __('SMS and WhatsApp') }}</span>
+                    </a>
+                </div>
+            @endcan
+
             @can('activity-logs.view')
                 <div class="admin-nav-section">
                     <span class="admin-nav-title">USERS &amp; SECURITY</span>

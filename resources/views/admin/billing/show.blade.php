@@ -65,4 +65,5 @@
 <div class="admin-form-actions">@if(! $document->isDraft())<button class="egh-button" name="reissue" value="1">{{ __('Cancel and reissue corrected copy') }}</button> @endif<button class="egh-button danger">{{ __('Cancel only') }}</button></div>
 </form></details>
 @endif @endcan
+@include('admin.messages.partials.consent', ['record' => $document, 'type' => 'billing'])
 @endsection

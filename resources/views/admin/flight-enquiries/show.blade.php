@@ -21,4 +21,5 @@
     <p><a href="{{ route('admin.flight-enquiries.index') }}">All enquiries</a></p>
 </div>
 @include('admin.billing.partials.source-panel', ['source' => $enquiry])
+@include('admin.messages.partials.consent', ['record' => $enquiry, 'type' => 'flight-enquiry'])
 @endsection

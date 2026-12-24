@@ -160,6 +160,9 @@ class BackupCenter
             config('database.connections.'.config('database.default').'.password'),
         ], fn (mixed $value): bool => is_string($value) && $value !== '');
 
-        return Str::limit(trim(str_replace($secrets, '***', $exception->getMessage())), 450);
+        // First line only, without the server path a library may add.
+        $message = (string) preg_replace('/ in \S+\.php:\d+$/', '', trim((string) strtok($exception->getMessage(), "\n")));
+
+        return Str::limit(str_replace($secrets, '***', $message), 450);
     }
 }

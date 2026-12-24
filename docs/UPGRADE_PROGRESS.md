@@ -9,7 +9,7 @@ Branch `feature/business-upgrade` (local only, not pushed, not deployed). Contin
 | 3 | Dues and refunds | Done, tested |
 | 4 | Online payment (SSLCommerz, bKash) | Built, tested with faked providers only, switched off |
 | 5 | Automatic backup | Done. Restore proven on local MariaDB; no real off-server storage tested |
-| 6 | SMS and WhatsApp updates | Not started |
+| 6 | SMS and WhatsApp updates | Built, tested with faked providers only, everything off. SMS provider not chosen yet |
 | 7 | Tour packages | Not started |
 
 Baseline before any change: 1109 tests passed.
@@ -79,3 +79,20 @@ Documentation limits:
 - This computer has no `mysqldump` or `sqlite3` program, so "Back up now" fails here with the normal SQLite database. The test used a temporary portable MariaDB.
 
 **Owner must supply:** an S3-compatible bucket outside the server with its key, secret, region and endpoint; a long archive password kept in a password manager; an empty database for the restore test on the server.
+
+## 6. SMS and WhatsApp updates
+
+**Tested only with faked provider answers. No real SMS or WhatsApp message was sent.**
+
+- `CustomerMessageObserver` reacts to saved enquiries, flight enquiries, applications, appointments, quotations, invoices, money receipts and refunds, after the database commit. Every error is swallowed there, so a message can never stop a payment or a status change. `app:send-due-reminders` (10:30 Dhaka) reminds once, 3 days before the due date.
+- Admin › SMS and WhatsApp: each event and channel on or off, Bengali and English SMS text, WhatsApp template name, delivery log. Everything is off by default. Admins change it; CRM staff can look.
+- Consent: website forms now say "This includes phone calls, email, SMS and WhatsApp", and ticking the box records consent for that number. **Older customers have no recorded consent and receive nothing** until they send a new form, switch it on in their account, or staff record it on the enquiry, application or invoice page. An agent's referral does not count as consent.
+- Opt-out: a short link in every message, and My bills › SMS and WhatsApp updates. Only the customer can undo an opt-out.
+- No duplicates: one log row per update with a unique key. At most three tries, only when the provider surely did not take the message. A timeout is not tried again.
+- The log holds a masked number and no text. Phone numbers for consent are stored as a keyed hash, and the queue payload is encrypted. At most 10 messages a day per number; names with links are replaced.
+- SMS goes to Bangladeshi mobiles only.
+- Also fixed: between midnight and 6 am in Dhaka, staff could not record a payment with today's date, because the check used the UTC day.
+
+**Pending:** the SMS provider's own request format. `HttpSmsSender` sends an HTTPS POST with configurable field names and success answer; that must be checked against the documentation of the provider the owner chooses.
+
+**Owner must supply:** the SMS provider with its address, API key, sender ID and documentation; a Meta business account with `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and approved templates in Bengali and English. The admin page lists the template names and the order of their values.

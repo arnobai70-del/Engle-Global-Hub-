@@ -88,7 +88,7 @@ class PaymentRecordTest extends TestCase
         $this->actingAs($this->consultant)->post(route('admin.payments.store'), $this->payload(['receipt' => null]))->assertSessionHasErrors('payer_reference');
         $this->actingAs($this->consultant)->post(route('admin.payments.store'), $this->payload(['payer_reference' => 'X1', 'currency' => 'XYZ']))->assertSessionHasErrors('currency');
         $this->actingAs($this->consultant)->post(route('admin.payments.store'), $this->payload(['payer_reference' => 'X2', 'receipt' => UploadedFile::fake()->create('r.pdf', 10, 'text/html')]))->assertSessionHasErrors('receipt');
-        $this->actingAs($this->consultant)->post(route('admin.payments.store'), $this->payload(['payer_reference' => 'X3', 'paid_on' => now()->addDay()->toDateString()]))->assertSessionHasErrors('paid_on');
+        $this->actingAs($this->consultant)->post(route('admin.payments.store'), $this->payload(['payer_reference' => 'X3', 'paid_on' => now()->addDays(2)->toDateString()]))->assertSessionHasErrors('paid_on');
 
         $this->assertSame(1, PaymentRecord::query()->count());
     }

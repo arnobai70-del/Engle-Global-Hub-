@@ -3,6 +3,8 @@
 namespace App\Services\Integrations;
 
 use App\Services\Backup\BackupCenter;
+use App\Services\Messaging\HttpSmsSender;
+use App\Services\Messaging\WhatsAppCloudSender;
 use App\Services\Payments\PaymentGateways;
 use App\Services\SettingService;
 use App\Services\Travel\TravelServiceRegistry;
@@ -46,6 +48,8 @@ class IntegrationRegistry
         private SettingService $settings,
         private PaymentGateways $gateways,
         private BackupCenter $backups,
+        private HttpSmsSender $sms,
+        private WhatsAppCloudSender $whatsApp,
     ) {}
 
     /**
@@ -66,8 +70,8 @@ class IntegrationRegistry
             $this->travelProvider('visa', 'Visa information', 'Tourist / Business / Work Visa', ['VISA_ENABLED', 'VISA_PROVIDER', 'VISA_API_KEY', 'SHERPA_API_BASE_URL'], $travel->get('visa')['available'] ?? false, 'Visa enquiry form', 'service-enquiries.create:tourist-visa'),
             $this->email(),
             $this->queue(),
-            $this->noAdapter('sms', 'Communication', 'SMS', 'Student notifications', 'Email and in-portal notifications', 'notifications.index', 'SmsSender contract is ready; no provider adapter yet.'),
-            $this->noAdapter('whatsapp', 'Communication', 'WhatsApp Business', 'Student and lead communication', 'WhatsApp number collected on enquiry forms; staff contact manually', null, 'WhatsAppSender contract is ready; no provider adapter yet.'),
+            $this->messaging('sms', 'SMS', $this->sms->missing(), 'No SMS provider is chosen yet. Fill in the SMS_* values from its documentation and test one message.'),
+            $this->messaging('whatsapp', 'WhatsApp Business', $this->whatsApp->missing(), 'Meta WhatsApp Cloud API. Every template must be approved in WhatsApp Manager first.'),
             $this->paymentGateway('sslcommerz', 'SSLCommerz', 'Cards, internet banking and wallets. Nagad appears here when it is active on the merchant account.'),
             $this->paymentGateway('bkash', 'bKash', 'Tokenized checkout.'),
             $this->backup(),
@@ -211,6 +215,24 @@ class IntegrationRegistry
             'missing' => $missing,
             'fallback' => 'Manual backup on the server (docs/BACKUP_RESTORE.md)', 'fallback_route' => 'admin.backups.index',
             'notes' => $last === null ? 'No backup has been made yet.' : 'Last good backup: '.$last->finished_at->diffForHumans().'.',
+        ];
+    }
+
+    /**
+     * @param  list<string>  $missing
+     * @return array<string, mixed>
+     */
+    private function messaging(string $key, string $name, array $missing, string $notes): array
+    {
+        $missing = [...($this->config->get("messaging.{$key}.enabled") ? [] : [strtoupper($key).'_ENABLED']), ...$missing];
+
+        return [
+            'key' => $key, 'group' => 'Communication', 'name' => $name, 'module' => 'Customer updates', 'provider' => $key === 'sms' ? 'HTTP SMS' : 'Meta',
+            'status' => $missing === [] ? self::STATUS_CONNECTED : self::STATUS_NOT_CONFIGURED,
+            'env' => $key === 'sms' ? ['SMS_ENABLED', 'SMS_ENDPOINT', 'SMS_API_KEY', 'SMS_SUCCESS_VALUE'] : ['WHATSAPP_ENABLED', 'WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID'],
+            'missing' => $missing,
+            'fallback' => 'Email and in-portal notifications', 'fallback_route' => 'admin.messages.index',
+            'notes' => $notes,
         ];
     }
 

@@ -41,7 +41,9 @@ class BackupTest extends TestCase
             'backup.backup.source.files.relative_path' => $folder,
             'backup.backup.source.databases' => ['sqlite'],
             'backup.backup.destination.disks' => ['backup_local'],
-            'backup.backup.temporary_directory' => storage_path('framework/testing/backup-temp'),
+            // New folders each time: Windows may still be deleting the last ones.
+            'filesystems.disks.backup_local.root' => storage_path('framework/testing/backup-temp/disk-'.uniqid()),
+            'backup.backup.temporary_directory' => storage_path('framework/testing/backup-temp/'.uniqid()),
             'backup.monitor_backups.0.disks' => ['backup_local'],
             'backup.offsite' => false,
         ]);
@@ -55,7 +57,6 @@ class BackupTest extends TestCase
         $this->folder = realpath(storage_path('framework')).DIRECTORY_SEPARATOR.'testing'.DIRECTORY_SEPARATOR.'backup-source';
         File::ensureDirectoryExists($this->folder.'/private/student-documents');
         File::put($this->folder.'/private/student-documents/passport.txt', 'private passport text');
-        Storage::fake('backup_local');
         $this->dumpWith(fn (string $file) => File::put($file, 'create table users (id int);'));
     }
 
@@ -103,7 +104,7 @@ class BackupTest extends TestCase
         $zip->setPassword(self::PASSWORD);
         $this->assertArrayHasKey('users', json_decode((string) $zip->getFromName('backup-info.json'), true)['rows']);
         $zip->close();
-        $this->assertSame([], File::glob(storage_path('framework/testing/backup-temp/temp/db-dumps/*')), 'The plain database dump must be deleted.');
+        $this->assertSame([], File::glob(storage_path('framework/testing/backup-temp/*/temp/db-dumps/*')), 'The plain database dump must be deleted.');
         Notification::assertNothingSent();
     }
 

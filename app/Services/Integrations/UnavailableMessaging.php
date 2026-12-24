@@ -23,7 +23,7 @@ class UnavailableMessaging implements MapProvider, SmsSender, WhatsAppSender
         return false;
     }
 
-    public function sendTemplate(string $to, string $template, array $parameters = []): bool
+    public function sendTemplate(string $to, string $template, array $parameters = [], string $language = 'bn'): bool
     {
         return false;
     }

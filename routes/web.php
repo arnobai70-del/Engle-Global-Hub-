@@ -704,6 +704,7 @@ Route::get(
 
 require __DIR__.'/admin-users-roles.php';
 require __DIR__.'/billing.php';
+require __DIR__.'/messages.php';
 
 Route::middleware(['auth', 'verified', 'role:admin|super-admin'])
     ->prefix('admin/institutions')->name('admin.institutions.')

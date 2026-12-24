@@ -92,6 +92,9 @@ class RolePermissionSeeder extends Seeder
             'refunds.approve',
             'refunds.pay',
 
+            'messages.view',
+            'messages.manage',
+
             'seo.manage',
 
             'content.approve',
@@ -211,6 +214,9 @@ class RolePermissionSeeder extends Seeder
             'refunds.request',
             'refunds.approve',
             'refunds.pay',
+
+            'messages.view',
+            'messages.manage',
             'seo.manage',
             'forums.moderate',
             'rewards.manage',
@@ -269,7 +275,7 @@ class RolePermissionSeeder extends Seeder
                 'student-enquiries.view', 'student-enquiries.manage',
                 'service-enquiries.view', 'service-enquiries.manage',
                 'appointments.view', 'appointments.manage', 'forums.moderate',
-                'billing.view', 'billing.manage',
+                'billing.view', 'billing.manage', 'messages.view',
             ],
             'content-editor' => [
                 'dashboard.view',

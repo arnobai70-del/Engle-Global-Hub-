@@ -7,6 +7,7 @@ use App\Models\BillingDocument;
 use App\Models\PaymentRecord;
 use App\Models\StudentApplication;
 use App\Services\Billing\InvoiceBalance;
+use App\Services\Billing\OfficeDate;
 use App\Services\Billing\RefundDesk;
 use App\Services\Payments\PaymentRecorder;
 use Illuminate\Database\Eloquent\Model;
@@ -55,7 +56,7 @@ class PaymentRecordController extends Controller
             'amount' => ['required', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
             'currency' => ['required', Rule::in(PaymentRecorder::currencies())],
             'method' => ['required', Rule::in(array_keys(PaymentRecord::METHODS))],
-            'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.OfficeDate::today()],
             'payer_reference' => ['nullable', 'string', 'max:100'],
             'purpose' => ['required', 'string', 'max:200'],
             'receipt' => ['nullable', File::types(['pdf', 'jpg', 'jpeg', 'png'])->max(5120)],

@@ -73,7 +73,7 @@
                     <label class="v2-field" for="contact-topic">{{ __('Topic') }}<select id="contact-topic" name="topic" required>@foreach($topics as $value => $label)<option value="{{ $value }}" @selected(old('topic', 'study') === $value)>{{ __($label) }}</option>@endforeach</select></label>
                     <label class="v2-field" for="contact-message">{{ __('Message') }}<textarea id="contact-message" name="message" required maxlength="2000">{{ old('message') }}</textarea></label>
                     <label class="v2-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-                    <label class="v2-check"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))><span>{{ __('I agree to be contacted about my enquiry.') }} <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a></span></label>
+                    <label class="v2-check"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))><span>{{ __('I agree to be contacted about my enquiry.') }} {{ __('This includes phone calls, email, SMS and WhatsApp.') }} <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a></span></label>
                     <button type="submit" class="v2-btn v2-btn-red v2-btn-block">{{ __('Send message') }}</button>
                     <p class="v2-form-note">{{ __('Your message goes straight to our team. We reply by phone, WhatsApp or email.') }}</p>
                 </form>

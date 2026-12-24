@@ -105,6 +105,7 @@
 </div>
 
 @include('admin.billing.partials.source-panel', ['source' => $application])
+@include('admin.messages.partials.consent', ['record' => $application, 'type' => 'application'])
 
 <div class="egh-card">
 <h2>Messages with the student</h2>
