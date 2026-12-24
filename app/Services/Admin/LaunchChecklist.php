@@ -10,6 +10,7 @@ use App\Models\MediaAsset;
 use App\Models\StudyDestination;
 use App\Models\TeamMember;
 use App\Models\User;
+use App\Services\Backup\BackupCenter;
 use App\Services\Content\PageContent;
 use App\Services\Content\PublicPageAvailability;
 use App\Services\Integrations\IntegrationRegistry;
@@ -254,6 +255,7 @@ class LaunchChecklist
             default => $this->item('Scheduler', self::GREEN, 'Last run '.now()->createFromTimestamp($lastRun)->diffForHumans().'.', null),
         };
 
+        $items[] = $this->backup();
         $items[] = $this->starterAccounts();
         $items[] = $this->staffTwoFactor();
 
@@ -290,6 +292,20 @@ class LaunchChecklist
         return $exposed === []
             ? $this->item('Starter accounts', self::GREEN, 'No starter account uses its public starter password.', $this->route('admin.users.index'))
             : $this->item('Starter accounts', self::RED, implode(', ', $exposed).' still uses the starter password published in the repository. Change the password now, or delete the account.', $this->route('admin.users.index'));
+    }
+
+    /** @return array{label: string, status: string, detail: string, url: string|null} */
+    private function backup(): array
+    {
+        $backups = app(BackupCenter::class);
+        $missing = $backups->missing();
+        $fresh = (bool) $this->safely(fn (): bool => $backups->isFresh($backups->lastSuccess()), false);
+
+        return $this->item('Backup', $missing === [] && $fresh ? self::GREEN : self::RED, match (true) {
+            $missing !== [] => 'Set '.implode(', ', $missing).' in .env.',
+            ! $fresh => 'No good backup in the last 26 hours.',
+            default => 'A recent encrypted copy is stored outside the server.',
+        }, $this->route('admin.backups.index'));
     }
 
     /** @return array{label: string, status: string, detail: string, url: string|null} */

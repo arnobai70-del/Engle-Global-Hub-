@@ -16,6 +16,7 @@ use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\SitemapController;
 use App\Models\ApiToken;
 use App\Models\User;
+use App\Services\Backup\BackupContents;
 use App\Services\Feature\FeatureManager;
 use App\Services\Feature\FeatureRegistry;
 use App\Services\Flight\UnavailableFlightSearchProvider;
@@ -36,12 +37,14 @@ use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as IlluminateView;
+use Spatie\Backup\Events\BackupManifestWasCreated;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -84,6 +87,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->servePublicUploadsWithoutStorageLink();
+
+        Event::listen(BackupManifestWasCreated::class, BackupContents::class);
 
         Auth::viaRequest('egh-api-token', function (Request $request): ?User {
             $plain = $request->bearerToken();

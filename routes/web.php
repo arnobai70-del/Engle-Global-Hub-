@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AffiliateController;
 use App\Http\Controllers\Admin\AgentController;
 use App\Http\Controllers\Admin\AppointmentController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BookingPageController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CategoryPageController;
@@ -1203,6 +1204,14 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 Route::get('/admin/launch-checklist', LaunchChecklistController::class)
     ->middleware(['auth', 'verified', 'role:admin|super-admin'])
     ->name('admin.launch-checklist');
+
+Route::get('/admin/backups', [BackupController::class, 'index'])
+    ->middleware(['auth', 'verified', 'role:admin|super-admin', 'permission:backups.view'])
+    ->name('admin.backups.index');
+
+Route::post('/admin/backups', [BackupController::class, 'store'])
+    ->middleware(['auth', 'verified', 'role:super-admin', 'permission:backups.view', 'throttle:6,1'])
+    ->name('admin.backups.store');
 
 Route::get('/admin/integrations', [IntegrationController::class, 'index'])
     ->middleware(['auth', 'verified', 'role:admin|super-admin', 'permission:integrations.view'])

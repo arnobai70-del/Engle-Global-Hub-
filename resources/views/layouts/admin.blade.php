@@ -781,6 +781,13 @@
                         </a>
                     @endif
 
+                    @can('backups.view')
+                        <a href="{{ route('admin.backups.index') }}" class="admin-nav-link {{ request()->routeIs('admin.backups.*') ? 'active' : '' }}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+                            <span>{{ __('Backups') }}</span>
+                        </a>
+                    @endcan
+
                     @can('integrations.view')
                         <a
                             href="{{ route('admin.integrations.index') }}"

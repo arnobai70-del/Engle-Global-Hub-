@@ -70,6 +70,8 @@ class RolePermissionSeeder extends Seeder
 
             'integrations.view',
 
+            'backups.view',
+
             'student-applications.view-all',
 
             'courses.view',
@@ -158,6 +160,8 @@ class RolePermissionSeeder extends Seeder
 
         $admin->syncPermissions([
             'dashboard.view',
+
+            'backups.view',
 
             'menus.manage',
 

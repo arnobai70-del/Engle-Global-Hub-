@@ -8,7 +8,7 @@ Branch `feature/business-upgrade` (local only, not pushed, not deployed). Contin
 | 2 | Quotation, invoice and money receipt PDFs | Done, tested |
 | 3 | Dues and refunds | Done, tested |
 | 4 | Online payment (SSLCommerz, bKash) | Built, tested with faked providers only, switched off |
-| 5 | Automatic backup | Not started |
+| 5 | Automatic backup | Done. Restore proven on local MariaDB; no real off-server storage tested |
 | 6 | SMS and WhatsApp updates | Not started |
 | 7 | Tour packages | Not started |
 
@@ -67,3 +67,15 @@ Documentation limits:
 - The bKash pages disagree on whether the token needs a "Bearer" prefix. The bare token is sent; `BKASH_AUTHORIZATION_PREFIX=Bearer` changes that.
 
 **Owner must supply:** SSLCommerz store ID and store password (sandbox, then live), Nagad activated on that merchant account; bKash username, password, app key, app secret (sandbox, then live) and the live address. SSLCommerz IPN address: `https://eagleglobalhub.com/api/webhooks/payments/sslcommerz`.
+
+## 5. Automatic backup
+
+- `app:backup` (daily 02:30 Dhaka, or "Back up now" through the queue) uses `spatie/laravel-backup` 10.3.3. One procedure: `docs/BACKUP_RESTORE.md`.
+- All of `storage/app/private`, `storage/app/public` and the database, AES-256. No password, no archive; this also holds for the package's own command.
+- 14 daily, 8 weekly, 12 monthly. Alerts by email for a failed, missing or old backup.
+- Admin › Backups for admins; only a super admin can start one. No restore in the browser. Also shown in API & Integrations and the launch checklist.
+- `app:backup-restore-test` restored a real MariaDB dump into a separate database (77 tables, 525 rows) and refused the live name, a wrong password and a missing database.
+- Only the S3 driver was added (`league/flysystem-aws-s3-v3`). SFTP needs `league/flysystem-sftp-v3`, which was not approved.
+- This computer has no `mysqldump` or `sqlite3` program, so "Back up now" fails here with the normal SQLite database. The test used a temporary portable MariaDB.
+
+**Owner must supply:** an S3-compatible bucket outside the server with its key, secret, region and endpoint; a long archive password kept in a password manager; an empty database for the restore test on the server.

@@ -17,6 +17,12 @@ Schedule::command('app:expire-quotations')->dailyAt('00:10')->timezone(BookingSl
 
 Schedule::command('app:recheck-online-payments')->everyFiveMinutes()->withoutOverlapping(30);
 
+// Daily encrypted backup and the check that a recent one exists (docs/BACKUP_RESTORE.md).
+Schedule::command('app:backup')->dailyAt('02:30')->timezone(BookingSlots::OFFICE_TIMEZONE)
+    ->when(fn (): bool => (bool) config('backup.enabled'))->withoutOverlapping(180)->runInBackground();
+Schedule::command('backup:monitor')->dailyAt('09:00')->timezone(BookingSlots::OFFICE_TIMEZONE)
+    ->when(fn (): bool => (bool) config('backup.enabled'))->withoutOverlapping();
+
 /*
  * Housekeeping. Requires the server cron entry:
  * * * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1

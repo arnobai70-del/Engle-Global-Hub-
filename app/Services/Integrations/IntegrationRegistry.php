@@ -2,6 +2,7 @@
 
 namespace App\Services\Integrations;
 
+use App\Services\Backup\BackupCenter;
 use App\Services\Payments\PaymentGateways;
 use App\Services\SettingService;
 use App\Services\Travel\TravelServiceRegistry;
@@ -44,6 +45,7 @@ class IntegrationRegistry
         private TravelServiceRegistry $travel,
         private SettingService $settings,
         private PaymentGateways $gateways,
+        private BackupCenter $backups,
     ) {}
 
     /**
@@ -68,6 +70,7 @@ class IntegrationRegistry
             $this->noAdapter('whatsapp', 'Communication', 'WhatsApp Business', 'Student and lead communication', 'WhatsApp number collected on enquiry forms; staff contact manually', null, 'WhatsAppSender contract is ready; no provider adapter yet.'),
             $this->paymentGateway('sslcommerz', 'SSLCommerz', 'Cards, internet banking and wallets. Nagad appears here when it is active on the merchant account.'),
             $this->paymentGateway('bkash', 'bKash', 'Tokenized checkout.'),
+            $this->backup(),
             $this->noAdapter('maps', 'Other', 'Maps', 'Explore Bangladesh, office location', 'Text address on the support page; OpenStreetMap links for saved coordinates', 'support', 'MapProvider contract is ready; no embedded map provider yet.'),
             $this->analytics(),
             $this->noAdapter('search-console', 'Marketing & SEO', 'Google Search Console', 'SEO', 'Submit /sitemap.xml manually in Search Console', 'sitemap', 'Verification is done in Search Console; the sitemap is generated automatically.'),
@@ -186,6 +189,28 @@ class IntegrationRegistry
             'status' => $problems === [] ? self::STATUS_CONNECTED : self::STATUS_ATTENTION,
             'missing' => [],
             'notes' => $problems === [] ? 'No stuck or failed jobs. Keep php artisan queue:work running under a process manager.' : implode('. ', $problems).'.',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function backup(): array
+    {
+        $missing = $this->backups->missing();
+        $last = $this->backups->lastSuccess();
+
+        return [
+            'key' => 'backup', 'group' => 'Other', 'name' => 'Off-server backup', 'module' => 'Daily encrypted backup', 'provider' => $this->backups->isOffsite() ? 'S3' : 'this server only',
+            'status' => match (true) {
+                $missing !== [] => self::STATUS_NOT_CONFIGURED,
+                $this->backups->isFresh($last) => self::STATUS_CONNECTED,
+                default => self::STATUS_ATTENTION,
+            },
+            'env' => ['BACKUP_ENABLED', 'BACKUP_ARCHIVE_PASSWORD', 'BACKUP_S3_BUCKET', 'BACKUP_S3_KEY', 'BACKUP_S3_SECRET', 'BACKUP_S3_ENDPOINT'],
+            'missing' => $missing,
+            'fallback' => 'Manual backup on the server (docs/BACKUP_RESTORE.md)', 'fallback_route' => 'admin.backups.index',
+            'notes' => $last === null ? 'No backup has been made yet.' : 'Last good backup: '.$last->finished_at->diffForHumans().'.',
         ];
     }
 

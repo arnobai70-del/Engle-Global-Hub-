@@ -62,6 +62,13 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // Used by the backup only (mysqldump / mariadb-dump).
+            'dump' => [
+                'dump_binary_path' => env('DB_DUMP_BINARY_PATH', ''),
+                'use_single_transaction',
+                'add_extra_option' => '--no-tablespaces',
+                'timeout' => 1800,
+            ],
         ],
 
         'mariadb' => [
@@ -82,6 +89,30 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // Used by the backup only (mysqldump / mariadb-dump).
+            'dump' => [
+                'dump_binary_path' => env('DB_DUMP_BINARY_PATH', ''),
+                'use_single_transaction',
+                'add_extra_option' => '--no-tablespaces',
+                'timeout' => 1800,
+            ],
+        ],
+
+        /*
+         * A separate, empty database for "php artisan app:backup-restore-test".
+         * Never the live database: the command refuses that.
+         */
+        'backup_restore' => [
+            'driver' => 'mysql',
+            'host' => env('BACKUP_RESTORE_DB_HOST') ?: env('DB_HOST', '127.0.0.1'),
+            'port' => env('BACKUP_RESTORE_DB_PORT') ?: env('DB_PORT', '3306'),
+            'database' => env('BACKUP_RESTORE_DB_DATABASE'),
+            'username' => env('BACKUP_RESTORE_DB_USERNAME'),
+            'password' => env('BACKUP_RESTORE_DB_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => true,
         ],
 
         'pgsql' => [
