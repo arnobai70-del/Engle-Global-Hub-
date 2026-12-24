@@ -21,7 +21,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Roles that work in the admin panel, as a role-middleware string.
      */
-    public const BACK_OFFICE_ROLES = 'super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager';
+    public const BACK_OFFICE_ROLES = 'super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance';
 
     /**
      * Anyone whose role holds one of these permissions handles money or accounts
@@ -82,6 +82,21 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isBackOffice(): bool
     {
         return $this->hasAnyRole(explode('|', self::BACK_OFFICE_ROLES));
+    }
+
+    /**
+     * Staff roles of this login, the widest one first.
+     *
+     * @return list<string>
+     */
+    public function backOfficeRoles(): array
+    {
+        return array_values(array_intersect(explode('|', self::BACK_OFFICE_ROLES), $this->getRoleNames()->all()));
+    }
+
+    public function mainRole(): ?string
+    {
+        return $this->backOfficeRoles()[0] ?? $this->getRoleNames()->first();
     }
 
     public function requiresTwoFactor(): bool

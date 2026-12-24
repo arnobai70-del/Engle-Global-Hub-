@@ -17,12 +17,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
- * Refunds: requested by one person, approved by another, then paid. The payment
+ * Refunds: requested by one person, approved by another (a super admin for a large
+ * amount, see RefundLimit), then paid. The payment
  * row is locked at every step, so refunds can never exceed the money received.
  */
 class RefundDesk
 {
-    public function __construct(private ActivityRecorder $activity, private PaymentRecorder $payments) {}
+    public function __construct(private ActivityRecorder $activity, private PaymentRecorder $payments, private RefundLimit $limit) {}
 
     /**
      * @param  array{amount: string, reason: string, method: string}  $data
@@ -75,6 +76,9 @@ class RefundDesk
             $open = $approve ? [PaymentRefund::REQUESTED] : [PaymentRefund::REQUESTED, PaymentRefund::APPROVED];
             if (! in_array($refund->status, $open, true)) {
                 throw ValidationException::withMessages(['status' => __('This refund has already been reviewed.')]);
+            }
+            if ($approve && ! $this->limit->mayApprove($refund, $actor)) {
+                throw ValidationException::withMessages(['status' => __('Only a super admin can approve a refund this large.')]);
             }
             $refund->forceFill([
                 'status' => $approve ? PaymentRefund::APPROVED : PaymentRefund::REJECTED,

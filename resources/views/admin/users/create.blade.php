@@ -87,6 +87,13 @@
             </label>
         </p>
 
+        <details class="admin-more" @if($errors->has('extra_roles*')) open @endif>
+            <summary><strong>{{ __('More roles') }}</strong> <span class="stu-muted">{{ __('For a person who does more than one job') }}</span></summary>
+            @foreach ($roles as $role)
+                <label class="admin-check"><input type="checkbox" name="extra_roles[]" value="{{ $role->name }}" @checked(in_array($role->name, old('extra_roles', []), true))> {{ ucwords(str_replace('-', ' ', $role->name)) }}</label>
+            @endforeach
+        </details>
+
         <div class="admin-form-actions">
             <button class="egh-button" type="submit">Create User</button>
 

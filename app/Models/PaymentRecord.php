@@ -121,7 +121,7 @@ class PaymentRecord extends Model
      */
     public function scopeVisibleToStaff(Builder $query, User $user): void
     {
-        if (! $user->can('student-applications.view-all')) {
+        if (! $user->canAny(['student-applications.view-all', 'finance.view-all'])) {
             $query->where(function (Builder $query) use ($user): void {
                 $query->where(fn (Builder $query) => $query->where('payable_type', (new StudentApplication)->getMorphClass())
                     ->whereIn('payable_id', StudentApplication::query()->where('assigned_consultant_id', $user->getKey())->select('id')));

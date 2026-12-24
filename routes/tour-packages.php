@@ -13,7 +13,7 @@ Route::prefix('tour-packages')->name('tour-packages.')->where(['slug' => '[a-z0-
     Route::post('/{slug}/enquiry', [TourPackageController::class, 'enquire'])->middleware('throttle:6,1')->name('enquire');
 });
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/tour-packages')->name('admin.tour-packages.')->whereNumber('tourPackage')
     ->group(function () {
         Route::middleware('can:tour-packages.view')->group(function () {

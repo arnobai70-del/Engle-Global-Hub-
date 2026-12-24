@@ -219,7 +219,7 @@ class BillingDocument extends Model
      */
     public function scopeVisibleToStaff(Builder $query, User $user): void
     {
-        if ($user->can('student-applications.view-all')) {
+        if ($user->canAny(['student-applications.view-all', 'finance.view-all'])) {
             return;
         }
 

@@ -2,14 +2,16 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\Billing\RefundLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateSettingRequest extends FormRequest
 {
+    /** Money rules in Settings › Finance belong to the super admin alone. */
     public function authorize(): bool
     {
-        return true;
+        return $this->route('group') !== RefundLimit::GROUP || $this->user()->hasRole('super-admin');
     }
 
     /**
@@ -24,7 +26,9 @@ class UpdateSettingRequest extends FormRequest
         $isMetaPixelId = $group === 'analytics' && $key === 'meta_pixel_id';
         $isMetaPixelEnabled = $group === 'analytics' && $key === 'meta_pixel_enabled';
 
-        $valueRules = ['nullable'];
+        $isRefundLimit = $group === RefundLimit::GROUP && $key === RefundLimit::KEY;
+
+        $valueRules = $isRefundLimit ? ['required', 'integer', 'min:0', 'max:9999999999'] : ['nullable'];
 
         if ($isMetaPixelId) {
             $valueRules[] = 'string';
@@ -34,6 +38,7 @@ class UpdateSettingRequest extends FormRequest
         $allowedTypes = match (true) {
             $isMetaPixelId => ['string'],
             $isMetaPixelEnabled => ['boolean'],
+            $isRefundLimit => ['integer'],
             default => [
                 'string',
                 'integer',

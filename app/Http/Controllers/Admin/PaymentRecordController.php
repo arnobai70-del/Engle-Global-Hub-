@@ -107,7 +107,7 @@ class PaymentRecordController extends Controller
         } elseif ($payable instanceof StudentApplication) {
             Gate::authorize('view', $payable);
         } else {
-            abort_unless($request->user()->can('student-applications.view-all'), 403);
+            abort_unless($request->user()->canAny(['student-applications.view-all', 'finance.view-all']), 403);
         }
 
         return $payable;

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
  * Quotations, invoices and money receipts: back office first, then the
  * customer's own pages.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/billing')->name('admin.billing.')->whereNumber('document')
     ->group(function () {
         Route::middleware('can:billing.view')->group(function () {
@@ -37,7 +37,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
         Route::post('/documents/{document}/cancel', [BillingDocumentController::class, 'cancel'])->middleware('can:billing.cancel')->name('cancel');
     });
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/payments')->name('admin.payments.money-receipt.')->whereNumber('payment')
     ->group(function () {
         Route::get('/{payment}/money-receipt', [MoneyReceiptController::class, 'show'])->middleware('can:payments.view')->name('show');
@@ -47,7 +47,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Dues and refunds. Asking, approving and paying a refund are separate permissions.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin')->name('admin.')->whereNumber(['payment', 'refund'])
     ->group(function () {
         Route::middleware('can:billing.view')->group(function () {
@@ -77,7 +77,7 @@ Route::middleware(['auth', 'verified'])
 /*
  * Online payments: back office, then the signed pages a customer or guest pays on.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin')->name('admin.')->whereNumber(['payment', 'refund', 'document'])
     ->group(function () {
         Route::get('/online-payments', [OnlinePaymentController::class, 'index'])->middleware('can:payments.view')->name('online-payments.index');

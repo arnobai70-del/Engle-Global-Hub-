@@ -7,6 +7,7 @@ use App\Models\PaymentRecord;
 use App\Models\PaymentRefund;
 use App\Services\Billing\OfficeDate;
 use App\Services\Billing\RefundDesk;
+use App\Services\Billing\RefundLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RefundController extends Controller
 {
-    public function __construct(private RefundDesk $refunds) {}
+    public function __construct(private RefundDesk $refunds, private RefundLimit $limit) {}
 
     public function index(Request $request): View
     {
@@ -27,6 +28,7 @@ class RefundController extends Controller
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
                 ->latest('id')->paginate(25)->withQueryString(),
             'status' => $status,
+            'limit' => $this->limit->amount(),
         ]);
     }
 
@@ -34,7 +36,9 @@ class RefundController extends Controller
     {
         $this->authorizeView($request, $refund);
 
-        return view('admin.refunds.show', ['refund' => $refund->load(['payment.payable', 'payment.invoice', 'requestedBy:id,name', 'reviewedBy:id,name', 'paidBy:id,name'])]);
+        return view('admin.refunds.show', ['refund' => $refund->load(['payment.payable', 'payment.invoice', 'requestedBy:id,name', 'reviewedBy:id,name', 'paidBy:id,name']),
+            'mayApprove' => $this->limit->mayApprove($refund, $request->user()),
+        ]);
     }
 
     public function store(Request $request, PaymentRecord $payment): RedirectResponse

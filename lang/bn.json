@@ -2423,5 +2423,10 @@
     "Package deleted.": "প্যাকেজ মুছে ফেলা হয়েছে।",
     "Saved. The package is on the website.": "সংরক্ষিত। প্যাকেজটি ওয়েবসাইটে আছে।",
     "Saved as a draft. It is not on the website.": "খসড়া হিসেবে সংরক্ষিত। এটি ওয়েবসাইটে নেই।",
-    "Draft ready. Check it, then send or issue it.": "খসড়া তৈরি। দেখে নিন, তারপর পাঠান বা ইস্যু করুন।"
+    "Draft ready. Check it, then send or issue it.": "খসড়া তৈরি। দেখে নিন, তারপর পাঠান বা ইস্যু করুন।",
+    "Only a super admin can approve a refund this large.": "এত বড় অঙ্কের রিফান্ড শুধু সুপার অ্যাডমিন অনুমোদন করতে পারেন।",
+    "Refunds above :amount need a super admin.": ":amount-এর বেশি রিফান্ডে সুপার অ্যাডমিনের অনুমোদন লাগবে।",
+    "Change the limit": "সীমা বদলান",
+    "More roles": "আরও দায়িত্ব",
+    "For a person who does more than one job": "যিনি একাধিক কাজ করেন তাঁর জন্য"
 }

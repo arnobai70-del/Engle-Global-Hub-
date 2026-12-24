@@ -20,9 +20,10 @@
 @can('refunds.approve')@if(in_array($refund->status, [PaymentRefund::REQUESTED, PaymentRefund::APPROVED], true))
 <div class="egh-card"><h2>{{ $refund->status === PaymentRefund::REQUESTED ? __('Approve or reject') : __('Stop this refund') }}</h2>
 @if((int) $refund->requested_by_user_id === (int) auth()->id())<p>{{ __('You asked for this refund, so another person must review it.') }}</p>@else
+@if($refund->status === PaymentRefund::REQUESTED && ! $mayApprove)<p>{{ __('Only a super admin can approve a refund this large.') }}</p>@endif
 <form method="POST" action="{{ route('admin.refunds.review', $refund) }}">@csrf @method('PATCH')
 <div class="stu-form-grid"><label class="stu-full">{{ __('Note (needed when you reject)') }}<textarea name="review_note" maxlength="500">{{ old('review_note') }}</textarea></label></div>
-<div class="admin-form-actions">@if($refund->status === PaymentRefund::REQUESTED)<button class="egh-button" name="decision" value="approve">{{ __('Approve') }}</button> @endif<button class="egh-button danger" name="decision" value="reject">{{ __('Reject') }}</button></div></form>
+<div class="admin-form-actions">@if($refund->status === PaymentRefund::REQUESTED && $mayApprove)<button class="egh-button" name="decision" value="approve">{{ __('Approve') }}</button> @endif<button class="egh-button danger" name="decision" value="reject">{{ __('Reject') }}</button></div></form>
 @endif</div>
 @endif @endcan
 @if($refund->provider_refund_id || $refund->provider_note)<div class="egh-card"><p>{{ __('Provider refund number') }}: <strong>{{ $refund->provider_refund_id ?? '—' }}</strong>@if($refund->provider_note)<br>{{ $refund->provider_note }}@endif</p></div>@endif

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Services\Billing\RefundLimit;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -15,6 +16,15 @@ class SettingsSeeder extends Seeder
         $now = now();
 
         DB::table('settings')->insertOrIgnore([
+            [
+                'group' => RefundLimit::GROUP,
+                'key' => RefundLimit::KEY,
+                'value' => RefundLimit::DEFAULT,
+                'type' => 'integer',
+                'is_public' => false,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
             [
                 'group' => 'general',
                 'key' => 'site_name',

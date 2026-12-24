@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 /*
  * SMS and WhatsApp updates: staff settings and log, then the customer's own choice.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/messages')->name('admin.messages.')
     ->group(function () {
         Route::middleware('can:messages.view')->group(function () {

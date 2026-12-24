@@ -882,7 +882,7 @@ Route::get(
  * Follows the same admin role and master-data permissions as the other
  * catalogue pages. Only published destinations are rendered publicly.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/destinations')->name('admin.destinations.')
     ->group(function () {
         Route::get('/', [DestinationController::class, 'index'])
@@ -1024,7 +1024,7 @@ Route::get('/admin/activity-logs', [ActivityLogController::class, 'index'])
     ->middleware(['auth', 'verified', 'role:admin|super-admin', 'permission:activity-logs.view'])
     ->name('admin.activity-logs.index');
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/student-enquiries')->name('admin.student-enquiries.')
     ->group(function () {
         Route::middleware('can:student-enquiries.view')->group(function () {
@@ -1040,7 +1040,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
         });
     });
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/student-applications')->name('admin.student-applications.')
     ->group(function () {
         Route::middleware('can:student-applications.view')->group(function () {
@@ -1073,7 +1073,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Website CMS: study destination pages (/study-in-{slug}). Drafts and incomplete pages are never public.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/study-destinations')->name('admin.study-destinations.')
     ->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\StudyDestinationController::class, 'index'])
@@ -1089,7 +1089,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Website CMS: homepage news ticker headlines and settings.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/news-ticker')->name('admin.news-ticker.')
     ->group(function () {
         Route::get('/', [NewsTickerController::class, 'index'])->middleware('can:content.view')->name('index');
@@ -1107,7 +1107,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Website CMS: team profiles. Drafts are never rendered publicly.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/team')->name('admin.team-members.')
     ->group(function () {
         Route::get('/', [TeamMemberController::class, 'index'])
@@ -1124,7 +1124,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Services and their destination countries (master data).
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/service-destinations')->name('admin.service-destinations.')
     ->group(function () {
         Route::get('/', [ServiceDestinationController::class, 'index'])
@@ -1155,7 +1155,7 @@ Route::post('/contact', [LeadController::class, 'contact'])->middleware('throttl
 Route::get('/my-enquiries', [ServiceEnquiryController::class, 'mine'])
     ->middleware(['auth', 'verified'])->name('service-enquiries.mine');
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/service-enquiries')->name('admin.service-enquiries.')
     ->group(function () {
         Route::middleware('can:service-enquiries.view')->group(function () {
@@ -1188,7 +1188,7 @@ Route::get('/reviews', [ReviewController::class, 'index'])->middleware('has-cont
 Route::post('/reviews', [ReviewController::class, 'store'])
     ->middleware(['auth', 'verified', 'throttle:3,10'])->name('reviews.store');
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin')->name('admin.')
     ->group(function () {
         Route::get('/offers', [App\Http\Controllers\Admin\OfferController::class, 'index'])->middleware('can:content.view')->name('offers.index');
@@ -1228,7 +1228,7 @@ Route::post('/admin/integrations/{integration}/test', [IntegrationController::cl
  * Back-office modules for staff roles. Route access needs a staff role;
  * permissions and StudentApplicationPolicy decide what each role can do.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin')->name('admin.')
     ->group(function () {
         Route::get('/courses', [CourseController::class, 'index'])->middleware('can:courses.view')->name('courses.index');
@@ -1334,7 +1334,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::get('/rewards', RewardController::class)->name('rewards.index');
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin')->name('admin.')
     ->group(function () {
         Route::get('/content', [ContentEntryController::class, 'index'])->middleware('can:content.view')->name('content.index');

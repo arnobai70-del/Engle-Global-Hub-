@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateSettingRequest;
 use App\Models\Setting;
+use App\Services\ActivityRecorder;
+use App\Services\Billing\RefundLimit;
 use App\Services\SettingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +20,8 @@ class SettingController extends Controller
     private const RESERVED_GROUPS = ['features'];
 
     public function __construct(
-        private readonly SettingService $settings
+        private readonly SettingService $settings,
+        private readonly ActivityRecorder $activity,
     ) {}
 
     /**
@@ -95,6 +98,7 @@ class SettingController extends Controller
                 'value' => $exception->getMessage(),
             ]);
         }
+        $this->recordFinanceChange($request, $setting);
 
         return response()->json([
             'message' => 'Setting created successfully.',
@@ -164,6 +168,7 @@ class SettingController extends Controller
                 'value' => $exception->getMessage(),
             ]);
         }
+        $this->recordFinanceChange($request, $setting);
 
         return response()->json([
             'message' => 'Setting saved successfully.',
@@ -184,10 +189,12 @@ class SettingController extends Controller
      * Delete one application setting.
      */
     public function destroy(
+        Request $request,
         string $group,
         string $key
     ): JsonResponse {
         $this->ensureGroupIsManageable($group);
+        abort_if($group === RefundLimit::GROUP && ! $request->user()->hasRole('super-admin'), 403);
 
         $deleted = $this->settings->delete(
             $group,
@@ -204,5 +211,12 @@ class SettingController extends Controller
     private function ensureGroupIsManageable(string $group): void
     {
         abort_if(in_array($group, self::RESERVED_GROUPS, true), 404);
+    }
+
+    private function recordFinanceChange(Request $request, Setting $setting): void
+    {
+        if ($setting->group === RefundLimit::GROUP) {
+            $this->activity->record($request->user(), 'settings.finance_changed', $setting, ['setting' => $setting->key, 'value' => (string) $setting->value]);
+        }
     }
 }
