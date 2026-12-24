@@ -859,3 +859,25 @@ ul.sg-footer-social { list-style: none; margin: 1rem 0 0; padding: 0; flex-wrap:
 @media (max-width: 600px) { .v2-package-days li { grid-template-columns: 1fr; gap: .6rem; } .v2-package-day-no { justify-self: start; padding: .3rem .8rem; } }
 .v2-package-text > .v2-h2 { margin-bottom: 1rem; }
 .v2-explore-plan .v2-notice { margin: 1rem 0 1.25rem; }
+
+/* Staff-only "Edit this page" bar (components/site/edit-bar). */
+.sg-edit-bar { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100vw - 32px); padding: 8px; border-radius: 12px; background: #0b1f3a; color: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / .25); font-size: 14px; }
+.sg-edit-bar strong { padding: 0 6px; }
+.sg-edit-bar a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 8px; background: #fff; color: #0b1f3a; font-weight: 700; text-decoration: none; }
+.sg-edit-bar a:hover, .sg-edit-bar a:focus-visible { background: #ffe9e9; }
+@media (max-width: 760px) { .sg-edit-bar { bottom: 84px; left: 10px; } }
+@media print { .sg-edit-bar { display: none; } }
+
+/* Customer and agent portals */
+.sg-portal-block { padding: 1.4rem 1.6rem; }
+.sg-portal-block h2 { margin: 0; font-size: 1.1rem; }
+.sg-portal-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 1rem 0 0; padding: 0; list-style: none; }
+.sg-portal-links a { display: grid; gap: 2px; min-height: 60px; padding: 12px 16px; border: 1px solid #dfe5ee; border-radius: 12px; color: inherit; text-decoration: none; }
+.sg-portal-links a:hover, .sg-portal-links a:focus-visible { border-color: #c8102e; }
+.sg-portal-links span { color: #55657a; font-size: 14px; }
+.sg-account-facts { display: grid; gap: 10px; margin: 0 0 1rem; }
+.sg-account-facts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-bottom: 10px; border-bottom: 1px solid #e5eaf1; }
+.sg-account-facts dd { margin: 0; font-weight: 700; }
+.sg-table-scroll { overflow-x: auto; }
+.sg-portal-table { width: 100%; border-collapse: collapse; }
+.sg-portal-table th, .sg-portal-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid #e5eaf1; text-align: left; }

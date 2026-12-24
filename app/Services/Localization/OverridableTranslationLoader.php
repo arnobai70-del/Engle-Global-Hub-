@@ -3,6 +3,7 @@
 namespace App\Services\Localization;
 
 use App\Models\TranslationOverride;
+use App\Services\Content\PageState;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
@@ -26,7 +27,7 @@ class OverridableTranslationLoader implements Loader
             return $lines;
         }
 
-        return array_merge($lines, self::overrides($locale));
+        return array_merge($lines, app(PageState::class)->previewTexts($locale, self::overrides($locale)));
     }
 
     public function addNamespace($namespace, $hint)
@@ -57,6 +58,19 @@ class OverridableTranslationLoader implements Loader
         } catch (QueryException) {
             return [];
         }
+    }
+
+    /**
+     * The built-in lines of lang/<locale>.json. English has no file: its text is the key itself.
+     *
+     * @return array<string, string>
+     */
+    public static function fileLines(string $locale): array
+    {
+        $path = lang_path($locale.'.json');
+        $lines = is_file($path) ? json_decode((string) file_get_contents($path), true) : [];
+
+        return is_array($lines) ? $lines : [];
     }
 
     public static function forget(string $locale): void

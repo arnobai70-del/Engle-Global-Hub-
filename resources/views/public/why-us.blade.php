@@ -22,22 +22,23 @@
     ];
 @endphp
 
-@push('head')<link rel="preload" as="image" href="{{ asset('images/malaysia/kuala-lumpur-day.webp') }}" type="image/webp" fetchpriority="high">@endpush
+@push('head')<link rel="preload" as="image" href="@pageimage('why-us.hero', 'images/malaysia/kuala-lumpur-day.webp', 'Large photo at the top')" type="image/webp" fetchpriority="high">@endpush
 
 @section('content')
 <main>
-    <section class="sg-page-hero" style="--sg-page-hero: url('{{ asset('images/malaysia/kuala-lumpur-day.webp') }}')" aria-labelledby="why-title">
+    <section class="sg-page-hero" style="--sg-page-hero: url('@pageimage('why-us.hero', 'images/malaysia/kuala-lumpur-day.webp', 'Large photo at the top')')" aria-labelledby="why-title">
         <div class="sg-shell">
             <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <span aria-current="page">{{ __('Why Us') }}</span></nav>
             <h1 id="why-title">{{ __('Why choose Eagle Global Hub') }}</h1>
             <p>{{ __('Studying abroad or planning a trip is a big decision. Here is how we work, what you can expect from us, and what we will never do.') }}</p>
             <div class="sg-hero-actions">
                 <a class="sg-btn sg-btn-red" href="{{ $consultationUrl }}">{{ __('Book a free consultation') }}</a>
-                <a class="sg-btn sg-btn-white" href="{{ route('support') }}">{{ __('Contact Us') }}</a>
+                <a class="sg-btn sg-btn-white" href="@pagelink('why-us.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a>
             </div>
         </div>
     </section>
 
+    @pageblock('why-us.reasons', 'What you can expect from us')
     <section class="sg-section sg-section-white" aria-labelledby="why-reasons-title">
         <div class="sg-shell">
             <div class="sg-section-head">
@@ -51,12 +52,14 @@
             </div>
         </div>
     </section>
+    @endpageblock
 
     {{-- Numbers and testimonials (Admin › Business facts and Admin › Website Content › Success stories); hidden when empty. --}}
     @php($whyNumbers = app(\App\Services\SiteFacts::class)->numbers())
     @php($whyStories = app(\App\Services\Content\PageContent::class)->published(\App\Enums\ContentType::SuccessStory)->take(9))
     @php($whyStories instanceof \Illuminate\Database\Eloquent\Collection ? $whyStories->load('cover') : null)
     @if($whyNumbers !== [] || $whyStories->isNotEmpty())
+    @pageblock('why-us.proof', 'Students who made it')
     <section class="v2-section" aria-labelledby="why-proof-title">
         <div class="v2-shell">
             <span class="v2-eyebrow">{{ __('Success stories') }}</span>
@@ -65,15 +68,17 @@
             @include('partials.trust.stories', ['stories' => $whyStories])
         </div>
     </section>
+    @endpageblock
     @endif
 
+    @pageblock('why-us.promise', 'What we will never do')
     <section class="sg-section" aria-labelledby="why-promise-title">
         <div class="sg-shell sg-split sg-split-top">
             <div>
                 <span class="sg-eyebrow">{{ __('Our promise') }}</span>
                 <h2 id="why-promise-title">{{ __('What we will never do') }}</h2>
                 <p>{{ __('Trust is earned by being straight with you, especially when the answer is not the one you hoped for.') }}</p>
-                <a class="sg-btn sg-btn-ghost-red" href="{{ route('terms') }}">{{ __('Terms & Conditions') }}</a>
+                <a class="sg-btn sg-btn-ghost-red" href="@pagelink('why-us.terms-conditions', route('terms'), 'Terms & Conditions')">{{ __('Terms & Conditions') }}</a>
             </div>
             <ul class="sg-promise">
                 @foreach($promises as $promise)
@@ -82,7 +87,9 @@
             </ul>
         </div>
     </section>
+    @endpageblock
 
+    @pageblock('why-us.steps', 'Simple steps, one team')
     <section class="sg-section sg-band" aria-labelledby="why-steps-title">
         <div class="sg-shell">
             <div class="sg-section-head">
@@ -97,7 +104,9 @@
             <div class="sg-band-cta"><a href="{{ $consultationUrl }}" class="sg-btn sg-btn-red">{{ __('Start with a free consultation') }}</a></div>
         </div>
     </section>
+    @endpageblock
 
+    @pageblock('why-us.services', 'One team for study and travel')
     <section class="sg-section sg-section-white" aria-labelledby="why-services-title">
         <div class="sg-shell">
             <div class="sg-section-head">
@@ -109,11 +118,13 @@
                     <a class="sg-tile" href="{{ $service['url'] }}"><x-site.art :name="$service['icon']" /><span>{{ $service['title'] }}</span></a>
                 @endforeach
             </div>
-            <div class="sg-center"><a class="sg-btn sg-btn-ghost-red" href="{{ route('travel-services.index') }}">{{ __('All travel services') }}</a></div>
+            <div class="sg-center"><a class="sg-btn sg-btn-ghost-red" href="@pagelink('why-us.all-travel-services', route('travel-services.index'), 'All travel services')">{{ __('All travel services') }}</a></div>
         </div>
     </section>
+    @endpageblock
 
     @if($faqs->isNotEmpty())
+    @pageblock('why-us.faq', 'Questions we hear every day')
     <section class="sg-section" aria-labelledby="why-faq-title">
         <div class="sg-shell sg-split sg-split-top">
             <div>
@@ -128,6 +139,8 @@
             </div>
         </div>
     </section>
+    @endpageblock
     @endif
+    @pageblocks('why-us')
 </main>
 @endsection

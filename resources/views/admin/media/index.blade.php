@@ -10,9 +10,9 @@
 <div class="stu-form-grid">
 <label>Image (JPG, PNG, WebP; max 4 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label>
 <label>Collection<select name="collection">@foreach(\App\Models\MediaAsset::COLLECTIONS as $value => $label)<option value="{{ $value }}" @selected($collection === $value)>{{ $label }}</option>@endforeach</select></label>
-<label>Description for screen readers and search engines (alt text)<input name="alt_text" maxlength="200" required></label>
-<label>Caption (optional)<input name="caption" maxlength="300"></label>
+<label>Description for screen readers and search engines (alt text)<input name="alt_text" maxlength="200" value="{{ old('alt_text') }}" required></label>
 </div>
+<x-admin.form.group title="More options" :fields="['caption']"><label class="stu-full">Caption<input name="caption" maxlength="300" value="{{ old('caption') }}"></label></x-admin.form.group>
 <div class="admin-form-actions"><button class="egh-button">Upload</button></div></form></div>
 @endcan
 <div class="egh-card stu-filter"><a class="egh-button {{ $collection === '' ? '' : 'secondary' }}" href="{{ route('admin.media.index') }}">All</a>@foreach(\App\Models\MediaAsset::COLLECTIONS as $value => $label) <a class="egh-button {{ $collection === $value ? '' : 'secondary' }}" href="{{ route('admin.media.index', ['collection' => $value]) }}">{{ $label }}</a>@endforeach</div>

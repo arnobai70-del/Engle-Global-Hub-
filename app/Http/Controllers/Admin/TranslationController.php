@@ -90,9 +90,6 @@ class TranslationController extends Controller
             return array_combine($keys, $keys);
         }
 
-        $path = lang_path($locale.'.json');
-        $lines = is_file($path) ? json_decode((string) file_get_contents($path), true) : [];
-
-        return is_array($lines) ? $lines : [];
+        return OverridableTranslationLoader::fileLines($locale);
     }
 }

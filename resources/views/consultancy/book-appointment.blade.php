@@ -11,7 +11,7 @@
 
 @section('content')
 <main>
-    <section class="sg-page-hero v2-tool-hero" style="--sg-page-hero: url('{{ asset('images/malaysia/kuala-lumpur-day.webp') }}')" aria-labelledby="book-title">
+    <section class="sg-page-hero v2-tool-hero" style="--sg-page-hero: url('@pageimage('book-appointment.hero', 'images/malaysia/kuala-lumpur-day.webp', 'Large photo at the top')')" aria-labelledby="book-title">
         <div class="sg-shell">
             <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <span aria-current="page">{{ __('Book a free consultation') }}</span></nav>
             <h1 id="book-title">{{ __('Book a free consultation') }}</h1>

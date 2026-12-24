@@ -219,4 +219,5 @@
 <script src="{{ $themeCss('js/egh-sg-nav.js') }}" defer></script>
 <x-site.whatsapp-float />
 <x-site.mobile-bar />
+<x-site.edit-bar :data="\Illuminate\Support\Arr::where(get_defined_vars(), static fn (mixed $value): bool => $value instanceof \Illuminate\Database\Eloquent\Model)" />
 @stack('scripts')</body></html>

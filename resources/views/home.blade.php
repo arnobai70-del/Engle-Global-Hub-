@@ -76,14 +76,14 @@
 @endphp
 
 @push('head')
-    <link rel="preload" as="image" href="{{ asset('images/malaysia/petronas-towers-night-mobile.webp') }}" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
-    <link rel="preload" as="image" href="{{ asset('images/malaysia/petronas-towers-night.webp') }}" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
+    <link rel="preload" as="image" href="@pageimage('home.hero', 'images/malaysia/petronas-towers-night-mobile.webp', 'Large photo at the top')" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
+    <link rel="preload" as="image" href="@pageimage('home.hero', 'images/malaysia/petronas-towers-night.webp', 'Large photo at the top')" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
     {!! $schema->script([$schema->localBusiness($schemaContact), $schema->faqPage($faqs)]) !!}
 @endpush
 
 @section('content')
 <main class="v2-home">
-    <section class="v2-hero v2-hero-photo @if($newsTicker) has-news-ticker @endif" style="--v2-hero-image: url('{{ asset('images/malaysia/petronas-towers-night.webp') }}'); --v2-hero-image-mobile: url('{{ asset('images/malaysia/petronas-towers-night-mobile.webp') }}')" aria-labelledby="hero-title">
+    <section class="v2-hero v2-hero-photo @if($newsTicker) has-news-ticker @endif" style="--v2-hero-image: url('@pageimage('home.hero', 'images/malaysia/petronas-towers-night.webp', 'Large photo at the top')'); --v2-hero-image-mobile: url('@pageimage('home.hero', 'images/malaysia/petronas-towers-night-mobile.webp', 'Large photo at the top')')" aria-labelledby="hero-title">
         @if($newsTicker)
             @include('partials.news-ticker', ['ticker' => $newsTicker])
         @endif
@@ -92,7 +92,7 @@
                 <h1 id="hero-title">{{ __('Study in Malaysia, with a team that walks every step with you.') }}</h1>
                 <p>{{ __('University and college choice, admission documents, your EMGS Student Pass, air ticket and housing — one office in Gulshan, one consultant from start to arrival. Singapore too.') }}</p>
                 <div class="v2-actions">
-                    <a class="v2-btn v2-btn-red" href="#consultation-form">{{ __('Book a free consultation') }}</a>
+                    <a class="v2-btn v2-btn-red" href="@pagelink('home.book-a-free-consultation', '#consultation-form', 'Book a free consultation')">{{ __('Book a free consultation') }}</a>
                     @if($whatsappUrl)<a class="v2-btn v2-btn-ghost-light" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 20l1.3-3.8A8 8 0 1 1 8 19.2z"/></svg>{{ __('Chat on WhatsApp') }}</a>@endif
                 </div>
                 @if($stats !== [])
@@ -105,20 +105,23 @@
         </div>
     </section>
 
+    @pageblock('home.trust', 'Trust strip')
     <section class="v2-trust" aria-label="{{ __('Why you can trust us') }}">
         <ul class="v2-shell">
             @foreach($trust as $item)<li><x-site.art :name="$item['icon']" />{{ $item['text'] }}</li>@endforeach
         </ul>
     </section>
+    @endpageblock
 
     @include('partials.trust.partners')
 
     @if(! in_array(strtolower(trim((string) data_get($settings, 'show_services', '1'))), ['0', 'false', 'off', 'no'], true))
+    @pageblock('home.services', 'Study abroad, visas and travel from one team')
     <section class="v2-section" aria-labelledby="services-title">
         <div class="v2-shell">
             <div class="v2-head">
                 <div><span class="v2-eyebrow">{{ __('What we do') }}</span><h2 id="services-title" class="v2-h2">{{ __('Study abroad, visas and travel from one team') }}</h2></div>
-                <a class="v2-link" href="{{ route('travel-services.index') }}">{{ __('All services') }} →</a>
+                <a class="v2-link" href="@pagelink('home.all-services', route('travel-services.index'), 'All services')">{{ __('All services') }} →</a>
             </div>
             @php($serviceColumns = count($services) % 4 === 0 || count($services) === 7 ? 4 : 3)
             <div class="v2-services v2-services-{{ $serviceColumns }}" data-cards="{{ count($services) }}">
@@ -134,8 +137,10 @@
             </div>
         </div>
     </section>
+    @endpageblock
     @endif
 
+    @pageblock('home.how-it-works', 'From first call to landing in Malaysia')
     <section class="v2-section v2-section-navy" id="how-it-works" aria-labelledby="how-title">
         <div class="v2-shell">
             <div class="v2-head-center"><span class="v2-eyebrow">{{ __('How it works') }}</span><h2 id="how-title" class="v2-h2">{{ __('From first call to landing in Malaysia') }}</h2></div>
@@ -147,14 +152,16 @@
             <p class="v2-disclaimer">{{ __('Admission is decided by each institution. The Student Pass is approved by Malaysia\'s Immigration Department through EMGS. We prepare and guide — we never promise approval.') }}</p>
         </div>
     </section>
+    @endpageblock
 
+    @pageblock('home.costs', 'Know the budget before you start')
     <section class="v2-section v2-section-white" aria-labelledby="costs-title">
         <div class="v2-shell v2-split">
             <div>
                 <span class="v2-eyebrow">{{ __('Clear costs') }}</span>
                 <h2 id="costs-title" class="v2-h2">{{ __('Know the budget before you start') }}</h2>
                 <p class="v2-lead">{{ $costs !== [] ? __('A rough yearly estimate in Malaysian ringgit for a diploma student. Your consultant gives a written quote for your exact course.') : __('Costs depend on the course and institution. Your consultant gives you a written estimate for tuition, living costs and our fee before you pay anything.') }}</p>
-                <a class="v2-link" href="#consultation-form">{{ __('Get my exact estimate') }} →</a>
+                <a class="v2-link" href="@pagelink('home.get-my-exact-estimate', '#consultation-form', 'Get my exact estimate')">{{ __('Get my exact estimate') }} →</a>
             </div>
             @if($costs !== [])
             <table class="v2-costs">
@@ -168,13 +175,15 @@
             <div class="v2-estimate">
                 <strong>{{ __('Tuition · Housing · Living costs · Student Pass · Our fee') }}</strong>
                 <p>{{ __('All five in one written estimate for your course, free and before you decide.') }}</p>
-                <a class="v2-btn v2-btn-red" href="#consultation-form">{{ __('Ask for my estimate') }}</a>
+                <a class="v2-btn v2-btn-red" href="@pagelink('home.ask-for-my-estimate', '#consultation-form', 'Ask for my estimate')">{{ __('Ask for my estimate') }}</a>
             </div>
             @endif
         </div>
     </section>
+    @endpageblock
 
     @if($stories->isNotEmpty() || $googleRating)
+    @pageblock('home.stories', 'Success stories')
     <section class="v2-section" aria-labelledby="stories-title">
         <div class="v2-shell">
             <span class="v2-eyebrow">{{ __('Success stories') }}</span>
@@ -185,9 +194,11 @@
             @endif
         </div>
     </section>
+    @endpageblock
     @endif
 
     @if($team->isNotEmpty() || $faqs->isNotEmpty())
+    @pageblock('home.team-faq', 'Team and questions')
     <section class="v2-section v2-section-white" aria-label="{{ __('Team and questions') }}">
         <div class="v2-shell {{ $team->isNotEmpty() && $faqs->isNotEmpty() ? 'v2-split v2-split-top' : '' }}">
             @if($team->isNotEmpty())
@@ -217,8 +228,10 @@
             @endif
         </div>
     </section>
+    @endpageblock
     @endif
 
+    @pageblock('home.visit', 'Visit us or call today')
     <section class="v2-section" aria-labelledby="visit-title">
         <div class="v2-shell">
             <div class="v2-contact-band">
@@ -238,5 +251,7 @@
             </div>
         </div>
     </section>
+    @endpageblock
+    @pageblocks('home')
 </main>
 @endsection

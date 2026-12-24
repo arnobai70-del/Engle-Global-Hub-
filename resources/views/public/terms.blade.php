@@ -1,6 +1,6 @@
 @extends('layouts.site')
 
-@section('title', 'Terms & Policies')
+@section('title', __('Terms & Policies'))
 @section(
     'meta_description',
     'Terms and policy notes for using the Eagle Global Hub LTD travel website.'

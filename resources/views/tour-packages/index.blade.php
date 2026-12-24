@@ -65,7 +65,7 @@
             @else
                 <div class="v2-card v2-empty">
                     <p>{{ $isFiltered ? __('No package matches this choice. Clear the filters, or tell us what you want and we will plan it.') : __('Our packages are being prepared. Tell us where you want to go and we will plan the trip with you.') }}</p>
-                    <div class="v2-actions"><a class="v2-btn v2-btn-red" href="{{ route('services.show', 'holiday-packages') }}">{{ __('Ask for a custom trip') }}</a>@if($customWhatsapp)<a class="v2-btn v2-btn-wa" href="{{ $customWhatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif</div>
+                    <div class="v2-actions"><a class="v2-btn v2-btn-red" href="@pagelink('tour-packages.ask-for-a-custom-trip', route('services.show', 'holiday-packages'), 'Ask for a custom trip')">{{ __('Ask for a custom trip') }}</a>@if($customWhatsapp)<a class="v2-btn v2-btn-wa" href="{{ $customWhatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif</div>
                 </div>
             @endif
         </div>

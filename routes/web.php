@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\MasterDataPageController;
 use App\Http\Controllers\Admin\MediaAssetController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\NewsTickerController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentRecordController;
 use App\Http\Controllers\Admin\QuickEditController;
 use App\Http\Controllers\Admin\ReportPageController;
@@ -1289,6 +1290,13 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
             Route::delete('/media/{asset}', [MediaAssetController::class, 'destroy'])->whereNumber('asset')->name('media.destroy');
             Route::patch('/translations', [TranslationController::class, 'update'])->name('translations.update');
         });
+        Route::get('/pages', [PageController::class, 'index'])->middleware('can:content.view')->name('pages.index');
+        Route::middleware('can:content.manage')->group(function () {
+            Route::get('/pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
+            Route::patch('/pages/{page}', [PageController::class, 'update'])->name('pages.update');
+            Route::delete('/pages/{page}/draft', [PageController::class, 'discard'])->name('pages.discard');
+            Route::post('/pages/{page}/versions/{revision}/restore', [PageController::class, 'restore'])->whereNumber('revision')->name('pages.restore');
+        });
         Route::get('/translations', [TranslationController::class, 'index'])->middleware('can:content.view')->name('translations.index');
     });
 
@@ -1347,6 +1355,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
     ->group(function () {
         Route::get('/content', [ContentEntryController::class, 'index'])->middleware('can:content.view')->name('content.index');
         Route::middleware('can:content.manage')->group(function () {
+            Route::get('/content/section/{slug}', [ContentEntryController::class, 'section'])->name('content.section');
             Route::get('/content/create', [ContentEntryController::class, 'create'])->name('content.create');
             Route::post('/content', [ContentEntryController::class, 'store'])->name('content.store');
             Route::get('/content/{entry}/edit', [ContentEntryController::class, 'edit'])->whereNumber('entry')->name('content.edit');

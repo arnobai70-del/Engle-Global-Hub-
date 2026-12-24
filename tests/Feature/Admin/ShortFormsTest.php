@@ -12,6 +12,7 @@ use App\Models\Offer;
 use App\Models\Student;
 use App\Models\TourPackage;
 use App\Models\User;
+use App\Services\SettingService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -144,6 +145,25 @@ final class ShortFormsTest extends TestCase
         $this->post(route('admin.quick.duplicate', ['content', $faq->id]))->assertRedirect();
         $this->assertDatabaseHas('content_entries', ['slug' => 'question-copy', 'body' => 'Answer', 'status' => 'draft']);
         $this->post(route('admin.quick.duplicate', ['team-member', 1]))->assertNotFound();
+    }
+
+    public function test_one_section_of_the_business_facts_or_homepage_saves_without_touching_the_others(): void
+    {
+        $settings = app(SettingService::class);
+        $settings->set('facts', 'founded_year', '2019');
+        $settings->set('contact', 'phone', '+8801711111111');
+        $this->actingAs($this->user('super-admin'));
+
+        $this->patch(route('admin.facts.update'), ['_form' => 'contact', 'office_hours' => 'Sat to Thu'])->assertRedirect(route('admin.facts.edit').'#contact');
+        $this->patch(route('admin.homepage.settings.update'), ['_form' => 'social', 'facebook_url' => 'https://www.facebook.com/example'])->assertSessionHasNoErrors();
+
+        $this->assertSame(['2019', 'Sat to Thu', '+8801711111111'], [$settings->get('facts', 'founded_year'), $settings->get('facts', 'office_hours'), $settings->get('contact', 'phone')]);
+    }
+
+    public function test_a_category_needs_only_a_name(): void
+    {
+        $this->actingAs($this->user('super-admin'));
+        $this->postJson(route('admin.master-data.categories.store'), ['name' => 'Group travel'])->assertCreated()->assertJsonPath('data.slug', 'group-travel');
     }
 
     public function test_quick_edit_needs_the_permission_of_the_list(): void

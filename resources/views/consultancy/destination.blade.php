@@ -85,6 +85,7 @@
     </nav>
 
     @if($why->isNotEmpty() || $subjects->isNotEmpty() || $institutionCount > 0)
+    @pageblock('study-destination.why', 'Why study there')
     <section class="v2-section" id="why" aria-label="{{ __('Why :country', $names) }}">
         <div class="v2-shell v2-split v2-split-top">
             @if($why->isNotEmpty())
@@ -110,9 +111,11 @@
             </div>
         </div>
     </section>
+    @endpageblock
     @endif
 
     @if($requirements->isNotEmpty() || $documents->isNotEmpty())
+    @pageblock('study-destination.requirements', 'Entry requirements')
     <section class="v2-section v2-section-white" aria-label="{{ __('Requirements and documents') }}">
         <div class="v2-shell v2-split v2-split-top">
             @if($requirements->isNotEmpty())
@@ -132,9 +135,11 @@
             @endif
         </div>
     </section>
+    @endpageblock
     @endif
 
     @if($steps->isNotEmpty())
+    @pageblock('study-destination.visa', 'Student visa: step by step')
     <section class="v2-section" id="visa" aria-labelledby="visa-title" data-section="visa">
         <div class="v2-shell">
             {{-- A fixed, short heading; the admin's visa name (which can be long) goes underneath. --}}
@@ -152,9 +157,11 @@
             <p class="v2-notice">{{ __('Visa decisions are made by the authorities of :country, and admission by each institution. We help you prepare a complete application; we cannot guarantee approval.', $names) }}</p>
         </div>
     </section>
+    @endpageblock
     @endif
 
     @if($costs->isNotEmpty() || $workRules->isNotEmpty())
+    @pageblock('study-destination.costs', 'Costs (estimate)')
     <section class="v2-section v2-section-white" aria-label="{{ __('Costs and work rights') }}">
         <div class="v2-shell v2-split v2-split-top">
             @if($costs->isNotEmpty())
@@ -177,9 +184,11 @@
             @endif
         </div>
     </section>
+    @endpageblock
     @endif
 
     @if($faqs->isNotEmpty() || $guides->isNotEmpty() || $sources->isNotEmpty())
+    @pageblock('study-destination.faq', 'Common questions')
     <section class="v2-section" id="faq" aria-label="{{ __('Questions, guides and sources') }}">
         <div class="v2-shell">
             @if($faqs->isNotEmpty())
@@ -205,7 +214,9 @@
             @endif
         </div>
     </section>
+    @endpageblock
     @endif
+    @pageblocks('study-destination')
 
     <section class="v2-section v2-section-navy" aria-label="{{ __('Apply') }}">
         <div class="v2-shell v2-split v2-split-top">

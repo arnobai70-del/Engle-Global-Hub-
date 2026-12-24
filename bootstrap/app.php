@@ -3,6 +3,7 @@
 use App\Http\Controllers\Hotel\HotelController;
 use App\Http\Controllers\Tour\TourController;
 use App\Http\Controllers\Visa\VisaController;
+use App\Http\Middleware\ApplyPagePreview;
 use App\Http\Middleware\ApplyRedirects;
 use App\Http\Middleware\EnsureFeatureIsVisible;
 use App\Http\Middleware\RedirectWhenPageIsEmpty;
@@ -56,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             RequireTwoFactorSetup::class,
+            ApplyPagePreview::class,
         ]);
 
         $middleware->alias([

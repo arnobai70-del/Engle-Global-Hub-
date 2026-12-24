@@ -299,7 +299,7 @@ The count is of different field names in the page file. A repeated row or a list
 | roles/edit | 2 | name | name, permissions[] |
 | service-destinations/index | 2 | country_id | sort_order, country_id |
 
-### Proposed menu (waiting for the owner's "ok")
+### Menu (approved by the owner on 25 December 2026)
 
 - **Overview:** Dashboard, Approvals, Reports
 - **Customers & Enquiries:** Service enquiries, Flight enquiries, Bookings, Agents, Affiliates, SMS and WhatsApp, Forums, Rewards
@@ -314,3 +314,74 @@ Every page stays and keeps its address. Categories, currencies, countries and la
 New role `finance`: quotations, invoices, dues, payments, online payments, refunds, receipts. It may record and verify payments and ask for, approve and pay refunds, but never both steps of the same record. Two-factor authentication is required.
 
 Sample short form (Destinations, 25 fields): 5 shown first (name, region, category, photo, summary; only the name is required for a draft), 20 in closed groups: More options 8, Bengali 3, Photos 3, SEO 3, Publishing 3.
+
+Owner's two rules with the approval:
+
+1. A refund above a limit can be approved only by a super admin. The limit is a setting (`finance.refund_super_admin_limit`, 50,000 BDT until it is changed). Refunds in another currency always go to a super admin, and nobody approves their own request.
+2. The menu names exist in English and Bengali. The menu shows the chosen language, the other language is the tooltip, and the quick search finds both.
+
+## Step 2: menu and role dashboards
+
+- Seven sections that open and close and are remembered, current page marked, drawer on phones, quick search with English and Bengali words. Menu, search and dashboards read the route middleware (`App\Services\Admin\AdminAccess`), so they always follow the server rules.
+- One dashboard for each staff role with real numbers inside that person's data access, each linked to the matching list. People with several roles can switch.
+- Customer and agent portals stay separate pages; the customer dashboard and account page were shortened and translated, and placeholder entries without a page behind them were removed.
+
+## Step 3: short forms
+
+All larger admin forms use `resources/views/components/admin/form/*`: few fields first, closed groups that open on an error, typed text kept, a warning before leaving, upload or library photo inside the form, "Save as draft", "Duplicate" and quick edit in the lists. Homepage, study destinations and business facts save section by section.
+
+| Form | Fields before | Shown first now | Needed for a first save |
+|---|---|---|---|
+| Homepage | 36 | 5 (one section) | 1 |
+| Study destination | 33 | 4 (one section) | 0 (a draft) |
+| Website content: FAQ | 30 | 2 | 2 |
+| Website content: other types | 30 | 4 to 6 | 1 to 2 |
+| Tour package | 30 | 6 | 2 |
+| Destination | 25 | 5 | 1 |
+| Menu item | 16 | 3 | 2 |
+| Invoice, quotation | 15 | 6 | 4 |
+| Reward programme | 13 | 3 | 1 |
+| Institution, legal document | 11 | 4 | 2 to 3 |
+| Agent | 10 | 4 | 2 |
+| Affiliate, contact, offer, course, student | 9 | 4 | 1 to 3 |
+| Payment | 7 | 5 | 3 |
+
+## Step 4: the whole website can be edited
+
+### How it works
+
+Almost every public text already went through the translation system, so **Admin › Website pages** is an editor on top of it and not a second content system:
+
+- `App\Services\Content\PageCatalog` lists the pages and reads their texts, sections, photos and button links from the Blade files.
+- Publishing saves texts as translation overrides (the same ones as Admin › Translations) and sections, photos and links in the settings group `pages`. An empty field is the built-in text.
+- `page_revisions` keeps one draft and the last 20 versions of each page. `?page_preview=<page>` shows the draft, to staff with `content.manage` only.
+- HTML is removed when saving and all output is escaped. Links must be `#part`, `/page` or `https://`. Values such as `:phone` must stay in a text.
+- "Edit this page" on the public pages is visible only to staff who may edit them.
+
+### What was written in code, and where it is edited now
+
+| Where | Texts | Photos | Other |
+|---|---|---|---|
+| Header, footer, phone buttons, enquiry forms | Website pages | logo: Homepage | links: Menus; phone, address, social: Homepage and Business facts |
+| Homepage | Website pages | Website pages (hero) | service cards: Menus; steps: page section `how-it-works`; costs and numbers: Business facts; FAQ: Website content |
+| About, Why us | Website pages, page sections | Website pages, Team, Media library | numbers and licence: Business facts |
+| Support, B2B, search, map, mobile app, offers, reviews, rewards, forums, articles | Website pages | in each item | items in their own lists |
+| Study in Malaysia, Study in Singapore | Website pages | Website pages | costs: Business facts; courses, institutions, guides in their lists |
+| Other study countries | Study destinations; shared headings: Website pages | Study destinations | |
+| Guides, institutions, course finder, eligibility, cost calculator, appointment | Website pages | Website pages (top photo) | rules, courses and opening hours in their lists |
+| Every service page (visa, flights, hotels, tours, work visa …) | Website pages, one entry for each service | none | fees: Business facts; countries: Services & countries |
+| Tour packages, Explore Bangladesh | Website pages for headings, the items in their forms | items | |
+| Privacy, Terms | Website pages, or one long text as page section `privacy-policy` / `terms` | none | |
+| Search title and description | SEO & redirects, Website pages | Homepage (sharing photo) | |
+
+### What stays in code, and why
+
+- Validation, security, payment and login messages: a wrong edit could mislead a customer or hide a problem.
+- The signed-in flight, hotel and tour search and booking steps, and booking records: they describe what the provider returned and are shown only while a provider is live.
+- Customer and agent portal labels: they can be changed under Translations.
+- Order of the top of a page and of enquiry forms: they always stay, so a visitor can always send an enquiry.
+- Structured data for search engines: it is made from the edited facts.
+
+### Sample data
+
+Visitors could not see sample hotels, tours or prices before (without a live provider they get the enquiry page). The unused sample hotels, sample tours, sample visa answers and the "Demo Preview" texts were removed from the code as well. The hotel room and guest steps keep their sample layout only on a local computer.

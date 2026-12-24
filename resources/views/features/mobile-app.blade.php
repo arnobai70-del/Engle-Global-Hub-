@@ -43,7 +43,7 @@
                     <li>{{ __('Messages with your consultant') }}</li>
                     <li>{{ __('Notifications') }}</li>
                 </ul>
-                <a class="sg-btn sg-btn-red" href="{{ route('student.applications.index') }}">{{ __('Open the student portal') }}</a>
+                <a class="sg-btn sg-btn-red" href="@pagelink('mobile-app.open-the-student-portal', route('student.applications.index'), 'Open the student portal')">{{ __('Open the student portal') }}</a>
             </section>
         </div>
     </div>

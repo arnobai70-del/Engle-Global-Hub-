@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Category;
+use App\Services\Content\FreeSlug;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,6 +16,18 @@ class SaveCategoryRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /** A new category may leave the slug and the order to the system. */
+    protected function prepareForValidation(): void
+    {
+        if ($this->route('category') !== null) {
+            return;
+        }
+        if (blank($this->input('slug')) && is_string($this->input('name'))) {
+            $this->merge(['slug' => FreeSlug::make($this->input('name'), Category::query(), 'category')]);
+        }
+        $this->mergeIfMissing(['sort_order' => 0, 'is_active' => true]);
     }
 
     /**

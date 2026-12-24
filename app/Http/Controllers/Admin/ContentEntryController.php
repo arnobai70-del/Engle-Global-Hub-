@@ -53,6 +53,17 @@ class ContentEntryController extends Controller
         ]), ...$this->options()]);
     }
 
+    /** One named part of a page, such as "about-intro": opens it, or starts it when it is not there yet. */
+    public function section(string $slug): RedirectResponse
+    {
+        abort_unless(array_key_exists($slug, ContentType::pageSections()), 404);
+        $entry = ContentEntry::query()->where(['type' => ContentType::PageSection->value, 'slug' => $slug])->first();
+
+        return $entry !== null
+            ? redirect()->route('admin.content.edit', $entry)
+            : redirect()->route('admin.content.create', ['type' => ContentType::PageSection->value, 'section' => $slug]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $type = ContentType::tryFrom((string) $request->input('type')) ?? abort(422);

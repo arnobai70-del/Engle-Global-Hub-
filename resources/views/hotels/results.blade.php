@@ -1,9 +1,7 @@
 @extends('layouts.site')
 
-@php($demoMode = $demoMode ?? false)
-
 @section('title', 'Hotel Results')
-@section('meta_description', $demoMode ? 'Demo hotel search results. Sample content only; live availability appears when the hotel provider is connected.' : 'Live hotel search results from the configured provider.')
+@section('meta_description', 'Live hotel search results from the configured provider.')
 @section('canonical', route('hotels.index'))
 @section('robots', 'noindex,follow')
 @section('body_class', 'egho-page-body')
@@ -15,7 +13,7 @@
 
 @section('content')
 <main class="egh-travel-page"><div class="egho-shell" style="padding-top:28px">
-    @if($demoMode)<x-travel.demo-notice />@else<span class="egh-live-indicator">Live provider results</span>@endif
+    <span class="egh-live-indicator">Live provider results</span>
 
     <form method="POST" action="{{ route('hotels.search') }}" class="egh-search-panel egh-search-grid" aria-label="Hotel search">
         @csrf
@@ -33,19 +31,12 @@
         @else
             <div class="egh-card-grid">
             @foreach($hotels as $hotel)
-                <article class="egh-travel-card {{ $demoMode ? 'egh-results-demo-card' : '' }}">
-                    @if($demoMode)<span class="egh-demo-badge">Demo Preview</span>@endif
-                    @if($demoMode)<img src="{{ $hotel['image'] }}" alt="Sample hotel preview in {{ $hotel['location'] }}" loading="lazy">@else<div class="egh-result-media-glyph" style="height:170px;display:grid;place-items:center;background:#eef5ff;font-size:50px" aria-hidden="true">🏨</div>@endif
+                <article class="egh-travel-card {{ '' }}">
+                    <div class="egh-result-media-glyph" style="height:170px;display:grid;place-items:center;background:#eef5ff;font-size:50px" aria-hidden="true">🏨</div>
                     <div class="egh-card-body">
                         <h3>{{ $hotel['name'] }}</h3><p>{{ $hotel['location'] }}</p>
                         @if(!empty($hotel['summary']))<p>{{ $hotel['summary'] }}</p>@endif
-                        @if($demoMode)
-                            <span class="egh-sample-rating">★ {{ $hotel['sample_rating'] }} · Sample rating</span>
-                            <div class="egh-chip-row">@foreach($hotel['amenities'] as $amenity)<span class="egh-chip">{{ $amenity }}</span>@endforeach</div>
-                            <div class="egh-card-price"><div><small>{{ $hotel['sample_price_note'] }}</small><strong>{{ $hotel['sample_price'] }}</strong></div><span class="egh-muted-button" aria-disabled="true">Sample details</span></div>
-                        @else
                             <div class="egh-card-price"><div><small>Live provider inventory</small><strong>See room & rate details</strong></div><a href="{{ route('hotels.rooms') }}" class="egho-btn egho-btn-primary">View rooms</a></div>
-                        @endif
                     </div>
                 </article>
             @endforeach

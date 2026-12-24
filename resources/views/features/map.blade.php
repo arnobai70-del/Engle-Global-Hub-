@@ -22,7 +22,7 @@
         <section class="sg-section-tight" aria-labelledby="map-places">
             <h2 id="map-places" class="sg-related-title">{{ __('Places with a location') }}</h2>
             @if($places->isEmpty())
-                <div class="sg-card sg-empty"><h2>{{ __('No places are published yet') }}</h2><p>{{ __('Restaurants, guides and articles with a location will appear here once they are published.') }}</p><a class="sg-btn sg-btn-red" href="{{ route('explore-bangladesh.index') }}">{{ __('Explore Bangladesh') }}</a></div>
+                <div class="sg-card sg-empty"><h2>{{ __('No places are published yet') }}</h2><p>{{ __('Restaurants, guides and articles with a location will appear here once they are published.') }}</p><a class="sg-btn sg-btn-red" href="@pagelink('map.explore-bangladesh', route('explore-bangladesh.index'), 'Explore Bangladesh')">{{ __('Explore Bangladesh') }}</a></div>
             @else
                 <div class="sg-grid sg-grid-3">
                     @foreach($places as $place)

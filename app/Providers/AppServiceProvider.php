@@ -18,6 +18,7 @@ use App\Models\ApiToken;
 use App\Models\User;
 use App\Observers\CustomerMessageObserver;
 use App\Services\Backup\BackupContents;
+use App\Services\Content\PageState;
 use App\Services\Feature\FeatureManager;
 use App\Services\Feature\FeatureRegistry;
 use App\Services\Flight\UnavailableFlightSearchProvider;
@@ -65,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(WhatsAppSender::class, WhatsAppCloudSender::class);
         $this->app->bind(MapProvider::class, UnavailableMessaging::class);
 
+        $this->app->scoped(PageState::class);
         $this->app->extend('translation.loader', fn (Loader $loader): Loader => new OverridableTranslationLoader($loader));
 
         $this->app->bind(
@@ -128,6 +130,13 @@ class AppServiceProvider extends ServiceProvider
 
             return app(FeatureManager::class)->isVisibleTo($key, $user instanceof User ? $user : null);
         });
+
+        // Parts of a public page that Admin › Website pages can hide, move or replace. See PageState.
+        Blade::directive('pageblock', static fn (string $expression): string => "<?php app(\\App\\Services\\Content\\PageState::class)->start(head([{$expression}])); ?>");
+        Blade::directive('endpageblock', static fn (): string => '<?php app(\App\Services\Content\PageState::class)->stop(); ?>');
+        Blade::directive('pageblocks', static fn (string $expression): string => "<?php echo app(\\App\\Services\\Content\\PageState::class)->render({$expression}); ?>");
+        Blade::directive('pageimage', static fn (string $expression): string => "<?php echo e(app(\\App\\Services\\Content\\PageState::class)->image(...array_slice([{$expression}], 0, 2))); ?>");
+        Blade::directive('pagelink', static fn (string $expression): string => "<?php echo e(app(\\App\\Services\\Content\\PageState::class)->link(...array_slice([{$expression}], 0, 2))); ?>");
 
         View::composer(['home', 'dashboard', 'layouts.site'], function (IlluminateView $view): void {
             $view->with('travelServices', app(TravelServiceRegistry::class)->all());

@@ -1,6 +1,6 @@
 @extends('layouts.site')
-@section('title', 'Customer Reviews')
-@section('meta_description', 'Reviews from Eagle Global Hub LTD customers, published after moderation.')
+@section('title', __('Customer Reviews'))
+@section('meta_description', __('Reviews from Eagle Global Hub LTD customers, published after moderation.'))
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
 <main class="egho-page">

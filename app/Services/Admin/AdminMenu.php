@@ -59,7 +59,8 @@ class AdminMenu
             ['Refunds', 'admin.refunds.index', [], 'money back'],
         ],
         'Website' => [
-            ['Homepage', 'admin.homepage.index', [], 'hero banner slider front page'],
+            ['Website pages', 'admin.pages.index', [], 'edit page text photo button section about why us support privacy terms header footer', ['admin.pages.*']],
+            ['Homepage', 'admin.homepage.index', [], 'hero banner slider front page logo social link phone email'],
             ['Website content', 'admin.content.index', [], 'faq article guide page section success story restaurant', ['admin.content.index', 'admin.content.create', 'admin.content.edit', 'admin.content.preview']],
             ['Media library', 'admin.media.index', [], 'photo image picture'],
             ['Menus & branding', 'admin.menus.index', [], 'header footer navigation logo'],
@@ -99,7 +100,7 @@ class AdminMenu
         'guide' => ['Add a study guide', 'admin.content.create', ['type' => 'guide'], 'article'],
         'article' => ['Add a travel article', 'admin.content.create', ['type' => 'inspiration'], 'inspiration blog'],
         'story' => ['Add a success story', 'admin.content.create', ['type' => 'success_story'], 'student'],
-        'section' => ['Edit page text', 'admin.content.index', ['type' => 'page_section'], 'page section about support privacy terms'],
+        'section' => ['Edit page text', 'admin.pages.index', [], 'page section about support privacy terms'],
         'team' => ['Add a team member', 'admin.team-members.create', [], 'staff'],
         'news' => ['Add a news headline', 'admin.news-ticker.create', [], 'ticker notice'],
         'photo' => ['Upload a photo', 'admin.media.store', [], 'image picture media'],

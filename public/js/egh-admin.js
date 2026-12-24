@@ -325,4 +325,36 @@
             }
         });
     });
+
+    // Ordered sections: "move up / move down" buttons that renumber the order fields.
+    document.querySelectorAll('[data-sortable]').forEach(function (list) {
+        const renumber = function () {
+            Array.from(list.children).forEach(function (row, index) {
+                row.querySelector('input[type="number"]').value = index + 1;
+            });
+            const form = list.closest('[data-admin-form]');
+            if (form) {
+                markDirty(form);
+            }
+        };
+        Array.from(list.children).forEach(function (row) {
+            [['up', '\u2191'], ['down', '\u2193']].forEach(function (move) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'egh-button secondary';
+                button.textContent = move[1];
+                button.title = list.dataset[move[0]];
+                button.setAttribute('aria-label', list.dataset[move[0]] + ': ' + row.querySelector('.admin-check span').textContent);
+                button.addEventListener('click', function () {
+                    const other = move[0] === 'up' ? row.previousElementSibling : row.nextElementSibling;
+                    if (other) {
+                        list.insertBefore(row, move[0] === 'up' ? other : other.nextElementSibling);
+                        renumber();
+                        button.focus();
+                    }
+                });
+                row.append(button);
+            });
+        });
+    });
 }());

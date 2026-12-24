@@ -43,8 +43,8 @@
                 </div>
                 <p class="v2-tool-note">{{ __('An estimate, not a quote. Each institution sets its own tuition and EMGS sets the Student Pass fees; exchange rates change daily. Air ticket and our service fee are not included.') }}</p>
                 <div class="v2-actions">
-                    <a class="v2-btn v2-btn-red" href="{{ route('consultancy.malaysia') }}#apply">{{ __('Get an exact quote') }}</a>
-                    @if(\Illuminate\Support\Facades\Route::has('consultancy.malaysia.courses') && app(\App\Services\Content\PublicPageAvailability::class)->isAvailable('consultancy.malaysia.courses'))<a class="v2-btn v2-btn-outline" href="{{ route('consultancy.malaysia.courses') }}">{{ __('Find a course') }}</a>@endif
+                    <a class="v2-btn v2-btn-red" href="@pagelink('cost-calculator.get-an-exact-quote', route('consultancy.malaysia').'#apply', 'Get an exact quote')">{{ __('Get an exact quote') }}</a>
+                    @if(\Illuminate\Support\Facades\Route::has('consultancy.malaysia.courses') && app(\App\Services\Content\PublicPageAvailability::class)->isAvailable('consultancy.malaysia.courses'))<a class="v2-btn v2-btn-outline" href="@pagelink('cost-calculator.find-a-course', route('consultancy.malaysia.courses'), 'Find a course')">{{ __('Find a course') }}</a>@endif
                 </div>
             </div>
         </div>

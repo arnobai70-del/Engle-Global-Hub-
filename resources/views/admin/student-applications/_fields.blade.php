@@ -3,7 +3,9 @@
 <label>Institution<select name="institution_id"><option value="">Not selected yet</option>@foreach($institutions as $institution)<option value="{{ $institution->id }}" @selected((string) old('institution_id', $application?->institution_id) === (string) $institution->id)>{{ $institution->name }}</option>@endforeach</select></label>
 @if(isset($courses) && $courses->isNotEmpty())<label>Catalogue course<select name="course_id"><option value="">Not from catalogue</option>@foreach($courses as $course)<option value="{{ $course->id }}" @selected((string) old('course_id', $application?->course_id) === (string) $course->id)>{{ $course->name }} — {{ $course->institution->name }}</option>@endforeach</select></label>
 <label>Catalogue intake<select name="course_intake_id"><option value="">Not selected</option>@foreach($courses as $course)@foreach($course->intakes as $intake)<option value="{{ $intake->id }}" @selected((string) old('course_intake_id', $application?->course_intake_id) === (string) $intake->id)>{{ $course->name }}: {{ $intake->label() }}@if($intake->application_deadline) (apply by {{ $intake->application_deadline->format('j M Y') }})@endif</option>@endforeach @endforeach</select></label>@endif
+</div>
+<x-admin.form.group title="More options" :fields="['course_name', 'intake', 'assigned_consultant_id']" :open="filled($application?->course_name) || ! isset($courses) || $courses->isEmpty()">
 <label>Course (free text, if not in catalogue)<input name="course_name" maxlength="200" value="{{ old('course_name', $application?->course_name) }}"></label>
 <label>Intake<input name="intake" maxlength="40" placeholder="e.g. January 2027" value="{{ old('intake', $application?->intake) }}"></label>
 <label>Assigned consultant<select name="assigned_consultant_id"><option value="">Unassigned</option>@foreach($staff as $member)<option value="{{ $member->id }}" @selected((string) old('assigned_consultant_id', $application?->assigned_consultant_id) === (string) $member->id)>{{ $member->name }}</option>@endforeach</select></label>
-</div>
+</x-admin.form.group>

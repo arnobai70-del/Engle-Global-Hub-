@@ -191,3 +191,18 @@ td > .admin-quick { margin-top: 6px; }
 .egh-card.admin-group > summary { min-height: 56px; padding: 12px 20px; }
 .egh-card.admin-group > .admin-group-body { padding: 4px 20px 20px; }
 .admin-section-note { margin: 0 28px 12px; }
+
+/* Website pages */
+.admin-page-list, .admin-sections { list-style: none; margin: 12px 0 0; padding: 0; }
+.admin-page-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid #e5eaf1; }
+.admin-page-list .admin-row-actions { margin-left: auto; }
+.admin-text-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0 0 14px; padding: 12px; border: 1px solid #e5eaf1; border-radius: 10px; }
+.admin-text-pair legend { padding: 0 6px; font-weight: 700; }
+.admin-text-pair p { grid-column: 1 / -1; margin: 0; }
+.admin-text-pair label { display: grid; gap: 4px; }
+.admin-text-pair textarea { width: 100%; min-height: 44px; resize: vertical; }
+.admin-sections li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; border-top: 1px solid #e5eaf1; }
+.admin-sections .admin-check { flex: 1 1 200px; }
+.admin-section-order input { width: 72px; }
+.admin-inline-form { display: inline-block; margin-left: 8px; }
+@media (max-width: 760px) { .admin-text-pair { grid-template-columns: minmax(0, 1fr); } }

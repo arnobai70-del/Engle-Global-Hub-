@@ -94,6 +94,13 @@ enum ContentType: string
             'support-intro' => 'Support page introduction',
             'mission' => 'Mission statement (About page)',
             'vision' => 'Vision statement (About page)',
+            'how-it-works' => 'How it works steps (homepage)',
+            'about-values' => 'How we work (About page)',
+            'why-us' => 'Reasons to choose us (Why us page)',
+            'why-us-promises' => 'What we will never do (Why us page)',
+            'why-us-steps' => 'Our steps (Why us page)',
+            'explore-essentials' => 'Travel essentials (Explore Bangladesh page)',
+            'privacy-policy' => 'Privacy policy body',
             'why-different' => 'কেন আমরা ব্যতিক্রম? / What makes us different (About page)',
         ];
     }

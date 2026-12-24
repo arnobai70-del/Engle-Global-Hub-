@@ -16,15 +16,15 @@
 
     @can('master-data.manage')
     <form id="category-form" class="cat-form" data-url="{{ route('admin.master-data.categories.store') }}">
-        <div class="cat-two">
-            <input name="name" placeholder="Category name" aria-label="Category name" required maxlength="150">
-            <input name="slug" placeholder="Slug e.g. flights" aria-label="Slug" required maxlength="180">
-        </div>
+        <input name="name" placeholder="Category name" aria-label="Category name" required maxlength="150">
+        <details class="admin-group"><summary><strong>{{ __('More options') }}</strong></summary><div class="admin-group-body">
+        <input name="slug" placeholder="{{ __('Filled in from the name') }}" aria-label="Slug" maxlength="180">
         <textarea name="description" placeholder="Description (optional)" aria-label="Description" maxlength="5000"></textarea>
         <div class="cat-two">
             <input type="number" name="sort_order" aria-label="Sort order" value="0" min="0" max="4294967295" required>
             <label><input type="checkbox" name="is_active" checked> Active</label>
         </div>
+        </div></details>
         <button class="egh-button" type="submit">Add Category</button>
     </form>
     @endcan

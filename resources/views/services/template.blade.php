@@ -21,7 +21,7 @@
                 <h1 id="service-title">{{ $page['headline'] }}</h1>
                 @if($page['intro'] !== '')<p>{{ $page['intro'] }}</p>@endif
                 <div class="v2-actions">
-                    <a class="v2-btn v2-btn-red" href="#quote-form">{{ __('Send an enquiry') }}</a>
+                    <a class="v2-btn v2-btn-red" href="@pagelink('service.send-an-enquiry', '#quote-form', 'Send an enquiry')">{{ __('Send an enquiry') }}</a>
                     @if($whatsappUrl)<a class="v2-btn v2-btn-wa" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">{{ __('WhatsApp us') }}</a>@endif
                     @if($liveSearchUrl ?? null)<a class="v2-btn v2-btn-ghost-light" href="{{ $liveSearchUrl }}">{{ __('Search online') }}</a>@endif
                 </div>
@@ -36,27 +36,34 @@
         <div class="v2-service-grid">
             <div class="v2-service-main">
                 @if($page['included'] !== [])
+                @pageblock('service.included', 'What\'s included')
                 <section class="v2-card" aria-labelledby="included-title">
                     <h2 id="included-title" class="v2-card-h2">{{ __('What\'s included') }}</h2>
                     <ul class="v2-ticks">@foreach($page['included'] as $item)<li>{{ $item }}</li>@endforeach</ul>
                 </section>
+                @endpageblock
                 @endif
 
                 @if(($cmsEntry ?? null) !== null)
+                @pageblock('service.details', 'Details')
                 <section class="v2-card" aria-labelledby="details-title">
                     <h2 id="details-title" class="v2-card-h2">{{ $cmsEntry->localized('title') }}</h2>
                     <x-content-body :text="$cmsEntry->localized('body')" />
                 </section>
+                @endpageblock
                 @endif
 
                 @if(in_array($page['slug'], ['holiday-packages', 'group-tours', 'private-tours'], true) && app(\App\Services\Content\PublicPageAvailability::class)->isAvailable('tour-packages.index'))
+                @pageblock('service.packages', 'Ready-made tour packages')
                 <section class="v2-card" aria-labelledby="ready-packages-title">
                     <h2 id="ready-packages-title" class="v2-card-h2">{{ __('Ready-made tour packages') }}</h2>
                     <p>{{ __('See our packages with prices and a day-by-day plan.') }}</p>
-                    <a class="v2-btn v2-btn-red" href="{{ route('tour-packages.index') }}">{{ __('See tour packages') }}</a>
+                    <a class="v2-btn v2-btn-red" href="@pagelink('service.see-tour-packages', route('tour-packages.index'), 'See tour packages')">{{ __('See tour packages') }}</a>
                 </section>
+                @endpageblock
                 @endif
 
+                @pageblock('service.how', 'How it works')
                 <section class="v2-card" aria-labelledby="how-title">
                     <h2 id="how-title" class="v2-card-h2">{{ __('How it works') }}</h2>
                     <ol class="v2-steps-list">
@@ -65,19 +72,25 @@
                         @endforeach
                     </ol>
                 </section>
+                @endpageblock
 
+                @pageblock('service.documents', 'Documents you\'ll usually need')
                 <section class="v2-card" aria-labelledby="documents-title">
                     <h2 id="documents-title" class="v2-card-h2">{{ __('Documents you\'ll usually need') }}</h2>
                     <ul class="v2-doc-list">@foreach($page['documents'] as $document)<li>{{ $document }}</li>@endforeach</ul>
                     <p class="v2-small">{{ __('The exact list depends on your case. Your consultant sends the final checklist.') }}</p>
                 </section>
+                @endpageblock
 
                 @if($page['topics'] !== [] && in_array($page['group'], ['visa', 'study'], true))
+                @pageblock('service.countries', 'Countries we help with')
                 <section class="v2-card" aria-labelledby="countries-title">
                     <h2 id="countries-title" class="v2-card-h2">{{ __('Countries we help with') }}</h2>
                     <ul class="v2-country-list">@foreach($page['topics'] as $country)<li>{{ $country }}</li>@endforeach</ul>
                 </section>
+                @endpageblock
                 @endif
+                @pageblocks('service')
 
                 <p class="v2-notice">{{ $page['disclaimer'] }}</p>
 
