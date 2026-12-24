@@ -17,12 +17,16 @@ class PaymentRefund extends Model
 
     public const REJECTED = 'rejected';
 
+    /** Sent to an online provider; the answer decides what happens next. */
+    public const PROCESSING = 'processing';
+
     public const PAID = 'paid';
 
     /** @var array<string, string> */
     public const STATUSES = [
         self::REQUESTED => 'Waiting for approval',
         self::APPROVED => 'Approved, not paid yet',
+        self::PROCESSING => 'Sent to the provider',
         self::REJECTED => 'Rejected',
         self::PAID => 'Refund paid',
     ];
@@ -70,8 +74,18 @@ class PaymentRefund extends Model
         return self::STATUSES[$this->status] ?? $this->status;
     }
 
+    /**
+     * Ways to give the money back; the online way only for an online payment.
+     *
+     * @return array<string, string>
+     */
+    public function selectableMethods(): array
+    {
+        return array_intersect_key(PaymentRecord::ONLINE_METHODS, [$this->payment->method => true]) + PaymentRecord::METHODS;
+    }
+
     public function methodLabel(): string
     {
-        return PaymentRecord::METHODS[$this->method] ?? $this->method;
+        return (PaymentRecord::METHODS + PaymentRecord::ONLINE_METHODS)[$this->method] ?? $this->method;
     }
 }

@@ -270,7 +270,7 @@ class BillingDocumentTest extends TestCase
     public function test_every_finance_page_text_has_bengali(): void
     {
         $bengali = json_decode((string) file_get_contents(lang_path('bn.json')), true, flags: JSON_THROW_ON_ERROR);
-        $files = [...glob(resource_path('views/admin/{billing,dues,refunds}/*.blade.php'), GLOB_BRACE), ...glob(resource_path('views/admin/billing/partials/*.blade.php')), ...glob(app_path('Services/Billing/*.php')), app_path('Http/Controllers/Admin/BillingDocumentController.php'), app_path('Notifications/BillingDocumentSent.php')];
+        $files = [...glob(resource_path('views/admin/{billing,dues,refunds,online-payments}/*.blade.php'), GLOB_BRACE), ...glob(resource_path('views/admin/billing/partials/*.blade.php')), ...glob(app_path('Services/Billing/*.php')), app_path('Http/Controllers/Admin/BillingDocumentController.php'), app_path('Notifications/BillingDocumentSent.php'), ...glob(app_path('Services/Payments/*.php')), app_path('Http/Controllers/Admin/OnlinePaymentController.php'), app_path('Http/Controllers/Admin/RefundController.php'), app_path('Http/Controllers/Admin/DuesController.php')];
         $missing = [];
         foreach ($files as $file) {
             preg_match_all('/__\(\'((?:[^\'\\\\]|\\\\.)*)\'/', (string) file_get_contents($file), $matches);

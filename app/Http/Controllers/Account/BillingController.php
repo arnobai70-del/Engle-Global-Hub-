@@ -7,6 +7,7 @@ use App\Models\BillingDocument;
 use App\Models\PaymentRecord;
 use App\Services\Billing\BillingDesk;
 use App\Services\Billing\BillingPdf;
+use App\Services\Payments\OnlinePaymentDesk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,10 +27,13 @@ class BillingController extends Controller
         ]);
     }
 
-    public function show(Request $request, int $document): View
+    public function show(Request $request, int $document, OnlinePaymentDesk $payments): View
     {
+        $document = $this->own($request, $document);
+
         return view('account.billing.show', [
-            'document' => $this->own($request, $document)->load(['lines', 'invoicePayments' => fn ($query) => $query->where('status', PaymentRecord::STATUS_VERIFIED)->with('moneyReceipt')]),
+            'payUrl' => $document->isInvoice() && $payments->canPay($document) ? OnlinePaymentDesk::payUrl($document, 2) : null,
+            'document' => $document->load(['lines', 'invoicePayments' => fn ($query) => $query->where('status', PaymentRecord::STATUS_VERIFIED)->with('moneyReceipt')]),
         ]);
     }
 

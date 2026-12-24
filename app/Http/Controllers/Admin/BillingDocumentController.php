@@ -12,6 +12,7 @@ use App\Services\Billing\BillingDesk;
 use App\Services\Billing\BillingPdf;
 use App\Services\Billing\BillingSource;
 use App\Services\Billing\OfficeDate;
+use App\Services\Payments\OnlinePaymentDesk;
 use App\Services\Payments\PaymentRecorder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -75,11 +76,12 @@ class BillingDocumentController extends Controller
         return $this->toShow($document, __('Draft saved. Check it, then send or issue it.'));
     }
 
-    public function show(Request $request, BillingDocument $document): View
+    public function show(Request $request, BillingDocument $document, OnlinePaymentDesk $payments): View
     {
         $this->authorizeView($request, $document);
 
         return view('admin.billing.show', [
+            'payUrl' => $document->isInvoice() && $payments->canPay($document) ? OnlinePaymentDesk::payUrl($document) : null,
             'document' => $document->load(['lines', 'source', 'createdBy:id,name', 'quotation:id,number', 'invoices:id,quotation_id,number,status', 'replaces:id,number', 'replacements:id,replaces_id,number,status', 'invoicePayments.moneyReceipt']),
         ]);
     }

@@ -53,6 +53,9 @@
 @foreach($document->invoicePayments as $payment)<tr><td>@can('payments.view')<a class="stu-link" href="{{ route('admin.payments.show', $payment) }}">{{ $payment->reference }}</a>@else{{ $payment->reference }}@endcan</td><td>{{ $money($payment->amount) }}</td><td>{{ $payment->paid_on->format('Y-m-d') }}</td><td>{{ __($payment->statusLabel()) }}</td><td>{{ $payment->moneyReceipt?->number ?? '—' }}</td></tr>@endforeach
 </tbody></table>@endif
 @can('payments.record')@if($balance->due->isPositive())<p><a class="egh-button" href="{{ route('admin.payments.create', ['payable_type' => 'invoice', 'payable_id' => $document->id]) }}">{{ __('Record a payment') }}</a></p>@endif @endcan
+@if($payUrl)<p><label>{{ __('Payment link for the customer (works for :days days)', ['days' => config('payments.link_days')]) }}<input readonly value="{{ $payUrl }}" onfocus="this.select()" style="width:100%"></label></p>@endif
+@can('billing.manage')@if($payUrl || $document->online_part_amount)<details class="admin-more" @if($errors->has('online_part_amount')) open @endif><summary><strong>{{ __('Allow part payment online') }}</strong></summary>
+<form method="POST" action="{{ route('admin.billing.part-payment', $document) }}">@csrf @method('PATCH')<div class="stu-form-grid" style="margin-top:14px"><label>{{ __('Amount the customer may pay first') }}<input type="number" step="0.01" min="10" max="{{ $document->total }}" name="online_part_amount" value="{{ old('online_part_amount', $document->online_part_amount) }}" placeholder="{{ __('Full amount only') }}"></label></div><div class="admin-form-actions"><button class="egh-button secondary">{{ __('Save') }}</button></div></form></details>@endif @endcan
 </div>
 @endif
 @can('billing.cancel')@if(! $cancelled)

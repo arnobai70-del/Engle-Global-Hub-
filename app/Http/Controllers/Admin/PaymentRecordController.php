@@ -28,7 +28,7 @@ class PaymentRecordController extends Controller
 
         return view('admin.payments.index', [
             'payments' => PaymentRecord::query()->visibleToStaff($request->user())
-                ->with(['payable', 'recordedBy:id,name', 'verifiedBy:id,name'])
+                ->with(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'onlinePayment'])
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
                 ->latest('id')->paginate(25)->withQueryString(),
             'status' => $status,
@@ -71,7 +71,7 @@ class PaymentRecordController extends Controller
     {
         $this->authorizeView($request, $payment);
 
-        return view('admin.payments.show', ['payment' => $payment->load(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'moneyReceipt', 'invoice', 'refunds.requestedBy:id,name']),
+        return view('admin.payments.show', ['payment' => $payment->load(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'moneyReceipt', 'invoice', 'onlinePayment', 'refunds.requestedBy:id,name']),
             'refundable' => $payment->status === PaymentRecord::STATUS_VERIFIED ? RefundDesk::refundable($payment) : null,
         ]);
     }

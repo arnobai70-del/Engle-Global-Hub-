@@ -620,6 +620,10 @@
                             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg>
                             <span>{{ __('Payments') }}</span>
                         </a>
+                        <a href="{{ route('admin.online-payments.index') }}" class="admin-nav-link {{ request()->routeIs('admin.online-payments.*') ? 'active' : '' }}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+                            <span>{{ __('Online payments') }}</span>
+                        </a>
                         <a href="{{ route('admin.refunds.index') }}" class="admin-nav-link {{ request()->routeIs('admin.refunds.*') ? 'active' : '' }}">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/></svg>
                             <span>{{ __('Refunds') }}</span>

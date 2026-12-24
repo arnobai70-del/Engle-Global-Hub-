@@ -53,7 +53,7 @@ class PaymentRecorder
         $payerReference = isset($data['payer_reference']) ? trim((string) $data['payer_reference']) : null;
         $payerReference = $payerReference === '' ? null : $payerReference;
 
-        if ($payerReference !== null && PaymentRecord::query()->where('method', $data['method'])->where('payer_reference', $payerReference)->exists()) {
+        if ($payerReference !== null && PaymentRecord::query()->whereIn('method', [$data['method'], ...array_keys(PaymentRecord::ONLINE_METHODS)])->where('payer_reference', $payerReference)->exists()) {
             throw ValidationException::withMessages(['payer_reference' => 'A payment with this transaction reference has already been recorded.']);
         }
 

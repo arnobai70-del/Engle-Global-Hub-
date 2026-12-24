@@ -25,13 +25,24 @@
 <div class="admin-form-actions">@if($refund->status === PaymentRefund::REQUESTED)<button class="egh-button" name="decision" value="approve">{{ __('Approve') }}</button> @endif<button class="egh-button danger" name="decision" value="reject">{{ __('Reject') }}</button></div></form>
 @endif</div>
 @endif @endcan
-@can('refunds.pay')@if($refund->status === PaymentRefund::APPROVED)
+@if($refund->provider_refund_id || $refund->provider_note)<div class="egh-card"><p>{{ __('Provider refund number') }}: <strong>{{ $refund->provider_refund_id ?? '—' }}</strong>@if($refund->provider_note)<br>{{ $refund->provider_note }}@endif</p></div>@endif
+@can('refunds.pay')
+@if($refund->status === PaymentRefund::APPROVED && $refund->payment->onlinePayment)
+<div class="egh-card"><h2>{{ __('Send back online') }}</h2><p>{{ __('This payment was made online, so the provider can return the money to the customer.') }}@if($refund->payment->onlinePayment->isSandbox()) <strong>{{ __('SANDBOX') }}</strong>@endif</p>
+<form method="POST" action="{{ route('admin.refunds.provider.send', $refund) }}" onsubmit="return confirm(@js(__('Send this refund to the provider now?')))">@csrf<button class="egh-button">{{ __('Refund through the provider') }}</button></form></div>
+@endif
+@if($refund->status === PaymentRefund::PROCESSING)
+<div class="egh-card"><h2>{{ __('With the provider') }}</h2><p>{{ __('Look in the provider\'s merchant panel. Mark it as paid when the money was sent.') }}</p>
+@if($refund->provider_refund_id)<form method="POST" action="{{ route('admin.refunds.provider.check', $refund) }}">@csrf<button class="egh-button secondary">{{ __('Check status') }}</button></form>@endif
+<details class="admin-more"><summary>{{ __('The provider did not send the money') }}</summary><form method="POST" action="{{ route('admin.refunds.provider.release', $refund) }}">@csrf<div class="stu-form-grid"><label class="stu-full">{{ __('What did you see in the merchant panel?') }}<input name="provider_note" maxlength="300" required></label></div><div class="admin-form-actions"><button class="egh-button danger">{{ __('Make it payable again') }}</button></div></form></details></div>
+@endif
+@if(in_array($refund->status, [PaymentRefund::APPROVED, PaymentRefund::PROCESSING], true))
 <div class="egh-card"><h2>{{ __('Mark as paid') }}</h2><p>{{ __('Give the money back first, then record it here.') }}</p>
 <form method="POST" action="{{ route('admin.refunds.pay', $refund) }}" enctype="multipart/form-data">@csrf @method('PATCH')
 <div class="stu-form-grid">
-<label>{{ __('Method') }}<select name="method" required>@foreach(\App\Models\PaymentRecord::METHODS as $value => $label)<option value="{{ $value }}" @selected(old('method', $refund->method) === $value)>{{ __($label) }}</option>@endforeach</select></label>
+<label>{{ __('Method') }}<select name="method" required>@foreach($refund->selectableMethods() as $value => $label)<option value="{{ $value }}" @selected(old('method', $refund->method) === $value)>{{ __($label) }}</option>@endforeach</select></label>
 <label>{{ __('Paid on') }}<input type="date" name="paid_on" max="{{ \App\Services\Billing\OfficeDate::today() }}" value="{{ old('paid_on', \App\Services\Billing\OfficeDate::today()) }}" required></label>
-<label>{{ __('Transaction reference') }}<input name="payment_reference" maxlength="100" value="{{ old('payment_reference') }}"></label>
+<label>{{ __('Transaction reference') }}<input name="payment_reference" maxlength="100" value="{{ old('payment_reference', $refund->provider_refund_id) }}"></label>
 <label>{{ __('Proof (PDF, JPG or PNG; max 5 MB)') }}<input type="file" name="proof" accept=".pdf,.jpg,.jpeg,.png"></label>
 </div><div class="admin-form-actions"><button class="egh-button">{{ __('Mark as paid') }}</button></div></form></div>
 @endif @endcan

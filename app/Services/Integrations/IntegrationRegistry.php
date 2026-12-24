@@ -2,6 +2,7 @@
 
 namespace App\Services\Integrations;
 
+use App\Services\Payments\PaymentGateways;
 use App\Services\SettingService;
 use App\Services\Travel\TravelServiceRegistry;
 use Illuminate\Contracts\Config\Repository;
@@ -42,6 +43,7 @@ class IntegrationRegistry
         private Repository $config,
         private TravelServiceRegistry $travel,
         private SettingService $settings,
+        private PaymentGateways $gateways,
     ) {}
 
     /**
@@ -64,7 +66,8 @@ class IntegrationRegistry
             $this->queue(),
             $this->noAdapter('sms', 'Communication', 'SMS', 'Student notifications', 'Email and in-portal notifications', 'notifications.index', 'SmsSender contract is ready; no provider adapter yet.'),
             $this->noAdapter('whatsapp', 'Communication', 'WhatsApp Business', 'Student and lead communication', 'WhatsApp number collected on enquiry forms; staff contact manually', null, 'WhatsAppSender contract is ready; no provider adapter yet.'),
-            $this->noAdapter('payments', 'Payments', 'Payment gateway', 'Consultancy and travel payments', 'Offline payment recorded by staff', 'admin.payments.index', 'Gateway contract, signed-webhook endpoint and idempotency are ready (config/payments.php); a provider adapter still has to be built.'),
+            $this->paymentGateway('sslcommerz', 'SSLCommerz', 'Cards, internet banking and wallets. Nagad appears here when it is active on the merchant account.'),
+            $this->paymentGateway('bkash', 'bKash', 'Tokenized checkout.'),
             $this->noAdapter('maps', 'Other', 'Maps', 'Explore Bangladesh, office location', 'Text address on the support page; OpenStreetMap links for saved coordinates', 'support', 'MapProvider contract is ready; no embedded map provider yet.'),
             $this->analytics(),
             $this->noAdapter('search-console', 'Marketing & SEO', 'Google Search Console', 'SEO', 'Submit /sitemap.xml manually in Search Console', 'sitemap', 'Verification is done in Search Console; the sitemap is generated automatically.'),
@@ -110,6 +113,27 @@ class IntegrationRegistry
             'missing' => $available ? [] : $env,
             'fallback' => $fallback, 'fallback_route' => $fallbackRoute,
             'notes' => '',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function paymentGateway(string $key, string $name, string $about): array
+    {
+        $gateway = $this->gateways->find($key);
+        $enabled = (bool) $this->config->get("payments.gateways.{$key}.enabled");
+        $missing = [...($enabled ? [] : [strtoupper($key).'_ENABLED']), ...($gateway?->missing() ?? [])];
+        $live = $gateway?->mode() === 'live';
+
+        return [
+            'key' => $key, 'group' => 'Payments', 'name' => $name, 'module' => 'Online invoice payment',
+            'provider' => $live ? 'LIVE' : 'SANDBOX',
+            'status' => $missing === [] ? self::STATUS_CONNECTED : self::STATUS_NOT_CONFIGURED,
+            'env' => array_values(array_unique([strtoupper($key).'_ENABLED', strtoupper($key).'_MODE', ...$missing])),
+            'missing' => $missing,
+            'fallback' => 'Offline payment recorded by staff', 'fallback_route' => 'admin.payments.index',
+            'notes' => $about.($live ? '' : ' Sandbox: test money only, never shown to customers on the live website.'),
         ];
     }
 

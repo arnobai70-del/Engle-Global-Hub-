@@ -7,7 +7,7 @@ Branch `feature/business-upgrade` (local only, not pushed, not deployed). Contin
 | 1 | Two-factor authentication for staff | Done, tested |
 | 2 | Quotation, invoice and money receipt PDFs | Done, tested |
 | 3 | Dues and refunds | Done, tested |
-| 4 | Online payment (SSLCommerz, bKash) | Not started |
+| 4 | Online payment (SSLCommerz, bKash) | Built, tested with faked providers only, switched off |
 | 5 | Automatic backup | Not started |
 | 6 | SMS and WhatsApp updates | Not started |
 | 7 | Tour packages | Not started |
@@ -47,3 +47,23 @@ Baseline before any change: 1109 tests passed.
 - After a refund is paid the due goes up again by that amount. If the service itself was cancelled, cancel the invoice as well and nothing is due.
 - New permissions: `refunds.request` (admin, admission consultant), `refunds.approve`, `refunds.pay` (admin). Seeing refunds needs `payments.view`.
 - Checked on MariaDB 10.11 with six processes at once: 90 invoices got 90 continuous numbers, and refunds and part payments stopped below the limit. The three new migrations ran forwards, back and forwards again with data in the tables.
+
+## 4. Online payment
+
+**Tested only with faked provider answers. No real SSLCommerz or bKash call was made.**
+
+- `PaymentGateways` reads any number of gateways from `config/payments.php`. Adapters: `SslCommerzGateway`, `BkashGateway`. A direct Nagad adapter can be added as another entry; today Nagad comes through the SSLCommerz page.
+- Customers pay from My bills or a signed link (default 7 days), in full or by the part amount staff allow on the invoice. BDT only.
+- The browser result is only a hint. The server asks the provider and compares reference, transaction number, amount and currency. A mismatch, a risky payment or a transaction number staff already typed in goes to "Needs review" and is not counted.
+- A confirmed payment becomes a verified payment record (method `online_sslcommerz` or `online_bkash`) with a money receipt. Repeated and late messages change nothing.
+- `app:recheck-online-payments` runs every five minutes and gives up after 25 hours.
+- Provider refunds need the two-person approval first and are reserved before sending, so they cannot go out twice.
+- Sandbox is the default. In production a sandbox gateway is never offered to customers, because test money would settle real invoices. Test the sandbox on a local or staging copy.
+- The feature switch "payments" and all Duffel settings are unchanged. Invoice payments are switched on only with `SSLCOMMERZ_ENABLED` / `BKASH_ENABLED`.
+
+Documentation limits:
+- The SSLCommerz documentation site refused automated reading. Endpoints and fields come from the official SSLCommerz libraries on GitHub. Not confirmed: the exact shape of the transaction lookup answer and the words for a finished refund. So a lookup result is always checked again with the validation API, and staff mark an SSLCommerz refund as paid after looking in the merchant panel.
+- bKash documents only the sandbox address. The live address must come from bKash (`BKASH_LIVE_BASE_URL`).
+- The bKash pages disagree on whether the token needs a "Bearer" prefix. The bare token is sent; `BKASH_AUTHORIZATION_PREFIX=Bearer` changes that.
+
+**Owner must supply:** SSLCommerz store ID and store password (sandbox, then live), Nagad activated on that merchant account; bKash username, password, app key, app secret (sandbox, then live) and the live address. SSLCommerz IPN address: `https://eagleglobalhub.com/api/webhooks/payments/sslcommerz`.

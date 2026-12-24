@@ -115,7 +115,7 @@
                 @empty
                     <p>{{ __('No verified payments yet.') }}</p>
                 @endforelse
-                <p class="egho-sample-note">{{ __('Payments are made at our office or by bank / mobile banking transfer and are confirmed here after our accounts team verifies them. Online card payment is not available.') }}</p>
+                <p class="egho-sample-note">{{ __('Pay at our office or by bank / mobile banking transfer; our accounts team confirms it here. Invoices are under My bills.') }} <a href="{{ route('billing.index') }}">{{ __('My bills') }}</a></p>
             </section>
         </div>
 

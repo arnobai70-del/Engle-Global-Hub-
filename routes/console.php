@@ -15,6 +15,8 @@ Artisan::command('inspire', function () {
 // Office time: a quotation is valid until the end of its last day in Dhaka.
 Schedule::command('app:expire-quotations')->dailyAt('00:10')->timezone(BookingSlots::OFFICE_TIMEZONE)->withoutOverlapping();
 
+Schedule::command('app:recheck-online-payments')->everyFiveMinutes()->withoutOverlapping(30);
+
 /*
  * Housekeeping. Requires the server cron entry:
  * * * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1

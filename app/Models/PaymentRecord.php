@@ -41,6 +41,16 @@ class PaymentRecord extends Model
         'other' => 'Other',
     ];
 
+    /**
+     * Written only by the online payment system, never chosen in a form.
+     *
+     * @var array<string, string>
+     */
+    public const ONLINE_METHODS = [
+        'online_sslcommerz' => 'Online (SSLCommerz)',
+        'online_bkash' => 'Online (bKash)',
+    ];
+
     /** @var array<string, class-string<Model>> */
     public const PAYABLES = [
         'student_application' => StudentApplication::class,
@@ -89,7 +99,18 @@ class PaymentRecord extends Model
 
     public function methodLabel(): string
     {
-        return self::METHODS[$this->method] ?? $this->method;
+        return (self::METHODS + self::ONLINE_METHODS)[$this->method] ?? $this->method;
+    }
+
+    public static function onlineMethod(string $gateway): string
+    {
+        return 'online_'.$gateway;
+    }
+
+    /** @return HasOne<OnlinePayment, $this> */
+    public function onlinePayment(): HasOne
+    {
+        return $this->hasOne(OnlinePayment::class);
     }
 
     /**

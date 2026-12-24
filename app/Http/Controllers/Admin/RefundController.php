@@ -42,7 +42,7 @@ class RefundController extends Controller
         abort_unless(PaymentRecord::query()->visibleToStaff($request->user())->whereKey($payment->getKey())->exists(), 403);
         $data = $request->validate([
             'amount' => ['required', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
-            'method' => ['required', Rule::in(array_keys(PaymentRecord::METHODS))],
+            'method' => ['required', Rule::in([...array_keys(PaymentRecord::METHODS), ...(isset(PaymentRecord::ONLINE_METHODS[$payment->method]) ? [$payment->method] : [])])],
             'reason' => ['required', 'string', 'min:5', 'max:500'],
         ]);
 
@@ -65,7 +65,7 @@ class RefundController extends Controller
     {
         $this->authorizeView($request, $refund);
         $data = $request->validate([
-            'method' => ['required', Rule::in(array_keys(PaymentRecord::METHODS))],
+            'method' => ['required', Rule::in(array_keys($refund->selectableMethods()))],
             'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.OfficeDate::today()],
             'payment_reference' => ['nullable', 'string', 'max:100', 'required_unless:method,cash'],
             'proof' => ['nullable', File::types(['pdf', 'jpg', 'jpeg', 'png'])->max(5120)],

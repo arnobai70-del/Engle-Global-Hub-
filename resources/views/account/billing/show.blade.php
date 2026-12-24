@@ -25,6 +25,7 @@
 @if($balance->refunded->isPositive())<tr><td style="padding:6px 0">{{ __('Refunded') }}</td><td style="text-align:right;white-space:nowrap">{{ $money($balance->refunded) }}</td></tr>@endif
 <tr><td style="padding:8px 0"><strong>{{ __('Due') }}</strong></td><td style="text-align:right;white-space:nowrap"><strong>{{ $money($balance->due) }}</strong></td></tr>@endif
 </tbody></table></div>
+@if($payUrl)<p><a class="egho-btn egho-btn-primary" href="{{ $payUrl }}">{{ __('Pay online') }}</a></p>@endif
 <p><a href="{{ route('billing.pdf', ['document' => $document->id, 'download' => 1]) }}">{{ __('Download PDF') }}</a></p>
 @if($document->isQuotation() && $document->status === \App\Models\BillingDocument::SENT && ! $document->isPastValidity())
 <form method="POST" action="{{ route('billing.accept', $document->id) }}">@csrf<button class="egho-btn egho-btn-primary">{{ __('Accept this quotation') }}</button></form>

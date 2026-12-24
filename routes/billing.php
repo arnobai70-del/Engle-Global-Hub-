@@ -4,7 +4,10 @@ use App\Http\Controllers\Account\BillingController;
 use App\Http\Controllers\Admin\BillingDocumentController;
 use App\Http\Controllers\Admin\DuesController;
 use App\Http\Controllers\Admin\MoneyReceiptController;
+use App\Http\Controllers\Admin\OnlinePaymentController;
 use App\Http\Controllers\Admin\RefundController;
+use App\Http\Controllers\PayInvoiceController;
+use Illuminate\Routing\Middleware\ValidateSignature;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -69,3 +72,27 @@ Route::middleware(['auth', 'verified'])
         Route::post('/{document}/accept', [BillingController::class, 'accept'])->middleware('throttle:10,1')->name('accept');
         Route::get('/{document}/receipts/{payment}', [BillingController::class, 'receipt'])->name('receipt');
     });
+
+/*
+ * Online payments: back office, then the signed pages a customer or guest pays on.
+ */
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+    ->prefix('admin')->name('admin.')->whereNumber(['payment', 'refund', 'document'])
+    ->group(function () {
+        Route::get('/online-payments', [OnlinePaymentController::class, 'index'])->middleware('can:payments.view')->name('online-payments.index');
+        Route::post('/online-payments/{payment}/recheck', [OnlinePaymentController::class, 'recheck'])->middleware(['can:payments.view', 'throttle:20,1'])->name('online-payments.recheck');
+        Route::post('/online-payments/{payment}/accept', [OnlinePaymentController::class, 'accept'])->middleware('can:payments.verify')->name('online-payments.accept');
+        Route::patch('/billing/documents/{document}/part-payment', [OnlinePaymentController::class, 'partAmount'])->middleware('can:billing.manage')->name('billing.part-payment');
+        Route::middleware('can:refunds.pay')->group(function () {
+            Route::post('/refunds/{refund}/provider', [OnlinePaymentController::class, 'refund'])->name('refunds.provider.send');
+            Route::post('/refunds/{refund}/provider/check', [OnlinePaymentController::class, 'checkRefund'])->middleware('throttle:20,1')->name('refunds.provider.check');
+            Route::post('/refunds/{refund}/provider/release', [OnlinePaymentController::class, 'releaseRefund'])->name('refunds.provider.release');
+        });
+    });
+
+// "lang" may be added to a signed link without breaking it.
+Route::middleware([ValidateSignature::absolute('lang'), 'throttle:30,1'])->prefix('pay')->name('pay.')->group(function () {
+    Route::get('/invoice/{document}', [PayInvoiceController::class, 'show'])->whereNumber('document')->name('show');
+    Route::post('/invoice/{document}', [PayInvoiceController::class, 'start'])->whereNumber('document')->name('start');
+    Route::get('/result/{reference}', [PayInvoiceController::class, 'result'])->where('reference', '[A-Z0-9]+')->name('result');
+});

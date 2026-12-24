@@ -7,7 +7,7 @@
 <div class="egh-card"><dl class="stu-show">
 <dt>For</dt><dd>{{ $payment->payableLabel() }}</dd>
 <dt>Amount</dt><dd>{{ $payment->currency }} {{ number_format((float) $payment->amount, 2) }}</dd>
-<dt>Method</dt><dd>{{ \App\Models\PaymentRecord::METHODS[$payment->method] ?? $payment->method }}</dd>
+<dt>Method</dt><dd>{{ __($payment->methodLabel()) }}@if($payment->onlinePayment?->isSandbox()) <strong>{{ __('SANDBOX') }}</strong>@endif</dd>
 <dt>Paid on</dt><dd>{{ $payment->paid_on->format('j M Y') }}</dd>
 <dt>Transaction reference</dt><dd>{{ $payment->payer_reference ?? '—' }}</dd>
 <dt>Purpose</dt><dd>{{ $payment->purpose }}</dd>
@@ -34,7 +34,7 @@
 <form method="POST" action="{{ route('admin.payments.refunds.store', $payment) }}">@csrf
 <div class="stu-form-grid" style="margin-top:14px">
 <label>{{ __('Amount') }}<input type="number" name="amount" step="0.01" min="0.01" max="{{ $refundable }}" value="{{ old('amount', $refundable) }}" required></label>
-<label>{{ __('Method') }}<select name="method" required>@foreach(\App\Models\PaymentRecord::METHODS as $value => $label)<option value="{{ $value }}" @selected(old('method', $payment->method) === $value)>{{ __($label) }}</option>@endforeach</select></label>
+<label>{{ __('Method') }}<select name="method" required>@foreach(array_intersect_key(\App\Models\PaymentRecord::ONLINE_METHODS, [$payment->method => true]) + \App\Models\PaymentRecord::METHODS as $value => $label)<option value="{{ $value }}" @selected(old('method', $payment->method) === $value)>{{ __($label) }}</option>@endforeach</select></label>
 <label class="stu-full">{{ __('Reason') }}<textarea name="reason" maxlength="500" required>{{ old('reason') }}</textarea></label>
 </div><div class="admin-form-actions"><button class="egh-button">{{ __('Ask for a refund') }}</button></div></form></details>
 @endif @endcan

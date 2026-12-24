@@ -95,7 +95,7 @@ class RefundDesk
 
         try {
             return $this->change($refund, function (PaymentRefund $refund) use ($data, $path, $mime, $actor): void {
-                if ($refund->status !== PaymentRefund::APPROVED) {
+                if (! in_array($refund->status, [PaymentRefund::APPROVED, PaymentRefund::PROCESSING], true)) {
                     throw ValidationException::withMessages(['status' => __('Only an approved refund can be marked as paid.')]);
                 }
                 $refund->forceFill([
@@ -112,6 +112,44 @@ class RefundDesk
 
             throw $exception;
         }
+    }
+
+    /**
+     * Takes the refund out of reach of anybody else while the provider is asked.
+     *
+     * @throws ValidationException when it is not approved or was already sent
+     */
+    public function reserveForProvider(PaymentRefund $refund, User $actor): void
+    {
+        $this->change($refund, function (PaymentRefund $refund) use ($actor): void {
+            if ($refund->status !== PaymentRefund::APPROVED) {
+                throw ValidationException::withMessages(['status' => __('Only an approved refund can be sent to the provider, and only once.')]);
+            }
+            $refund->forceFill(['status' => PaymentRefund::PROCESSING, 'provider_note' => null])->save();
+            $this->log($actor, 'sent_to_provider', $refund);
+        });
+    }
+
+    public function noteProvider(PaymentRefund $refund, ?string $providerRefundId, ?string $note): void
+    {
+        $this->change($refund, function (PaymentRefund $refund) use ($providerRefundId, $note): void {
+            $refund->forceFill([
+                'provider_refund_id' => $providerRefundId === null ? $refund->provider_refund_id : Str::substr($providerRefundId, 0, 100),
+                'provider_note' => $note === null ? $refund->provider_note : Str::substr($note, 0, 300),
+            ])->save();
+        });
+    }
+
+    /** The provider did not send the money: the refund is approved again and can be paid another way. */
+    public function releaseFromProvider(PaymentRefund $refund, string $note, User $actor): void
+    {
+        $this->change($refund, function (PaymentRefund $refund) use ($note, $actor): void {
+            if ($refund->status !== PaymentRefund::PROCESSING) {
+                throw ValidationException::withMessages(['status' => __('This refund is not with the provider.')]);
+            }
+            $refund->forceFill(['status' => PaymentRefund::APPROVED, 'provider_refund_id' => null, 'provider_note' => Str::substr($note, 0, 300)])->save();
+            $this->log($actor, 'returned_by_provider', $refund);
+        });
     }
 
     public function downloadProof(PaymentRefund $refund): StreamedResponse
