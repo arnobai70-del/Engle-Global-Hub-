@@ -6,6 +6,8 @@
 
 <x-admin.page-header title="Countries & Cities" description="Manage location records used across travel services." icon="M" eyebrow="Master data" />
 
+<x-admin.list-tabs />
+
 <div class="egh-card">
 
     <div id="md-message" class="md-message"></div>

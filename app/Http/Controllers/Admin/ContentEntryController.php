@@ -9,6 +9,7 @@ use App\Models\ContentEntry;
 use App\Models\Country;
 use App\Models\Destination;
 use App\Models\MediaAsset;
+use App\Services\Admin\WorkQueues;
 use App\Services\Content\ContentPublisher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class ContentEntryController extends Controller
                 ->when($type, fn ($query) => $query->where('type', $type->value))
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
                 ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->where('title', 'like', '%'.$search.'%')->orWhere('slug', 'like', '%'.$search.'%')))
+                ->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))
                 ->orderBy('type')->orderBy('sort_order')->orderBy('title')->paginate(30)->withQueryString(),
             'filters' => ['type' => $type?->value ?? '', 'status' => $status, 'search' => $search],
             'types' => ContentType::cases(),

@@ -8,6 +8,8 @@
     <span class="admin-status-badge">{{ $currencies->count() }} total</span>
 </x-admin.page-header>
 
+<x-admin.list-tabs />
+
 <div class="egh-card">
 
     <div id="cur-message" class="cur-message"></div>

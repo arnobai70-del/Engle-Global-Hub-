@@ -60,6 +60,7 @@ use App\Http\Controllers\Consultancy\SingaporeStudyController;
 use App\Http\Controllers\Consultancy\StudentEnquiryController;
 use App\Http\Controllers\Consultancy\StudyDestinationController;
 use App\Http\Controllers\ContentPageController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploreBangladeshController;
 use App\Http\Controllers\FeaturePageController;
 use App\Http\Controllers\Flight\FlightBookingConfirmationIntentController;
@@ -188,9 +189,12 @@ Route::get('/account/two-factor', TwoFactorSetupController::class)
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    Route::view('/dashboard', 'dashboard')
+    Route::get('/dashboard', [DashboardController::class, 'show'])
         ->middleware('feature:dashboard')
         ->name('dashboard');
+    Route::post('/dashboard/role', [DashboardController::class, 'switch'])
+        ->middleware('feature:dashboard')
+        ->name('dashboard.switch');
 
     Route::view('/account', 'account.overview')
         ->middleware('feature:account')

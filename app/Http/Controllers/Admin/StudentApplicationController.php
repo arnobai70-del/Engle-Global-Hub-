@@ -13,6 +13,7 @@ use App\Models\Institution;
 use App\Models\Student;
 use App\Models\StudentApplication;
 use App\Models\User;
+use App\Services\Admin\WorkQueues;
 use App\Services\Consultancy\StudentApplicationWorkflow;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +45,7 @@ class StudentApplicationController extends Controller
             })
             ->when($status !== null, fn ($query) => $query->where('status', $status))
             ->when(! $request->user()->can('student-applications.view-all'), fn ($query) => $query->where('assigned_consultant_id', $request->user()->getKey()))
+            ->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))
             ->latest('updated_at')
             ->paginate(20)
             ->withQueryString();

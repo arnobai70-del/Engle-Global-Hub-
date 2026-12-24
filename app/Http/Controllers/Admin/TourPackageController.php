@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveTourPackageRequest;
 use App\Models\TourPackage;
+use App\Services\Admin\WorkQueues;
 use App\Services\Travel\TourPackageEditor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class TourPackageController extends Controller
         return view('admin.tour-packages.index', [
             'packages' => TourPackage::query()->withCount(['enquiries', 'planDays'])
                 ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('title_bn', 'like', $like)->orWhere('destination', 'like', $like)))
+                ->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))
                 ->orderBy('sort_order')->latest('id')->paginate(25)->withQueryString(),
             'search' => $search,
         ]);

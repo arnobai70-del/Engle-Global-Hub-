@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BillingDocument;
 use App\Models\PaymentRecord;
 use App\Models\StudentApplication;
+use App\Services\Admin\WorkQueues;
 use App\Services\Billing\InvoiceBalance;
 use App\Services\Billing\OfficeDate;
 use App\Services\Billing\RefundDesk;
@@ -31,6 +32,7 @@ class PaymentRecordController extends Controller
             'payments' => PaymentRecord::query()->visibleToStaff($request->user())
                 ->with(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'onlinePayment'])
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
+                ->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))
                 ->latest('id')->paginate(25)->withQueryString(),
             'status' => $status,
         ]);

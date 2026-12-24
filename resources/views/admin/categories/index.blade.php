@@ -8,6 +8,8 @@
     <span class="admin-status-badge">{{ $categories->count() }} total</span>
 </x-admin.page-header>
 
+<x-admin.list-tabs />
+
 <div class="egh-card">
 
     <div id="cat-message" class="cat-message"></div>

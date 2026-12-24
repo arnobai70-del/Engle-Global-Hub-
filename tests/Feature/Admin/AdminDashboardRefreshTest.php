@@ -5,13 +5,14 @@ namespace Tests\Feature\Admin;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 final class AdminDashboardRefreshTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_super_admin_sees_the_refreshed_permission_aware_control_center(): void
+    public function test_super_admin_sees_the_super_admin_dashboard(): void
     {
         $this->seed(RolePermissionSeeder::class);
 
@@ -22,17 +23,10 @@ final class AdminDashboardRefreshTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Eagle Global Hub Control Center')
-            ->assertSee('Homepage Content')
-            ->assertSee('Settings')
-            ->assertSee('Feature Control')
-            ->assertSee('Master Data')
-            ->assertSee('Bookings')
-            ->assertSee('Users')
-            ->assertSee('Roles &amp; Permissions', false)
-            ->assertSee('Reports')
-            ->assertSee('System Logs')
-            ->assertSee('Live dashboard totals are intentionally not shown yet')
+            ->assertSee('data-dashboard="super-admin"', false)
+            ->assertSee('Homepage')
+            ->assertSee('System health')
+            ->assertSee('Registered users')
             ->assertSee(route('admin.homepage.index'), false)
             ->assertSee(route('admin.settings.manage'), false)
             ->assertSee(route('admin.features.index'), false);
@@ -51,8 +45,8 @@ final class AdminDashboardRefreshTest extends TestCase
             ->assertOk()
             ->assertSee('Continue your journey')
             ->assertSee('Account snapshot')
-            ->assertDontSee('Eagle Global Hub Control Center')
-            ->assertDontSee('Feature Control');
+            ->assertDontSee('data-dashboard=', false)
+            ->assertDontSee('Feature control');
     }
 
     public function test_dashboard_refresh_keeps_the_expected_admin_routes_available(): void
@@ -77,7 +71,7 @@ final class AdminDashboardRefreshTest extends TestCase
             'admin.institutions.index',
         ] as $routeName) {
             $this->assertTrue(
-                \Illuminate\Support\Facades\Route::has($routeName),
+                Route::has($routeName),
                 "Expected admin route [{$routeName}] to remain registered."
             );
         }

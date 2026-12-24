@@ -94,6 +94,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return array_values(array_intersect(explode('|', self::BACK_OFFICE_ROLES), $this->getRoleNames()->all()));
     }
 
+    /** The role as people read it, for example "CRM Staff". A translation key. */
+    public static function roleLabel(string $role): string
+    {
+        return str_replace(['Crm', 'Seo'], ['CRM', 'SEO'], ucwords(str_replace('-', ' ', $role)));
+    }
+
     public function mainRole(): ?string
     {
         return $this->backOfficeRoles()[0] ?? $this->getRoleNames()->first();

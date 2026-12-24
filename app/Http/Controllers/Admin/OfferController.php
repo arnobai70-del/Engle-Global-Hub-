@@ -6,6 +6,7 @@ use App\Enums\BusinessService;
 use App\Http\Controllers\Controller;
 use App\Models\Offer;
 use App\Services\ActivityRecorder;
+use App\Services\Admin\WorkQueues;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -16,9 +17,9 @@ class OfferController extends Controller
 {
     public function __construct(private ActivityRecorder $activity) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.offers.index', ['offers' => Offer::query()->orderBy('sort_order')->orderByDesc('id')->paginate(25)]);
+        return view('admin.offers.index', ['offers' => Offer::query()->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))->orderBy('sort_order')->orderByDesc('id')->paginate(25)->withQueryString()]);
     }
 
     public function create(): View

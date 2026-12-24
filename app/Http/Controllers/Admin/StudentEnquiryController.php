@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Institution;
 use App\Models\StudentEnquiry;
 use App\Models\User;
+use App\Services\Admin\WorkQueues;
 use App\Services\Consultancy\StudentEnquiryConverter;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,7 @@ class StudentEnquiryController extends Controller
                 });
             })
             ->when($status !== '', fn ($query) => $query->where('status', $status))
+            ->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))
             ->latest('id')
             ->paginate(20)
             ->withQueryString();

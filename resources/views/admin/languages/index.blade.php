@@ -8,6 +8,8 @@
     <span class="admin-status-badge">{{ $languages->count() }} total</span>
 </x-admin.page-header>
 
+<x-admin.list-tabs />
+
 <div class="egh-card">
 
     <div id="lng-message" class="lng-message"></div>
