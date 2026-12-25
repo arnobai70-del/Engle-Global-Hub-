@@ -36,6 +36,7 @@ class UpsertHomepageBlockRequest extends FormRequest
             'subtitle' => ['nullable', 'string', 'max:255'],
             'body' => ['nullable', 'string', 'max:5000'],
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
+            'image_library' => ['nullable', 'integer', Rule::exists('media_assets', 'id')],
             'image_url' => ['nullable', 'url:http,https', 'max:500'],
             'image_alt' => ['nullable', 'string', 'max:255'],
             'icon' => ['nullable', 'string', Rule::in([

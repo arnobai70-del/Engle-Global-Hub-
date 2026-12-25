@@ -15,7 +15,7 @@
         <dt>Registration number</dt><dd>{{ $agent->registration_number ?: 'Not specified' }}</dd>
         <dt>Country</dt><dd>{{ $agent->country ? $agent->country->name.' ('.$agent->country->iso2.')' : 'Not specified' }}</dd>
         <dt>Status</dt><dd>{{ ucfirst($agent->status) }}</dd>
-        <dt>Created</dt><dd>{{ $agent->created_at?->format('M j, Y g:i A') }}</dd>
+        <dt>Created</dt><dd>{{ \App\Services\Billing\OfficeDate::time($agent->created_at) }}</dd>
         <dt>Notes</dt><dd class="agt-notes">{{ $agent->notes ?: 'None' }}</dd>
     </dl>
     @can('agents.manage')

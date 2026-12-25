@@ -8,6 +8,7 @@ use App\Models\ContentEntry;
 use App\Models\Destination;
 use App\Models\Offer;
 use App\Models\ServiceEnquiry;
+use App\Models\TourPackage;
 use App\Services\Feature\FeatureManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -51,7 +52,7 @@ class SearchController extends Controller
 
         $services = collect(ServiceEnquiry::SERVICES)
             ->map(fn (string $value) => BusinessService::from($value))
-            ->filter(fn ($service): bool => $matches($service->label(), 'enquiry booking travel'))
+            ->filter(fn ($service): bool => $matches($service->label(), __($service->label()), 'enquiry booking travel'))
             ->map(fn ($service): array => [
                 'title' => __($service->label()).' — '.__('enquiry'),
                 'summary' => __('Send an enquiry; our team replies with options and prices.'),
@@ -66,6 +67,15 @@ class SearchController extends Controller
             ->limit(20)->get(['name', 'slug', 'summary'])
             ->map(fn (Destination $destination): array => ['title' => $destination->name, 'summary' => (string) $destination->summary, 'url' => route('explore-bangladesh.show', $destination->slug), 'type' => __('Destination')]);
 
+        $packages = TourPackage::query()->published()
+            ->where(function ($builder) use ($like): void {
+                foreach (['title', 'title_bn', 'destination', 'destination_bn', 'summary', 'summary_bn'] as $column) {
+                    $builder->orWhere($column, 'like', $like);
+                }
+            })
+            ->orderBy('sort_order')->latest('id')->limit(20)->get()
+            ->map(fn (TourPackage $package): array => ['title' => (string) $package->localized('title'), 'summary' => (string) $package->localized('summary'), 'url' => route('tour-packages.show', $package->slug), 'type' => __('Tour package')]);
+
         $offers = Offer::query()->current()
             ->where(fn ($builder) => $builder->where('title', 'like', $like)->orWhere('summary', 'like', $like))
             ->limit(20)->get(['title', 'slug', 'summary'])
@@ -78,6 +88,6 @@ class SearchController extends Controller
             ->map(fn (ContentEntry $entry): array => ['title' => (string) $entry->localized('title'), 'summary' => (string) $entry->localized('summary'), 'url' => (string) $entry->publicUrl(), 'type' => __($entry->type->label())])
             ->filter(fn (array $result): bool => $result['url'] !== '');
 
-        return $pages->concat($services)->concat($destinations)->concat($offers)->concat($content)->values();
+        return $pages->concat($services)->concat($packages)->concat($destinations)->concat($offers)->concat($content)->values();
     }
 }

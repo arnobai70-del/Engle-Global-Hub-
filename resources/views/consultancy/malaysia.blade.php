@@ -59,9 +59,9 @@
                     @if($intakes)<li>{{ __('Intakes: :intakes', ['intakes' => $intakes]) }}</li>@endif
                     <li>{{ __('Student Pass applied online through EMGS') }}</li>
                 </ul>
-                <div class="v2-actions"><a class="v2-btn v2-btn-red" href="#apply">{{ __('Book a free consultation') }}</a></div>
+                <div class="v2-actions"><a class="v2-btn v2-btn-red" href="@pagelink('malaysia.book-a-free-consultation', '#apply', 'Book a free consultation')">{{ __('Book a free consultation') }}</a></div>
             </div>
-            <img class="v2-sg-photo" src="{{ asset('images/malaysia/kuala-lumpur-skyline.webp') }}" alt="{{ __('Kuala Lumpur skyline, Malaysia') }}" width="1200" height="800" loading="eager" decoding="async">
+            <img class="v2-sg-photo" src="@pageimage('malaysia.hero', 'images/malaysia/kuala-lumpur-skyline.webp', 'Photo at the top')" alt="{{ __('Kuala Lumpur skyline, Malaysia') }}" width="1200" height="800" loading="eager" decoding="async">
         </div>
     </section>
 
@@ -69,6 +69,7 @@
         <div class="v2-shell">@foreach($tabs as $anchor => $label)<a href="#{{ $anchor }}">{{ $label }}</a>@endforeach</div>
     </nav>
 
+    @pageblock('malaysia.courses', 'Find a course')
     <section class="v2-section" id="courses" aria-labelledby="courses-title">
         <div class="v2-shell">
             <h2 id="courses-title" class="v2-h2">{{ __('Find a course') }}</h2>
@@ -86,19 +87,21 @@
                             </div>
                             <h3>{{ $course->name }}</h3>
                             <p>{{ $course->institution?->name }}@if($course->duration_months) · {{ trans_choice(':count month|:count months', $course->duration_months, ['count' => $course->duration_months]) }}@endif</p>
-                            <div class="v2-course-foot"><strong>{{ $course->tuition_note ?: __('Fees on request') }}</strong><a class="v2-link" href="#apply">{{ __('Ask about this') }} →</a></div>
+                            <div class="v2-course-foot"><strong>{{ $course->tuition_note ?: __('Fees on request') }}</strong><a class="v2-link" href="@pagelink('malaysia.ask-about-this', '#apply', 'Ask about this')">{{ __('Ask about this') }} →</a></div>
                         </article>
                     @endforeach
                 </div>
             @else
                 <div class="v2-card v2-empty">
                     <p>{{ __('We match you with courses at Malaysian universities and colleges based on your results and budget. Tell us what you want to study and your consultant sends a shortlist.') }}</p>
-                    <a class="v2-btn v2-btn-red" href="#apply">{{ __('Get my course shortlist') }}</a>
+                    <a class="v2-btn v2-btn-red" href="@pagelink('malaysia.get-my-course-shortlist', '#apply', 'Get my course shortlist')">{{ __('Get my course shortlist') }}</a>
                 </div>
             @endif
         </div>
     </section>
+    @endpageblock
 
+    @pageblock('malaysia.requirements', 'Entry requirements')
     <section class="v2-section v2-section-white" aria-label="{{ __('Requirements and documents') }}">
         <div class="v2-shell v2-split v2-split-top">
             <div id="requirements">
@@ -116,7 +119,9 @@
             </div>
         </div>
     </section>
+    @endpageblock
 
+    @pageblock('malaysia.student-pass', 'Student Pass (EMGS) – what happens')
     <section class="v2-section" id="student-pass" aria-labelledby="pass-title">
         <div class="v2-shell">
             <h2 id="pass-title" class="v2-h2">{{ __('Student Pass (EMGS) – what happens') }}</h2>
@@ -137,6 +142,8 @@
             </details>
         </div>
     </section>
+    @endpageblock
+    @pageblocks('malaysia')
 
     <section class="v2-section v2-section-navy" aria-label="{{ __('Living cost and application') }}">
         <div class="v2-shell v2-split v2-split-top">

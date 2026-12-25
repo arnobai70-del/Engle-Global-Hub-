@@ -37,6 +37,8 @@ class SaveUserRequest extends FormRequest
                 Rule::exists('roles', 'name')
                     ->where('guard_name', 'web'),
             ],
+            'extra_roles' => ['nullable', 'array', 'max:10'],
+            'extra_roles.*' => ['string', 'distinct', Rule::exists('roles', 'name')->where('guard_name', 'web')],
         ];
     }
 }

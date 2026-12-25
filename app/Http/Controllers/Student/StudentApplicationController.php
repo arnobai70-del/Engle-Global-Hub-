@@ -11,6 +11,7 @@ use App\Models\StudentApplication;
 use App\Models\StudentApplicationMessage;
 use App\Models\StudentApplicationStatusChange;
 use App\Models\StudentDocument;
+use App\Services\Consultancy\BookingSlots;
 use App\Services\Consultancy\StudentDocumentStore;
 use App\Services\Consultancy\StudentPortal;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,7 +46,7 @@ class StudentApplicationController extends Controller
     {
         $this->portal->authorize($request->user(), $application);
 
-        $application->load(['destinationCountry:id,name', 'institution:id,name', 'assignedConsultant:id,name']);
+        $application->load(['destinationCountry:id,name,iso2', 'institution:id,name', 'assignedConsultant:id,name']);
 
         $timeline = $application->statusChanges()
             ->get(['id', 'to_status', 'student_note', 'created_at'])
@@ -73,7 +74,7 @@ class StudentApplicationController extends Controller
             'checklist' => $this->checklist($documents),
             'messages' => $messages,
             'progress' => $this->progress($application->status),
-            'appointments' => $application->appointments()->whereIn('status', [Appointment::STATUS_REQUESTED, Appointment::STATUS_CONFIRMED])->where('scheduled_at', '>=', now()->subDay())->get(['id', 'scheduled_at', 'mode', 'status', 'location_or_link']),
+            'appointments' => $application->appointments()->whereIn('status', [Appointment::STATUS_REQUESTED, Appointment::STATUS_CONFIRMED])->where('scheduled_at', '>=', BookingSlots::officeNow()->subDay())->get(['id', 'scheduled_at', 'mode', 'status', 'location_or_link']),
             'payments' => $application->payments()->where('status', PaymentRecord::STATUS_VERIFIED)->get(['id', 'reference', 'amount', 'currency', 'method', 'paid_on', 'purpose']),
             'appointmentModes' => Appointment::MODES,
             'documentTypes' => StudentDocumentType::cases(),

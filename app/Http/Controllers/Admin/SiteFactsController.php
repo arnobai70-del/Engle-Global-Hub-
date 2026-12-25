@@ -9,6 +9,7 @@ use App\Services\SiteFacts;
 use App\Services\Travel\ServiceCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -60,7 +61,9 @@ class SiteFactsController extends Controller
         }
         $activity->record($request->user(), 'facts.updated', null, ['keys' => array_keys(array_filter($data, 'filled'))]);
 
-        return redirect()->route('admin.facts.edit')->with('status', 'Saved. Empty fields stay hidden on the website.');
+        $section = Str::slug((string) $request->input('_form'));
+
+        return redirect()->to(route('admin.facts.edit').($section === '' ? '' : '#'.$section))->with('status', __('Saved. Empty fields stay hidden on the website.'));
     }
 
     /**

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 use JsonException;
 
+/** Settings are cached, and each one is read from the cache only once in a request. */
 class SettingService
 {
     private const CACHE_PREFIX = 'settings:';
@@ -24,17 +25,17 @@ class SettingService
 
     public function get(string $group, string $key, mixed $default = null): mixed
     {
-        $cached = Cache::remember(
+        $cached = Cache::memo()->remember(
             $this->cacheKey($group, $key),
             self::CACHE_TTL_SECONDS,
-            function () use ($group, $key): ?array {
+            function () use ($group, $key): array {
                 $setting = Setting::query()->where('group', $group)->where('key', $key)->first();
 
-                return $setting ? ['value' => $setting->value, 'type' => $setting->type] : null;
+                return $setting ? ['value' => $setting->value, 'type' => $setting->type] : [];
             }
         );
 
-        return $cached === null ? $default : $this->castValue($cached['value'], $cached['type']);
+        return $cached === [] ? $default : $this->castValue($cached['value'], $cached['type']);
     }
 
     /** @return array<string, mixed> */
@@ -44,7 +45,7 @@ class SettingService
             return [];
         }
 
-        return Cache::remember(
+        return Cache::memo()->remember(
             self::GROUP_CACHE_PREFIX.$group,
             self::CACHE_TTL_SECONDS,
             fn (): array => Setting::query()
@@ -75,7 +76,7 @@ class SettingService
 
     public function exists(string $group, string $key): bool
     {
-        return Cache::remember(
+        return Cache::memo()->remember(
             $this->existsCacheKey($group, $key),
             self::CACHE_TTL_SECONDS,
             fn (): bool => Setting::query()->where('group', $group)->where('key', $key)->exists(),
@@ -84,9 +85,9 @@ class SettingService
 
     public function forget(string $group, string $key): void
     {
-        Cache::forget($this->cacheKey($group, $key));
-        Cache::forget($this->existsCacheKey($group, $key));
-        Cache::forget(self::GROUP_CACHE_PREFIX.$group);
+        Cache::memo()->forget($this->cacheKey($group, $key));
+        Cache::memo()->forget($this->existsCacheKey($group, $key));
+        Cache::memo()->forget(self::GROUP_CACHE_PREFIX.$group);
     }
 
     public function delete(string $group, string $key): bool

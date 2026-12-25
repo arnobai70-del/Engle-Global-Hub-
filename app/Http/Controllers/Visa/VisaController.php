@@ -6,15 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\ServicePageController;
 use App\Models\Country;
 use App\Services\Integrations\ProviderStatus;
-use App\Services\Travel\TravelDemoCatalog;
 use App\Services\Travel\TravelPageContent;
 use App\Services\Travel\TravelServiceRegistry;
+use App\Services\Travel\VisaGuidance;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class VisaController extends Controller
 {
-    public function __invoke(TravelServiceRegistry $registry, TravelDemoCatalog $demo, TravelPageContent $content, ProviderStatus $providerStatus, Request $request, ServicePageController $pages): View
+    public function __invoke(TravelServiceRegistry $registry, VisaGuidance $guidance, TravelPageContent $content, ProviderStatus $providerStatus, Request $request, ServicePageController $pages): View
     {
         // Without a live provider, or for visitors who may not search, show the enquiry page.
         $isLive = $providerStatus->of('visa') === ProviderStatus::LIVE;
@@ -31,11 +31,10 @@ class VisaController extends Controller
 
         return view('visa.index', [
             'service' => $service,
-            'demoMode' => $providerStatus->of('visa') !== ProviderStatus::LIVE,
             'countries' => $countries,
-            'visaServices' => $demo->visaServices(),
-            'visaSteps' => $demo->visaSteps(),
-            'visaDocuments' => $demo->visaDocuments(),
+            'visaServices' => $guidance->visaServices(),
+            'visaSteps' => $guidance->visaSteps(),
+            'visaDocuments' => $guidance->visaDocuments(),
             'pageContent' => $content->for('visa'),
         ]);
     }

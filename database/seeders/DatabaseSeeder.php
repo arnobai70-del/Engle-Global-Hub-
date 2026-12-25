@@ -32,6 +32,11 @@ class DatabaseSeeder extends Seeder
             LoginAccountSeeder::class,
         ]);
 
+        // Live servers use ProductionSeeder; nobody may sign in there with a test account.
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         $user = User::query()->firstOrCreate(
             ['email' => 'test@example.com'],
             [

@@ -1,27 +1,21 @@
 @extends('layouts.admin')
-@section('title', $item->exists ? 'Edit headline' : 'Add headline')
+@section('title', $item->exists ? __('Edit headline') : __('Add headline'))
 @section('content')
-@php
-    $tz = \App\Services\NewsTicker::TIMEZONE;
-    $time = fn (string $field) => old($field, $item->{$field}?->setTimezone($tz)->format('Y-m-d\TH:i'));
-@endphp
-<x-admin.page-header :title="$item->exists ? 'Edit headline' : 'Add headline'" description="One short headline for the homepage news ticker." icon="N" eyebrow="News ticker">
-    <a class="egh-button secondary" href="{{ route('admin.news-ticker.index') }}">All headlines</a>
+@php $time = fn (string $field) => $item->{$field}?->setTimezone(\App\Services\NewsTicker::TIMEZONE)->format('Y-m-d\TH:i'); @endphp
+<x-admin.page-header :title="$item->exists ? __('Edit headline') : __('Add headline')" :description="__('One short headline for the homepage news ticker.')" icon="N" :eyebrow="__('News ticker')">
+    <a class="egh-button secondary" href="{{ route('admin.news-ticker.index') }}">{{ __('All headlines') }}</a>
 </x-admin.page-header>
-@if($errors->any())<div class="egh-alert is-error" role="alert"><ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<form class="egh-card" method="POST" action="{{ $item->exists ? route('admin.news-ticker.update', $item) : route('admin.news-ticker.store') }}">
-    @csrf @if($item->exists) @method('PATCH') @endif
-    <p>Keep it short: it is read while it moves. Plain text only.</p>
+<x-admin.form :action="$item->exists ? route('admin.news-ticker.update', $item) : route('admin.news-ticker.store')" :method="$item->exists ? 'PATCH' : 'POST'">
     <div class="stu-form-grid">
-        <label class="stu-full">Headline (English, required, up to 140 characters)<input name="text" maxlength="140" required value="{{ old('text', $item->title) }}"></label>
-        <label class="stu-full">Headline in Bengali (optional; English is shown when empty)<input name="text_bn" lang="bn" maxlength="140" value="{{ old('text_bn', $item->subtitle) }}"></label>
-        <label>Link (optional)<input name="url" maxlength="500" value="{{ old('url', $item->url) }}" placeholder="/study-in-malaysia or https://…"></label>
-        <label>Badge (optional, e.g. New, Intake, Offer)<input name="badge" maxlength="20" value="{{ old('badge', $item->cta_label) }}"></label>
-        <label>Show from (Bangladesh time, optional)<input type="datetime-local" name="starts_at" value="{{ $time('starts_at') }}"></label>
-        <label>Show until (Bangladesh time, optional)<input type="datetime-local" name="ends_at" value="{{ $time('ends_at') }}"></label>
-        <label class="stu-check"><input type="hidden" name="is_published" value="0"><input type="checkbox" name="is_published" value="1" @checked(old('is_published', $item->is_active))> Published</label>
+        <x-admin.form.field name="text" label="Headline" hint="Keep it short, up to 140 letters: it is read while it moves" :value="$item->title" maxlength="140" required full />
+        <x-admin.form.field name="text_bn" label="Headline in Bengali" hint="English is shown when empty" :value="$item->subtitle" maxlength="140" bn full />
+        <x-admin.form.field name="url" label="Link" hint="Links to other websites open in a new tab" :value="$item->url" maxlength="500" auto="/study-in-malaysia or https://…" full />
     </div>
-    <p class="stu-muted">Links to other websites open in a new tab.</p>
-    <button class="egh-button">{{ $item->exists ? 'Save headline' : 'Add headline' }}</button>
-</form>
+    <x-admin.form.group title="More options" :fields="['badge', 'starts_at', 'ends_at']">
+        <x-admin.form.field name="badge" label="Badge" :value="$item->cta_label" maxlength="20" auto="For example: New, Intake, Offer" full />
+        <x-admin.form.field name="starts_at" type="datetime-local" label="Show from (Bangladesh time)" :value="$time('starts_at')" />
+        <x-admin.form.field name="ends_at" type="datetime-local" label="Show until (Bangladesh time)" :value="$time('ends_at')" />
+    </x-admin.form.group>
+    <x-admin.form.actions :published="(bool) $item->is_active && $item->exists" />
+</x-admin.form>
 @endsection

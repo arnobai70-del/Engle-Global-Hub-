@@ -7,12 +7,15 @@ use App\Models\Agent;
 use App\Models\StudentApplication;
 use App\Models\StudentEnquiry;
 use App\Models\User;
+use App\Notifications\NewLeadReceived;
+use App\Notifications\PartnerApplicationUpdate;
 use App\Services\Consultancy\StudentApplicationWorkflow;
 use App\Services\Consultancy\StudentEnquiryConverter;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\ServiceDestinationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -73,6 +76,8 @@ class AgentPortalTest extends TestCase
 
         $this->actingAs($agentUser)->post(route('agent.referrals.store'), $this->referral())->assertRedirect(route('agent.index'));
 
+        Notification::assertSentOnDemandTimes(NewLeadReceived::class, 1);
+
         $enquiry = StudentEnquiry::query()->sole();
         $this->assertSame($agent->id, $enquiry->referred_by_agent_id);
         $this->assertSame('referral', $enquiry->lead_source);
@@ -110,5 +115,27 @@ class AgentPortalTest extends TestCase
 
         $this->assertSame(1, StudentEnquiry::query()->count());
         $this->assertSame(0, StudentApplication::query()->count());
+    }
+
+    public function test_the_team_hears_about_a_new_partner_and_the_partner_hears_about_the_approval(): void
+    {
+        $partner = $this->user('customer', 'new@agency.test');
+        $this->actingAs($partner)->post(route('b2b.register.store'), [
+            'company_name' => 'New Agency', 'name' => 'New Person', 'phone' => '+8801711111111', 'consent' => '1',
+        ])->assertRedirect(route('b2b.register'));
+        $agent = Agent::query()->sole();
+        Notification::assertSentOnDemand(PartnerApplicationUpdate::class, fn (PartnerApplicationUpdate $mail): bool => $mail->forStaff && str_contains((string) $mail->toMail($mail)->render(), route('admin.agents.show', $agent)));
+
+        $form = ['name' => $agent->name, 'email' => $agent->email, 'status' => Agent::STATUS_ACTIVE];
+        $admin = $this->user('admin', 'admin@agency.test');
+        $page = $this->actingAs($admin)->get(route('admin.agents.edit', $agent))->assertOk()->getContent();
+        $this->assertLessThan(strpos($page, 'More options'), strpos($page, 'name="status"'), 'The approval field must not be hidden.');
+        $this->actingAs($admin)->patch(route('admin.agents.update', $agent), $form)->assertRedirect();
+        $this->actingAs($admin)->patch(route('admin.agents.update', $agent), [...$form, 'notes' => 'Saved again'])->assertRedirect();
+
+        $toPartner = fn (PartnerApplicationUpdate $mail, array $channels, AnonymousNotifiable $to): bool => ! $mail->forStaff && $to->routes['mail'] === 'new@agency.test'
+            && str_contains((string) $mail->toMail($to)->render(), route('agent.index'));
+        Notification::assertSentOnDemand(PartnerApplicationUpdate::class, $toPartner);
+        Notification::assertSentOnDemandTimes(PartnerApplicationUpdate::class, 2);
     }
 }

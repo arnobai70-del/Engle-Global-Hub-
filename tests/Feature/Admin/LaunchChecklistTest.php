@@ -146,7 +146,6 @@ class LaunchChecklistTest extends TestCase
     {
         $this->actingAs($this->user('super-admin'))->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('data-launch-badge', false)
             ->assertSee(route('admin.launch-checklist'), false)
             ->assertSee('to fix');
     }

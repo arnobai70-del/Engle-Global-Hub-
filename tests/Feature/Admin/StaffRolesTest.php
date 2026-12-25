@@ -52,10 +52,10 @@ class StaffRolesTest extends TestCase
 
     public function test_all_staff_roles_exist_with_dashboard_access(): void
     {
-        foreach (['admission-consultant', 'visa-officer', 'crm-staff', 'content-editor', 'seo-manager'] as $role) {
+        foreach (['admission-consultant', 'visa-officer', 'crm-staff', 'content-editor', 'seo-manager', 'finance'] as $role) {
             $user = $this->user($role);
             $this->assertTrue($user->isBackOffice(), $role);
-            $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee('Control Center');
+            $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee('data-dashboard="'.$role.'"', false);
         }
         $this->assertFalse($this->user('customer')->isBackOffice());
     }

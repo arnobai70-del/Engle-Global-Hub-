@@ -59,6 +59,22 @@ final class LeadFormsAndContactTest extends TestCase
         Notification::assertSentOnDemandTimes(NewLeadReceived::class, 2);
     }
 
+    public function test_a_signed_in_customer_does_not_have_to_type_the_account_email(): void
+    {
+        $customer = User::factory()->create(['email' => 'member@example.com']);
+        $customer->assignRole('customer');
+        $this->actingAs($customer)->post(route('leads.consultation'), $this->lead())->assertSessionHasNoErrors();
+        $this->post(route('leads.quote', 'tourist-visa'), $this->lead(['email' => 'other@example.com']))->assertSessionHasNoErrors();
+        $this->assertSame('member@example.com', StudentEnquiry::query()->sole()->email);
+        $this->assertSame('other@example.com', ServiceEnquiry::query()->sole()->email, 'A typed address wins.');
+
+        // Staff often type in a lead for someone else.
+        $staff = User::factory()->create();
+        $staff->assignRole('crm-staff');
+        $this->actingAs($staff)->post(route('leads.contact'), $this->lead(['topic' => 'visa', 'message' => 'Walk-in']))->assertSessionHasNoErrors();
+        $this->assertNull(ServiceEnquiry::query()->latest('id')->first()->email);
+    }
+
     public function test_lead_forms_validate_phone_consent_topic_and_block_bots(): void
     {
         $this->post(route('leads.contact'), $this->lead(['phone' => 'call me', 'consent' => null, 'topic' => 'hacking', 'message' => '']))

@@ -119,7 +119,7 @@ class CurrencyPageTest extends TestCase
             ->assertDontSee('class="cur-delete"', false);
     }
 
-    public function test_admin_sidebars_contain_currencies_link(): void
+    public function test_the_lists_page_links_to_currencies(): void
     {
         $admin = $this->adminUser();
 
@@ -130,7 +130,7 @@ class CurrencyPageTest extends TestCase
             ->assertSee('Currencies');
 
         $this->actingAs($admin)
-            ->get(route('admin.settings.manage'))
+            ->get(route('admin.master-data.manage'))
             ->assertOk()
             ->assertSee(route('admin.currencies.manage'), false);
     }

@@ -9,6 +9,17 @@ use Illuminate\Contracts\View\View;
 
 class SettingPageController extends Controller
 {
+    /** Saved by older versions; nothing reads them any more. */
+    private const UNUSED = [
+        'localization.locale', 'localization.timezone', 'app.app_title', 'app.app_subtitle',
+        'homepage.hero_eyebrow', 'homepage.hero_title', 'homepage.hero_accent', 'homepage.hero_subtitle', 'homepage.hero_side_text', 'homepage.hero_image',
+        'homepage.services_title', 'homepage.services_subtitle', 'homepage.destinations_title', 'homepage.destinations_subtitle', 'homepage.destination_autoplay_interval',
+        'homepage.benefits_title', 'homepage.benefits_subtitle', 'homepage.testimonials_title', 'homepage.testimonials_subtitle',
+        'homepage.newsletter_title', 'homepage.newsletter_subtitle', 'homepage.journey_title', 'homepage.journey_copy', 'homepage.journey_background',
+        'homepage.show_hero', 'homepage.show_flight_search', 'homepage.show_assurances', 'homepage.show_promotions', 'homepage.show_destinations',
+        'homepage.show_service_panels', 'homepage.show_benefits', 'homepage.show_testimonials', 'homepage.show_app', 'homepage.show_newsletter',
+    ];
+
     public function __construct(
         private readonly SettingService $settings
     ) {}
@@ -20,6 +31,7 @@ class SettingPageController extends Controller
             ->orderBy('group')
             ->orderBy('key')
             ->get()
+            ->reject(fn (Setting $setting): bool => in_array($setting->group.'.'.$setting->key, self::UNUSED, true))
             ->map(function (Setting $setting): array {
                 return [
                     'group' => $setting->group,

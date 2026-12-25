@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class SaveRoleRequest extends FormRequest
@@ -10,6 +11,14 @@ class SaveRoleRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->can('roles.manage') ?? false;
+    }
+
+    /** "Sales Team" becomes "sales-team", so nobody has to know the format. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('name'))) {
+            $this->merge(['name' => Str::slug($this->input('name'))]);
+        }
     }
 
     public function rules(): array

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveInstitutionRequest;
 use App\Models\Country;
 use App\Models\Institution;
-use App\Models\MediaAsset;
+use App\Services\Content\FormPhoto;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,6 +14,8 @@ use Illuminate\View\View;
 
 class InstitutionController extends Controller
 {
+    public function __construct(private FormPhoto $photos) {}
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));
@@ -42,12 +44,12 @@ class InstitutionController extends Controller
 
     public function create(): View
     {
-        return view('admin.institutions.create', ['countries' => $this->countries(), 'statuses' => Institution::STATUSES, 'logos' => $this->logos()]);
+        return view('admin.institutions.create', ['countries' => $this->countries(), 'statuses' => Institution::STATUSES]);
     }
 
     public function store(SaveInstitutionRequest $request): RedirectResponse
     {
-        $institution = Institution::query()->create($request->validated());
+        $institution = Institution::query()->create($this->attributes($request));
         $this->applyPublicListing($request, $institution);
 
         return redirect()->route('admin.institutions.show', $institution)->with('status', 'Institution created successfully.');
@@ -61,13 +63,13 @@ class InstitutionController extends Controller
     public function edit(Institution $institution): View
     {
         return view('admin.institutions.edit', [
-            'institution' => $institution, 'countries' => $this->countries(), 'statuses' => Institution::STATUSES, 'logos' => $this->logos(),
+            'institution' => $institution, 'countries' => $this->countries(), 'statuses' => Institution::STATUSES,
         ]);
     }
 
     public function update(SaveInstitutionRequest $request, Institution $institution): RedirectResponse
     {
-        $institution->update($request->validated());
+        $institution->update($this->attributes($request));
         $this->applyPublicListing($request, $institution);
 
         return redirect()->route('admin.institutions.show', $institution)->with('status', 'Institution updated successfully.');
@@ -78,6 +80,15 @@ class InstitutionController extends Controller
         $institution->delete();
 
         return redirect()->route('admin.institutions.index')->with('status', 'Institution deleted successfully.');
+    }
+
+    /** @return array<string, mixed> */
+    private function attributes(SaveInstitutionRequest $request): array
+    {
+        $data = $request->safe()->except(['logo']);
+        $data['logo_media_id'] = $this->photos->assetId($request, 'logo', isset($data['logo_media_id']) ? (int) $data['logo_media_id'] : null, $data['name'].' logo', 'partner_logos');
+
+        return $data;
     }
 
     /**
@@ -100,15 +111,5 @@ class InstitutionController extends Controller
     private function countries(): Collection
     {
         return Country::query()->orderBy('name')->get(['id', 'name', 'iso2']);
-    }
-
-    /**
-     * Images that can be an institution logo: the Media Library's "Partner logos" collection.
-     *
-     * @return \Illuminate\Support\Collection<int, MediaAsset>
-     */
-    private function logos(): \Illuminate\Support\Collection
-    {
-        return MediaAsset::query()->where('collection', 'partner_logos')->orderBy('alt_text')->get(['id', 'alt_text', 'path']);
     }
 }

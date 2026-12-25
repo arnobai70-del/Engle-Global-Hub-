@@ -63,4 +63,13 @@ class SeoMetadataTest extends TestCase
             $this->assertStringContainsString('Disallow: '.$path, $robots);
         }
     }
+
+    public function test_a_search_title_cannot_close_the_script_tag_of_the_structured_data(): void
+    {
+        $settings = app(SettingService::class);
+        foreach (['hotels', 'tours', 'visa'] as $page) {
+            $settings->set('travel_pages', $page.'_meta_title', '</script><img src=x>', 'string', true);
+            $this->get(route($page.'.index'))->assertOk()->assertDontSee('</script><img', false);
+        }
+    }
 }

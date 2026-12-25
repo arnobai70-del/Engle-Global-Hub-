@@ -80,7 +80,7 @@
                         <label class="v2-field" for="cf-phone">{{ __('Phone / WhatsApp') }}<input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="32" value="{{ old('phone') }}" placeholder="01XXXXXXXXX"></label>
                     </div>
                     <label class="v2-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-                    <label class="v2-check"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))><span>{{ __('I agree to be contacted about my study enquiry.') }} <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a></span></label>
+                    <label class="v2-check"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))><span>{{ __('I agree to be contacted about my study enquiry.') }} {{ __('This includes phone calls, email, SMS and WhatsApp.') }} <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a></span></label>
                     <button type="submit" class="v2-btn v2-btn-red v2-btn-block">{{ __('Request my free call') }}</button>
                 </form>
             </div>

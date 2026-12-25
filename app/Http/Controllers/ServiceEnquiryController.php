@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\BusinessService;
 use App\Http\Requests\StoreServiceEnquiryRequest;
 use App\Models\ServiceEnquiry;
+use App\Notifications\NewLeadReceived;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -39,6 +40,8 @@ class ServiceEnquiryController extends Controller
             'user_id' => $request->user()?->getKey(),
             'consented_at' => now(),
         ]);
+
+        NewLeadReceived::notifyTeam($enquiry, 'Service enquiry form ('.$service.')');
 
         return redirect()->route('service-enquiries.create', $service)->with('enquiry_reference', $enquiry->reference);
     }

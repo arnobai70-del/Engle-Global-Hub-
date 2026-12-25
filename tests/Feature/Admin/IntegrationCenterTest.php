@@ -42,8 +42,9 @@ class IntegrationCenterTest extends TestCase
         $this->assertSame(IntegrationRegistry::STATUS_NOT_CONFIGURED, $items['hotels']['status']);
         $this->assertSame('/enquiries/hotel-booking', $items['hotels']['fallback_url']);
         $this->assertSame(IntegrationRegistry::STATUS_LOG_ONLY, $items['email']['status']);
-        $this->assertSame(IntegrationRegistry::STATUS_NO_ADAPTER, $items['whatsapp']['status']);
-        $this->assertSame(IntegrationRegistry::STATUS_NO_ADAPTER, $items['payments']['status']);
+        $this->assertSame(IntegrationRegistry::STATUS_NOT_CONFIGURED, $items['whatsapp']['status']);
+        $this->assertSame(IntegrationRegistry::STATUS_NOT_CONFIGURED, $items['sslcommerz']['status']);
+        $this->assertSame(IntegrationRegistry::STATUS_NOT_CONFIGURED, $items['bkash']['status']);
         $this->assertSame(IntegrationRegistry::STATUS_NO_ADAPTER, $items['education-partners']['status']);
     }
 

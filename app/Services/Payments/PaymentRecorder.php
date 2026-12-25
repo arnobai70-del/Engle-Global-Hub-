@@ -2,10 +2,14 @@
 
 namespace App\Services\Payments;
 
+use App\Models\BillingDocument;
 use App\Models\Currency;
 use App\Models\PaymentRecord;
 use App\Models\User;
 use App\Services\ActivityRecorder;
+use App\Services\Billing\InvoiceBalance;
+use App\Services\Billing\Money;
+use App\Services\Billing\MoneyReceiptIssuer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +30,7 @@ class PaymentRecorder
     /** @var array<string, string> */
     private const RECEIPT_TYPES = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
 
-    public function __construct(private ActivityRecorder $activity) {}
+    public function __construct(private ActivityRecorder $activity, private MoneyReceiptIssuer $receipts) {}
 
     /**
      * @return list<string>
@@ -49,7 +53,7 @@ class PaymentRecorder
         $payerReference = isset($data['payer_reference']) ? trim((string) $data['payer_reference']) : null;
         $payerReference = $payerReference === '' ? null : $payerReference;
 
-        if ($payerReference !== null && PaymentRecord::query()->where('method', $data['method'])->where('payer_reference', $payerReference)->exists()) {
+        if ($payerReference !== null && PaymentRecord::query()->whereIn('method', [$data['method'], ...array_keys(PaymentRecord::ONLINE_METHODS)])->where('payer_reference', $payerReference)->exists()) {
             throw ValidationException::withMessages(['payer_reference' => 'A payment with this transaction reference has already been recorded.']);
         }
 
@@ -57,6 +61,10 @@ class PaymentRecorder
 
         try {
             return DB::transaction(function () use ($payable, $data, $payerReference, $path, $mime, $actor): PaymentRecord {
+                $invoice = $payable instanceof BillingDocument ? $this->openInvoice($payable, $data) : null;
+                // Money for an invoice also shows on the enquiry or application the invoice is for.
+                $payable = $invoice?->source ?? $payable;
+
                 $payment = PaymentRecord::query()->create([
                     'reference' => $this->newReference(),
                     'payable_type' => $payable->getMorphClass(),
@@ -70,6 +78,7 @@ class PaymentRecorder
                     'receipt_path' => $path,
                     'receipt_mime' => $mime,
                     'recorded_by_user_id' => $actor->getKey(),
+                    'invoice_id' => $invoice?->getKey(),
                 ]);
                 $payment->status = PaymentRecord::STATUS_PENDING;
 
@@ -104,6 +113,10 @@ class PaymentRecorder
         }
 
         DB::transaction(function () use ($payment, $status, $actor, $note): void {
+            // Two people may review at the same moment; only the first decision counts.
+            if (PaymentRecord::query()->lockForUpdate()->findOrFail($payment->getKey())->status !== PaymentRecord::STATUS_PENDING) {
+                throw ValidationException::withMessages(['status' => 'This payment has already been reviewed.']);
+            }
             $payment->forceFill([
                 'status' => $status,
                 'verified_by_user_id' => $actor->getKey(),
@@ -111,6 +124,9 @@ class PaymentRecorder
                 'verification_note' => $note,
             ])->save();
             $this->activity->record($actor, 'payment.'.$status, $payment, ['reference' => $payment->reference]);
+            if ($status === PaymentRecord::STATUS_VERIFIED) {
+                $this->receipts->issue($payment, $actor);
+            }
         });
     }
 
@@ -118,25 +134,56 @@ class PaymentRecorder
     {
         abort_if($payment->receipt_path === null, 404);
 
+        return $this->download($payment->receipt_path, (string) $payment->receipt_mime, 'receipt-'.$payment->reference);
+    }
+
+    public function download(string $path, string $mime, string $name): StreamedResponse
+    {
         return Storage::disk(self::DISK)->download(
-            $payment->receipt_path,
-            'receipt-'.$payment->reference.'.'.(self::RECEIPT_TYPES[$payment->receipt_mime] ?? 'bin'),
-            ['Content-Type' => (string) $payment->receipt_mime, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'],
+            $path,
+            $name.'.'.(self::RECEIPT_TYPES[$mime] ?? 'bin'),
+            ['Content-Type' => $mime, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'],
         );
     }
 
     /**
+     * Saves a receipt or refund proof under a random name on the private disk.
+     *
      * @return array{0: string, 1: string}
      */
-    private function storeReceipt(UploadedFile $receipt): array
+    public function storeReceipt(UploadedFile $receipt, string $field = 'receipt'): array
     {
         $mime = (string) $receipt->getMimeType();
         $extension = self::RECEIPT_TYPES[$mime] ?? null;
         if ($extension === null) {
-            throw ValidationException::withMessages(['receipt' => 'Receipts must be PDF, JPG or PNG files.']);
+            throw ValidationException::withMessages([$field => 'Receipts must be PDF, JPG or PNG files.']);
         }
 
         return [Storage::disk(self::DISK)->putFileAs(now()->format('Y/m'), $receipt, Str::uuid()->toString().'.'.$extension), $mime];
+    }
+
+    /**
+     * Locks the invoice, so two part payments recorded together cannot exceed what is due.
+     *
+     * @param  array{amount: string|float, currency: string}  $data
+     *
+     * @throws ValidationException when the invoice is not open or the amount is too high
+     */
+    private function openInvoice(BillingDocument $invoice, array $data): BillingDocument
+    {
+        $locked = BillingDocument::query()->lockForUpdate()->findOrFail($invoice->getKey());
+        if (! $locked->isIssuedInvoice()) {
+            throw ValidationException::withMessages(['amount' => __('Payments can only be recorded for an issued invoice.')]);
+        }
+        if (strtoupper($data['currency']) !== $locked->currency) {
+            throw ValidationException::withMessages(['currency' => __('Use the currency of the invoice (:currency).', ['currency' => $locked->currency])]);
+        }
+        $open = InvoiceBalance::open($locked);
+        if (Money::of((string) $data['amount'])->isGreaterThan($open)) {
+            throw ValidationException::withMessages(['amount' => __('Only :amount is still open on this invoice.', ['amount' => Money::format($open, $locked->currency)])]);
+        }
+
+        return $locked;
     }
 
     private function newReference(): string

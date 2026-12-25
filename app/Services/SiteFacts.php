@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\User;
+use App\Services\Feature\FeatureManager;
 use Throwable;
 
 /**
@@ -163,6 +165,23 @@ class SiteFacts
         $phone = $this->phoneE164();
 
         return $phone === null ? null : 'tel:'.$phone;
+    }
+
+    /**
+     * Where a "Free consultation" button leads: the study form, or the contact form
+     * (then the services list) while study consultancy is switched off in Feature control.
+     */
+    public function consultationUrl(): string
+    {
+        $features = app(FeatureManager::class);
+        $user = auth()->user();
+        $user = $user instanceof User ? $user : null;
+
+        return match (true) {
+            $features->isVisibleTo('student-consultancy', $user) => route('consultancy.malaysia').'#apply',
+            $features->isVisibleTo('support', $user) => route('support').'#contact-form',
+            default => route('travel-services.index'),
+        };
     }
 
     /**

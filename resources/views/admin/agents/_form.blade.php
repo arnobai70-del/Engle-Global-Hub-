@@ -1,36 +1,21 @@
-@if($errors->any())
-    <div class="egh-alert is-error">
-        <ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-    </div>
+<div class="stu-form-grid">
+    <x-admin.form.field name="name" label="Name" :value="$agent->name ?? null" maxlength="150" required />
+    <x-admin.form.field name="email" type="email" label="Email" :value="$agent->email ?? null" maxlength="255" required />
+    <x-admin.form.field name="phone" type="tel" label="Phone" :value="$agent->phone ?? null" maxlength="32" />
+    <x-admin.form.field name="company_name" label="Company" :value="$agent->company_name ?? null" maxlength="150" />
+</div>
+@php $isExisting = isset($agent) && $agent->exists; @endphp
+@if($isExisting)
+    <x-admin.form.field name="status" label="Status" :value="$agent->status ?? \App\Models\Agent::STATUS_PENDING" :options="collect($statuses)->mapWithKeys(fn ($status) => [$status => __(ucfirst($status))])" />
 @endif
-
-<div class="agt-form-grid">
-    <label>Name<input name="name" value="{{ old('name', $agent->name ?? '') }}" required maxlength="150"></label>
-    <label>Email<input type="email" name="email" value="{{ old('email', $agent->email ?? '') }}" required maxlength="255"></label>
-    <label>Phone<input type="tel" name="phone" value="{{ old('phone', $agent->phone ?? '') }}" maxlength="32"></label>
-    <label>Company<input name="company_name" value="{{ old('company_name', $agent->company_name ?? '') }}" maxlength="150"></label>
-    <label>Partner type<select name="partner_type">@foreach(\App\Models\Agent::TYPES as $value => $label)<option value="{{ $value }}" @selected(old('partner_type', $agent->partner_type ?? \App\Models\Agent::TYPE_AGENT) === $value)>{{ $label }}</option>@endforeach</select></label>
-    <label>Website (https)<input type="url" name="website_url" value="{{ old('website_url', $agent->website_url ?? '') }}" maxlength="2048"></label>
-    <label>Registration number<input name="registration_number" value="{{ old('registration_number', $agent->registration_number ?? '') }}" maxlength="100"></label>
-    <label>Country
-        <select name="country_id">
-            <option value="">Not specified</option>
-            @foreach($countries as $country)
-                <option value="{{ $country->id }}" @selected((string) old('country_id', $agent->country_id ?? '') === (string) $country->id)>{{ $country->name }} ({{ $country->iso2 }})</option>
-            @endforeach
-        </select>
-    </label>
-    <label>Status
-        <select name="status" required>
-            @foreach($statuses as $status)
-                <option value="{{ $status }}" @selected(old('status', $agent->status ?? \App\Models\Agent::STATUS_PENDING) === $status)>{{ ucfirst($status) }}</option>
-            @endforeach
-        </select>
-    </label>
-    <label class="agt-full">Internal notes<textarea name="notes" maxlength="5000">{{ old('notes', $agent->notes ?? '') }}</textarea></label>
-</div>
-
-<div class="admin-form-actions">
-    <button class="egh-button" type="submit">{{ $submitLabel }}</button>
-    <a class="egh-button secondary" href="{{ route('admin.agents.index') }}">Cancel</a>
-</div>
+<x-admin.form.group title="More options" :fields="['partner_type', 'website_url', 'registration_number', 'country_id', 'status', 'notes']">
+    <x-admin.form.field name="partner_type" label="Partner type" :value="$agent->partner_type ?? \App\Models\Agent::TYPE_AGENT" :options="array_map('__', \App\Models\Agent::TYPES)" />
+@if(! $isExisting)
+    <x-admin.form.field name="status" label="Status" :value="$agent->status ?? \App\Models\Agent::STATUS_PENDING" :options="collect($statuses)->mapWithKeys(fn ($status) => [$status => __(ucfirst($status))])" />
+@endif
+    <x-admin.form.field name="website_url" type="url" label="Website" :value="$agent->website_url ?? null" maxlength="2048" auto="https://" />
+    <x-admin.form.field name="registration_number" label="Registration number" :value="$agent->registration_number ?? null" maxlength="100" />
+    <x-admin.form.field name="country_id" label="Country" :value="isset($agent) ? $agent->country_id : $countries->firstWhere('iso2', 'BD')?->id" :options="$countries->pluck('name', 'id')" empty="Not specified" />
+    <x-admin.form.field name="notes" label="Internal notes" :value="$agent->notes ?? null" rows="4" maxlength="5000" full />
+</x-admin.form.group>
+<x-admin.form.actions :cancel="route('admin.agents.index')" />

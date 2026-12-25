@@ -44,7 +44,7 @@
     ]),
     ['@type' => 'BreadcrumbList', 'itemListElement' => [
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
-        ['@type' => 'ListItem', 'position' => 2, 'name' => $type->label(), 'item' => route($parentRoute)],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => __($type->label()), 'item' => route($parentRoute)],
         ['@type' => 'ListItem', 'position' => 3, 'name' => $title, 'item' => $pageUrl],
     ]],
 ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>

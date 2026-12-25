@@ -74,6 +74,8 @@ class MenuSeeder extends Seeder
                     ['key' => 'travel-air', 'label' => 'Air Tickets', 'target' => $r('services.show', 'air-ticket')],
                     ['key' => 'travel-hotels', 'label' => 'Hotels', 'target' => $r('hotels.index')],
                     ['key' => 'travel-holiday', 'label' => 'Holiday Packages', 'target' => $r('services.show', 'holiday-packages')],
+                    // Hidden by itself until a package is published.
+                    ['key' => 'travel-packages', 'label' => 'Tour Packages', 'target' => $r('tour-packages.index')],
                     ['key' => 'travel-group', 'label' => 'Group Tours', 'target' => $r('services.show', 'group-tours')],
                     ['key' => 'travel-foreigner', 'label' => 'Foreigner Support', 'target' => $r('services.show', 'foreigner-support')],
                     ['key' => 'travel-all', 'label' => 'All travel services', 'target' => $r('travel-services.index')],

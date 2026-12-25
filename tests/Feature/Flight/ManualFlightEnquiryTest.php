@@ -4,8 +4,10 @@ namespace Tests\Feature\Flight;
 
 use App\Models\FlightEnquiry;
 use App\Models\User;
+use App\Notifications\NewLeadReceived;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 final class ManualFlightEnquiryTest extends TestCase
@@ -22,6 +24,7 @@ final class ManualFlightEnquiryTest extends TestCase
     {
         $user = User::factory()->create(['email_verified_at' => now()]);
         $user->assignRole($role);
+
         return $user;
     }
 
@@ -47,12 +50,14 @@ final class ManualFlightEnquiryTest extends TestCase
 
     public function test_customer_enquiry_persists_without_booking_or_fabricated_fare(): void
     {
+        Notification::fake();
         $user = $this->user('customer');
         $this->actingAs($user)->get(route('flights.enquiries.create'))->assertOk()->assertSee('Request a Flight Fare');
         $this->actingAs($user)->post(route('flights.enquiries.store'), $this->payload())
             ->assertRedirect();
 
         $enquiry = FlightEnquiry::query()->sole();
+        Notification::assertSentOnDemand(NewLeadReceived::class, fn (NewLeadReceived $mail): bool => str_contains((string) $mail->toMail($mail)->render(), route('admin.flight-enquiries.show', $enquiry)));
         $this->assertSame($user->id, $enquiry->user_id);
         $this->assertSame('DAC', $enquiry->origin);
         $this->assertSame('KOL', $enquiry->destination);

@@ -1,14 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Create Agent')
+@section('title', __('Create Agent'))
 
 @section('content')
-<x-admin.page-header title="Create Agent" description="Create an operational agent contact profile." icon="A" eyebrow="Business profiles" />
+<x-admin.page-header :title="__('Create Agent')" :description="__('Create an operational agent contact profile.')" icon="A" :eyebrow="__('Business profiles')" />
 <div class="egh-card">
-    <p>Agent profiles are operational records only; no commission or financial terms are implied.</p>
-    <form method="POST" action="{{ route('admin.agents.store') }}">
-        @csrf
-        @include('admin.agents._form', ['submitLabel' => 'Create Agent'])
-    </form>
+    <p>{{ __('Agent profiles are operational records only; no commission or financial terms are implied.') }}</p>
+<x-admin.form :action="route('admin.agents.store')" class="is-plain">
+@include('admin.agents._form')
+</x-admin.form>
 </div>
 @endsection

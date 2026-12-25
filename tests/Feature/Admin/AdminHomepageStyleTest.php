@@ -11,7 +11,7 @@ class AdminHomepageStyleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_homepage_admin_renders_its_page_specific_styles(): void
+    public function test_homepage_admin_shows_sections_that_save_separately(): void
     {
         $this->seed(RolePermissionSeeder::class);
 
@@ -22,11 +22,9 @@ class AdminHomepageStyleTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSeeText('Site & Homepage Settings')
-            ->assertSeeText('Content Block Manager')
-            ->assertSee('data-home-tab="ticker"', false)
-            ->assertSee('id="home-block-search"', false)
-            ->assertSee('.home-shell{display:grid;grid-template-columns:214px', false)
-            ->assertSee('.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))', false);
+            ->assertSeeText('Company and contact')
+            ->assertSeeText('Additional footer links')
+            ->assertSee('name="_form" value="seo"', false)
+            ->assertSee('css/egh-sg-admin.css', false);
     }
 }

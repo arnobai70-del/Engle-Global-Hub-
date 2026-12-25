@@ -68,6 +68,7 @@
         </div>
     </section>
 
+    @pageblock('explore-place.photos', 'Photos')
     <section class="v2-section" aria-label="{{ __('About this place') }}">
         <div class="v2-shell v2-explore-detail">
             <div class="v2-explore-text">
@@ -100,6 +101,7 @@
             </aside>
         </div>
     </section>
+    @endpageblock
 
     @foreach(\App\Models\DestinationListing::TYPES as $type => $heading)
         @if(($listings[$type] ?? collect())->isNotEmpty())
@@ -128,15 +130,18 @@
     @endforeach
 
     @if($mapEmbed)
+    @pageblock('explore-place.map', 'Map')
     <section class="v2-section" aria-labelledby="map-title">
         <div class="v2-shell">
             <h2 id="map-title" class="v2-h2">{{ __('Map') }}</h2>
             <iframe class="v2-explore-map" src="{{ $mapEmbed }}" title="{{ __('Map of :place', ['place' => $name]) }}" loading="lazy" referrerpolicy="no-referrer"></iframe>
         </div>
     </section>
+    @endpageblock
     @endif
 
     @if($destination->recommendations->isNotEmpty())
+    @pageblock('explore-place.places-you-may-like', 'Places You May Like')
     <section class="v2-section v2-section-white" aria-labelledby="places-you-may-like">
         <div class="v2-shell">
             <h2 id="places-you-may-like" class="v2-h2">{{ __('Places You May Like') }}</h2>
@@ -155,7 +160,9 @@
             </div>
         </div>
     </section>
+    @endpageblock
     @endif
+    @pageblocks('explore-place')
 
     <section class="v2-section" id="plan-trip" aria-label="{{ __('Plan a trip to :place', ['place' => $name]) }}">
         <div class="v2-shell v2-explore-plan">

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\MediaAsset;
 use App\Models\StudyDestination;
+use App\Services\Content\FormPhoto;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,10 +20,13 @@ class UpdateStudyDestinationRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'slug' => strtolower(trim((string) $this->input('slug'))),
-            'currency_code' => filled($this->input('currency_code')) ? strtoupper(trim((string) $this->input('currency_code'))) : null,
-        ]);
+        // The sections of the form are saved one by one, so only what was sent may change.
+        if ($this->has('slug')) {
+            $this->merge(['slug' => strtolower(trim((string) $this->input('slug')))]);
+        }
+        if (filled($this->input('currency_code'))) {
+            $this->merge(['currency_code' => strtoupper(trim((string) $this->input('currency_code')))]);
+        }
     }
 
     /**
@@ -35,12 +39,13 @@ class UpdateStudyDestinationRequest extends FormRequest
         $url = ['nullable', 'url:https', 'max:2048'];
 
         return [
-            'slug' => ['required', 'string', 'max:80', 'regex:/^'.StudyDestination::SLUG_PATTERN.'$/', Rule::unique('study_destinations', 'slug')->ignore($destination)],
+            'slug' => ['sometimes', 'required', 'string', 'max:80', 'regex:/^'.StudyDestination::SLUG_PATTERN.'$/', Rule::unique('study_destinations', 'slug')->ignore($destination)],
             'name_bn' => $text(120),
             'name_in_sentence' => $text(120),
             'name_bn_locative' => $text(120),
             'hero_title' => $text(160), 'hero_title_bn' => $text(160),
             'intro' => $text(3000), 'intro_bn' => $text(3000),
+            'hero_photo' => FormPhoto::rules('hero_photo')['hero_photo'],
             'hero_media_id' => ['nullable', 'integer', Rule::exists(MediaAsset::class, 'id')],
             'hero_alt' => $text(200), 'hero_alt_bn' => $text(200),
             'visa_name' => $text(120), 'visa_name_bn' => $text(120),

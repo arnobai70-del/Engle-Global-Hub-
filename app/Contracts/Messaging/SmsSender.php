@@ -3,8 +3,8 @@
 namespace App\Contracts\Messaging;
 
 /**
- * Sends an SMS. Implementations must never log message bodies. Bound to an "unavailable" implementation until a provider adapter
- * is built and tested; adding credentials alone does not activate it.
+ * Sends an SMS. Implementations must never log message bodies. A refused message throws
+ * App\Services\Messaging\MessagingException, which says if a second try is safe.
  */
 interface SmsSender
 {

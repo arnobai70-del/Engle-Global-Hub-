@@ -20,15 +20,15 @@
         @foreach($groups as $groupTitle => $services)
             @if($services !== [])
             <section class="sg-section-tight" aria-labelledby="travel-group-{{ $loop->index }}">
-                <h2 id="travel-group-{{ $loop->index }}" class="sg-related-title">{{ __($groupTitle) }}</h2>
+                <h2 id="travel-group-{{ $loop->index }}" class="sg-related-title">{{ $groupTitle }}</h2>
                 <div class="sg-grid sg-grid-4">
                     @foreach($services as $service)
                         <article class="sg-card sg-feature sg-feature-left sg-service" data-service="{{ $service['key'] }}">
                             <span class="sg-icon {{ $service['state'] === 'enquiry' ? 'sg-icon-navy' : '' }}"><x-site.icon :name="$service['icon']" /></span>
-                            <h3>{{ __($service['title']) }}</h3>
-                            <p>{{ __($service['summary']) }}</p>
+                            <h3>{{ $service['title'] }}</h3>
+                            <p>{{ $service['summary'] }}</p>
                             <x-site.provider-badge :state="$service['state']" />
-                            <a class="sg-link-arrow" href="{{ $service['href'] }}">{{ $service['state'] === 'live' ? __($service['cta']) : __('Send an enquiry') }} <x-site.icon name="arrow" /></a>
+                            <a class="sg-link-arrow" href="{{ $service['href'] }}">{{ $service['state'] === 'live' ? $service['cta'] : __('Send an enquiry') }} <x-site.icon name="arrow" /></a>
                         </article>
                     @endforeach
                 </div>
@@ -37,7 +37,7 @@
         @endforeach
         <section class="sg-card sg-cta-row">
             <div><h2>{{ __('Not sure which service you need?') }}</h2><p>{{ __('Visa decisions are made by the relevant authority and fares by the airline or supplier. We help you prepare and keep you informed.') }}</p></div>
-            <div class="sg-cta-actions">@if($visaInfoVisible)<a class="sg-btn sg-btn-outline" href="{{ route('visa.index') }}">{{ __('Visa information') }}</a>@endif<a class="sg-btn sg-btn-red" href="{{ route('support') }}#contact-form">{{ __('Send an enquiry') }}</a></div>
+            <div class="sg-cta-actions">@if($visaInfoVisible)<a class="sg-btn sg-btn-outline" href="@pagelink('travel-services.visa-information', route('visa.index'), 'Visa information')">{{ __('Visa information') }}</a>@endif @if($contactVisible)<a class="sg-btn sg-btn-red" href="@pagelink('travel-services.send-an-enquiry', route('support').'#contact-form', 'Send an enquiry')">{{ __('Send an enquiry') }}</a>@endif</div>
         </section>
     </div>
 </main>

@@ -1,6 +1,6 @@
 @extends('layouts.site')
-@section('title', 'Special Offers')
-@section('meta_description', 'Current travel, visa and study consultancy offers from Eagle Global Hub LTD.')
+@section('title', __('Special Offers'))
+@section('meta_description', __('Current travel, visa and study consultancy offers from Eagle Global Hub LTD.'))
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
 <main class="egho-page">
@@ -15,7 +15,7 @@
                         <h2>{{ $offer->title }}</h2>
                         @if($offer->service)<p class="egho-eyebrow">{{ strtoupper($offer->service->label()) }}</p>@endif
                         <p>{{ $offer->summary }}</p>
-                        @if($offer->valid_until)<p><small>Valid until {{ $offer->valid_until->format('j M Y') }}</small></p>@endif
+                        @if($offer->valid_until)<p><small>{{ __('Valid until') }} {{ $offer->valid_until->format('j M Y') }}</small></p>@endif
                         @if($offer->terms)<details><summary>{{ __('Terms and conditions') }}</summary><p style="white-space:pre-line">{{ $offer->terms }}</p></details>@endif
                     </article>
                 @endforeach

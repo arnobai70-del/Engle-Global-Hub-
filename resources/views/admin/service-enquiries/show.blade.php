@@ -7,6 +7,8 @@
 <div class="egh-card"><dl class="stu-show">
 <dt>Customer</dt><dd>{{ $enquiry->full_name }} — {{ $enquiry->email }} — {{ $enquiry->phone }}</dd>
 @if($enquiry->categoryLabel())<dt>Type</dt><dd>{{ $enquiry->categoryLabel() }}</dd>@endif
+@if($enquiry->package_title)<dt>{{ __('Tour package') }}</dt><dd>@if($enquiry->tourPackage && auth()->user()->can('tour-packages.view'))<a class="stu-link" href="{{ route('admin.tour-packages.preview', $enquiry->tourPackage) }}">{{ $enquiry->package_title }}</a>@else{{ $enquiry->package_title }}@endif</dd>
+<dt>{{ __('Price when they asked') }}</dt><dd>{{ __('Adults') }}: {{ $enquiry->package_adults }} × {{ \App\Models\TourPackage::priceLabel($enquiry->package_price_adult) ?? '—' }}@if($enquiry->package_children), {{ __('Children') }}: {{ $enquiry->package_children }} × {{ \App\Models\TourPackage::priceLabel($enquiry->package_price_child) ?? __('no child price') }}@endif<br><small>{{ __('Not a confirmed booking until you confirm it.') }}</small></dd>@endif
 @if($enquiry->referredByAgent)<dt>Referred by</dt><dd><a class="stu-link" href="{{ route('admin.agents.show', $enquiry->referredByAgent) }}">{{ $enquiry->referredByAgent->company_name ?: $enquiry->referredByAgent->name }}</a></dd>@endif
 <dt>Account</dt><dd>{{ $enquiry->user ? 'Signed-in customer' : 'Guest' }}</dd>
 <dt>Destination</dt><dd>{{ $enquiry->destinationCountry?->name ?? $enquiry->route_or_destination ?? 'Not specified' }}</dd>
@@ -14,8 +16,10 @@
 <dt>Dates</dt><dd>{{ $enquiry->travel_date?->format('Y-m-d') ?? 'Flexible' }}@if($enquiry->return_date) → {{ $enquiry->return_date->format('Y-m-d') }}@endif</dd>
 <dt>Travellers</dt><dd>{{ $enquiry->travellers }}</dd>
 <dt>Message</dt><dd class="stu-notes">{{ $enquiry->message ?: 'None' }}</dd>
-<dt>Consent recorded</dt><dd>{{ $enquiry->consented_at->format('Y-m-d H:i') }}</dd>
+<dt>Consent recorded</dt><dd>{{ \App\Services\Billing\OfficeDate::time($enquiry->consented_at) }}</dd>
 </dl></div>
+@include('admin.billing.partials.source-panel', ['source' => $enquiry])
+@include('admin.messages.partials.consent', ['record' => $enquiry, 'type' => 'service-enquiry'])
 @can('service-enquiries.manage')
 <div class="egh-card"><h2>Follow-up</h2>
 <p>"Confirmed by staff" is a manual record. Record it only after the booking or visa service is confirmed outside this system.</p>

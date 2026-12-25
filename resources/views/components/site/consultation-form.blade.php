@@ -24,7 +24,7 @@
         <label class="v2-field" for="{{ $anchor }}-qualification">{{ __('Highest qualification') }}<input id="{{ $anchor }}-qualification" name="highest_qualification" maxlength="120" value="{{ old('form') === $source ? old('highest_qualification') : '' }}" placeholder="{{ __('e.g. HSC 2025, GPA 4.5') }}"></label>
         @endif
         <label class="v2-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <label class="v2-check"><input type="checkbox" name="consent" value="1" required @checked(old('form') === $source && old('consent'))><span>{{ __('I agree to be contacted about my study enquiry.') }} <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a></span></label>
+        <label class="v2-check"><input type="checkbox" name="consent" value="1" required @checked(old('form') === $source && old('consent'))><span>{{ __('I agree to be contacted about my study enquiry.') }} {{ __('This includes phone calls, email, SMS and WhatsApp.') }} <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a></span></label>
         <button type="submit" class="v2-btn v2-btn-red v2-btn-block">{{ __('Request my free call') }}</button>
     </form>
 </div>

@@ -1,194 +1,99 @@
 @extends('layouts.admin')
-@section('title','Homepage Content')
-@section('page_title','Homepage Content')
-@push('head')
-<style>
-.home-admin{--home-ink:#172c49;--home-muted:#64748b;--home-border:#e2e9f3;--home-primary:#2459db;display:grid;gap:20px;color:var(--home-ink)}
-.home-workspace-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.home-workspace-header h1{font-size:25px;letter-spacing:-.7px;margin:0}.home-workspace-header p{margin:5px 0 0;color:var(--home-muted)}
-.home-visit{display:inline-flex;padding:10px 15px;border:1px solid var(--home-border);border-radius:11px;color:#1d4bbd;text-decoration:none;font-weight:800;background:#fff}
-.home-shell{display:grid;grid-template-columns:214px minmax(0,1fr);align-items:start;gap:20px}
-.home-aside{position:sticky;top:20px;background:#fff;border:1px solid var(--home-border);border-radius:15px;padding:13px}
-.home-aside-title{font-size:11px;text-transform:uppercase;font-weight:900;letter-spacing:.1em;color:#8897ad;padding:9px 12px}
-.home-aside a{display:block;padding:11px 12px;border-radius:9px;text-decoration:none;color:#425473;font-size:13px;font-weight:750}
-.home-aside a:hover,.home-aside a:focus-visible{background:#eff5ff;color:#1d4bbd}
-.home-main{min-width:0;display:grid;gap:20px}
-.home-card{border:1px solid var(--home-border);border-radius:16px;background:#fff;padding:23px;box-shadow:0 5px 26px rgba(20,50,100,.035)}
-.home-card h2{margin:0 0 6px;font-size:18px;letter-spacing:-.3px}.home-card>p{margin:0 0 16px;color:var(--home-muted);font-size:13px}
-.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-top:19px}
-.home-field{display:grid;gap:7px;min-width:0}.home-field.wide{grid-column:1/-1}
-.home-field label{font-size:12px;font-weight:800;color:#344866}
-.home-field input,.home-field textarea,.home-field select{width:100%;min-height:43px;border:1px solid #dbe3ee;border-radius:10px;padding:10px 12px;color:#162b4a;background:#fff;font:inherit;font-size:13px}
-.home-field input:focus,.home-field textarea:focus,.home-field select:focus{border-color:#4779f4;outline:3px solid #e3edff}
-.home-field textarea{min-height:96px;resize:vertical}
-.home-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:19px;padding-top:15px;border-top:1px solid #eef2f7}
-.home-btn{border:0;border-radius:10px;padding:11px 18px;min-height:42px;background:var(--home-primary);color:#fff;font-weight:800;cursor:pointer}
-.home-btn:hover{background:#1745b3}.home-btn.danger{background:#b42318}
-.home-lock{border:0;padding:0;margin:0;min-width:0}.home-lock:disabled .home-actions{display:none}.home-readonly{padding:12px;border-radius:10px;background:#fffaeb;color:#93370d}.home-status{padding:12px;border-radius:10px;background:#ecfdf3;color:#067647}.home-errors{padding:12px;border-radius:10px;background:#fef3f2;color:#b42318}
-.home-block{margin-top:10px;border:1px solid #e4eaf3;border-radius:11px;overflow:hidden}
-.home-block summary{padding:13px 15px;background:#f8fafc;cursor:pointer;font-size:13px;font-weight:800}
-.home-block[open] summary{background:#edf4ff;color:#1b4cb6}.home-block>div{padding:17px}
-.home-section{margin-top:17px;padding-top:16px;border-top:1px solid #edf1f6}
-.home-section h3{margin:0 0 12px;font-size:15px}
-.home-check{display:flex!important;gap:8px;align-items:center}.home-check input{width:auto!important;min-height:0}
-.home-field-note{font-size:12px;color:#64748b}
-.home-subsection{grid-column:1/-1;margin-top:4px;padding-top:14px;border-top:1px solid #edf1f6}
-.home-subsection h3{margin:0 0 4px;font-size:15px}.home-subsection p{margin:0;color:#64748b;font-size:12px}
-.home-tabbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid #e5ebf5;border-radius:12px;background:#f7f9fd}
-.home-tab{border:1px solid transparent;border-radius:9px;padding:10px 13px;background:transparent;color:#4a5e7b;font-weight:800;cursor:pointer;font-size:12px}
-.home-tab[aria-selected=true]{background:#fff;border-color:#d8e3f6;color:#1c4fc0;box-shadow:0 1px 3px #dae4f5}
-.home-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;border-radius:12px;background:#f7f9fd;border:1px solid #e8edf5}
-.home-toolbar label{font-size:12px;font-weight:800;display:grid;gap:7px}
-.home-toolbar input,.home-toolbar select{min-width:0;width:100%;padding:10px;border:1px solid #d6e1ef;border-radius:9px;background:#fff;font:inherit;font-size:13px}
-.home-empty{padding:18px;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b}
-.home-block-count{font-weight:700;color:#64748b;font-size:12px}
-.home-help{font-size:12px;color:#64748b;margin:10px 0 0}
-.home-pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:7px;background:#e7f7ee;color:#12723f}
-.home-pill.is-hidden{background:#f2f4f7;color:#667085}
-.home-block summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.home-admin [hidden]{display:none!important}
-@media(max-width:1100px){.home-shell{grid-template-columns:1fr}.home-aside{position:static;display:flex;flex-wrap:wrap;gap:3px}.home-aside-title{width:100%}}
-@media(max-width:700px){.home-card{padding:15px}.home-grid,.home-toolbar{grid-template-columns:1fr}.home-field.wide,.home-subsection{grid-column:auto}.home-workspace-header h1{font-size:21px}.home-tabbar{gap:3px}.home-tab{padding:9px}}
-</style>
-@endpush
+@section('title', __('Homepage Content'))
 @section('content')
-<div class="home-admin">
-<header class="home-workspace-header"><div><h1>Homepage Workspace</h1><p>Manage website content in organized sections. Edit real data, not mockups.</p></div><a class="home-visit" href="{{ route('home') }}" target="_blank" rel="noopener">View live homepage ↗</a></header>
-@php $canManageHomepage = auth()->user()?->can('settings.manage') ?? false; @endphp
-@unless($canManageHomepage)<div class="home-readonly" role="note">You can view this page but not change it: saving needs the <strong>settings.manage</strong> permission. Ask a super admin to make the change, or to grant it in Admin › Roles &amp; Permissions.</div>@endunless
-@if(session('status'))<div class="home-status" role="status">{{ session('status') }}</div>@endif
-@if($errors->any())<div class="home-errors" role="alert"><strong>Please fix these fields.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+@php
+    $canManage = auth()->user()?->can('settings.manage') ?? false;
+    $settingsAction = route('admin.homepage.settings.update');
+    $photo = fn (?string $path): ?string => app(\App\Services\HomepageContentService::class)->mediaUrl($path);
+    $sent = old('_form');
+    $isShown = fn (string $key): bool => ! in_array(strtolower((string) ($homepage[$key] ?? '1')), ['0', 'false', 'off', 'no'], true);
+@endphp
+<x-admin.page-header :title="__('Homepage Content')" :description="__('Company name, contact details, social links, search text and content blocks. Each section saves by itself.')" icon="H" :eyebrow="__('Website')">
+    <a class="egh-button secondary" href="{{ route('home') }}" target="_blank" rel="noopener">{{ __('View live homepage') }}</a>
+</x-admin.page-header>
+@unless($canManage)<div class="egh-alert is-error" role="note">{{ __('You can view this page but not change it: saving needs the settings.manage permission. Ask a super admin to make the change.') }}</div>@endunless
+@if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 
-<div class="home-shell"><aside class="home-aside" aria-label="Homepage editor navigation">
-<div class="home-aside-title">Workspace</div>
-<a href="#homepage-settings">Site & homepage settings</a>
-<a href="#homepage-blocks">Content blocks</a>
-<a href="#homepage-newsletter">Newsletter subscribers</a>
-<div class="home-aside-title">Quick tips</div>
-<p class="home-help" style="padding:0 12px">Choose a settings tab or a content category. Save each block separately.</p>
-</aside><div class="home-main">
-<section class="home-card" id="homepage-settings"><h2>Site & Homepage Settings</h2><p>Choose a category below. All fields retain their existing saved values.</p>
-<div class="home-tabbar" role="tablist" aria-label="Settings categories">
-<button type="button" class="home-tab" data-home-tab="general" aria-selected="true">General & Contact</button>
-<button type="button" class="home-tab" data-home-tab="ticker" aria-selected="false">News Ticker</button>
-<button type="button" class="home-tab" data-home-tab="visibility" aria-selected="false">Visibility & Motion</button>
-<button type="button" class="home-tab" data-home-tab="content" aria-selected="false">Hero & Sections</button>
-<button type="button" class="home-tab" data-home-tab="seo" aria-selected="false">SEO & Social Sharing</button>
-</div>
-<form method="POST" action="{{ route('admin.homepage.settings.update') }}" enctype="multipart/form-data">@csrf @method('PATCH')<fieldset class="home-lock" @disabled(! $canManageHomepage)>
-<div class="home-grid">
-<div class="home-field"><label>Site name</label><input name="site_name" required value="{{ old('site_name',$general['site_name']??'Eagle Global Hub LTD') }}"></div>
-<div class="home-field"><label>Tagline</label><input name="site_tagline" value="{{ old('site_tagline',$general['site_tagline']??'') }}"></div>
-<div class="home-field"><label>Logo</label><input type="file" name="logo" accept="image/jpeg,image/png,image/webp,image/avif"></div>
-<div class="home-field"><label>Phone</label><input name="phone" value="{{ old('phone',$contact['phone']??'') }}"></div>
-<div class="home-field"><label>Email</label><input type="email" name="email" value="{{ old('email',$contact['email']??'') }}"></div>
-<div class="home-field"><label>Address</label><input name="address" value="{{ old('address',$contact['address']??'') }}"></div>
-<div class="home-field"><label>Support hours</label><input name="hours" value="{{ old('hours',$contact['hours']??'') }}"></div>
-<div class="home-field wide"><label>Footer description</label><textarea name="footer_description">{{ old('footer_description',$general['footer_description']??'') }}</textarea></div>
-@foreach(['facebook'=>'Facebook','instagram'=>'Instagram','linkedin'=>'LinkedIn','youtube'=>'YouTube','tiktok'=>'TikTok'] as $key=>$label)<div class="home-field"><label>{{ $label }} URL</label><input type="url" name="{{ $key }}_url" value="{{ old($key.'_url',$social[$key.'_url']??'') }}"></div>@endforeach
-<div class="home-subsection"><h3>Homepage News Ticker</h3><p>Headlines, speed and the on/off switch are managed in <a href="{{ route('admin.news-ticker.index') }}">Admin › News ticker</a>.</p></div>
+<div class="egh-card" id="homepage-settings"><h2>{{ __('Company and contact') }}</h2>
+<x-admin.form :action="$settingsAction" method="PATCH" part="contact" class="is-plain"><fieldset class="admin-lock" @disabled(! $canManage)>
+    <div class="stu-form-grid">
+        <x-admin.form.field name="site_name" label="Site name" :value="$general['site_name'] ?? 'Eagle Global Hub LTD'" maxlength="120" required />
+        <x-admin.form.field name="phone" type="tel" label="Phone" hint="With the country code, for example +8801953626481" :value="$contact['phone'] ?? null" maxlength="80" />
+        <x-admin.form.field name="email" type="email" label="Email" :value="$contact['email'] ?? null" maxlength="180" />
+        <x-admin.form.field name="address" label="Address" :value="$contact['address'] ?? null" maxlength="255" />
+        <x-admin.form.photo name="logo" label="Logo" :current="$photo($general['logo_path'] ?? null)" />
+    </div>
+    <x-admin.form.group title="More options" :fields="['hours', 'site_tagline', 'footer_description']">
+        <x-admin.form.field name="hours" label="Support hours" :value="$contact['hours'] ?? null" maxlength="120" hint="Used only while Office hours in Business facts is empty." />
+        <x-admin.form.field name="site_tagline" label="Tagline" :value="$general['site_tagline'] ?? null" maxlength="180" />
+        <x-admin.form.field name="footer_description" label="Footer description" :value="$general['footer_description'] ?? null" rows="3" maxlength="1000" full />
+        <x-admin.form.check name="show_services" label="Show the service cards on the homepage" :checked="$isShown('show_services')" />
+    </x-admin.form.group>
+    <x-admin.form.actions save="Save this section" />
+</fieldset></x-admin.form></div>
 
-<div class="home-subsection"><h3>Homepage section visibility & motion</h3><p>Show or hide sections of the redesigned homepage. The hero, the service tiles and the student consultancy section are always shown. Hero text is edited in Admin › Translations (English and Bengali).</p></div>
-<div class="home-field"><label for="destination-autoplay-interval">Destination slider interval (milliseconds)</label><input id="destination-autoplay-interval" type="number" min="1000" max="15000" step="100" name="destination_autoplay_interval" value="{{ old('destination_autoplay_interval',$homepage['destination_autoplay_interval']??'2200') }}"><span class="home-field-note">1000 = faster, 15000 = slower; default 2200.</span></div>
-@foreach (['promotions'=>'Offers & Promotions card','services'=>'Our Complete Services','benefits'=>'How it works (steps)','service_panels'=>'Visa & Travel Services','destinations'=>'Explore Bangladesh (published destinations only)','newsletter'=>'Newsletter'] as $sectionKey=>$sectionLabel)
-<div class="home-field"><input type="hidden" name="show_{{ $sectionKey }}" value="0"><label class="home-check"><input type="checkbox" name="show_{{ $sectionKey }}" value="1" @checked(!in_array(strtolower((string)old('show_'.$sectionKey,$homepage['show_'.$sectionKey]??'1')),['0','false','off','no'],true))> Show {{ $sectionLabel }}</label></div>
+<details class="egh-card admin-group" id="social" @if($sent === 'social') open @endif><summary><strong>{{ __('Social links') }}</strong></summary><div class="admin-group-body">
+<x-admin.form :action="$settingsAction" method="PATCH" part="social" class="is-plain"><fieldset class="admin-lock" @disabled(! $canManage)>
+    <div class="stu-form-grid">
+        @foreach(['facebook' => 'Facebook', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'youtube' => 'YouTube', 'tiktok' => 'TikTok'] as $key => $label)
+        <x-admin.form.field :name="$key.'_url'" type="url" :label="$label" :value="$social[$key.'_url'] ?? null" maxlength="500" auto="https://" />
+        @endforeach
+    </div>
+    <x-admin.form.actions save="Save this section" />
+</fieldset></x-admin.form></div></details>
+
+<details class="egh-card admin-group" id="seo" @if($sent === 'seo') open @endif><summary><strong>{{ __('Search engines and sharing') }}</strong> <span>{{ __('How the homepage looks on Google and Facebook') }}</span></summary><div class="admin-group-body">
+<x-admin.form :action="$settingsAction" method="PATCH" part="seo" class="is-plain"><fieldset class="admin-lock" @disabled(! $canManage)>
+    <div class="stu-form-grid">
+        <x-admin.form.field name="seo_title" label="Search title (at most 70 letters)" :value="$seoDefaults['title']" maxlength="70" required full />
+        <x-admin.form.field name="seo_description" label="Search description (at most 180 letters)" :value="$seoDefaults['description']" rows="2" maxlength="180" required full />
+        <x-admin.form.photo name="og_image" label="Sharing photo" :current="$photo($seo['home_og_image'] ?? null)" />
+    </div>
+    <x-admin.form.group title="More options" :fields="['og_title', 'og_description', 'canonical_url', 'robots', 'twitter_card']">
+        <x-admin.form.field name="og_title" label="Sharing title" :value="$seo['home_og_title'] ?? null" maxlength="100" auto="The search title" />
+        <x-admin.form.field name="twitter_card" label="Photo size when shared on X" :value="$seo['home_twitter_card'] ?? 'summary_large_image'" :options="['summary_large_image' => __('Large image'), 'summary' => __('Small image')]" />
+        <x-admin.form.field name="og_description" label="Sharing description" :value="$seo['home_og_description'] ?? null" rows="2" maxlength="250" auto="The search description" full />
+        <x-admin.form.field name="canonical_url" type="url" label="Main address of the page" :value="$seo['home_canonical_url'] ?? null" maxlength="500" />
+        <x-admin.form.field name="robots" label="Search engine rule" :value="$seo['home_robots'] ?? 'index,follow'" maxlength="120" />
+    </x-admin.form.group>
+    <x-admin.form.actions save="Save this section" />
+</fieldset></x-admin.form></div></details>
+
+<details class="egh-card admin-group" id="app" @if($sent === 'app') open @endif><summary><strong>{{ __('Mobile app links') }}</strong> <span>{{ __('The app page appears when a link is filled in') }}</span></summary><div class="admin-group-body">
+<x-admin.form :action="$settingsAction" method="PATCH" part="app" class="is-plain"><fieldset class="admin-lock" @disabled(! $canManage)>
+    <div class="stu-form-grid">
+        <x-admin.form.field name="google_play_url" type="url" label="Google Play link" :value="$appSettings['google_play_url'] ?? null" maxlength="500" auto="https://" />
+        <x-admin.form.field name="app_store_url" type="url" label="App Store link" :value="$appSettings['app_store_url'] ?? null" maxlength="500" auto="https://" />
+    </div>
+    <x-admin.form.actions save="Save this section" />
+</fieldset></x-admin.form></div></details>
+
+<div class="egh-card"><h2>{{ __('Texts, photos and sections of the homepage') }}</h2>
+<p>{{ __('Other parts of the homepage have their own page:') }}</p>
+<ul class="admin-link-list">
+    @foreach([['admin.pages.edit', 'home', __('Homepage texts, photos and section order')], ['admin.menus.index', ['location' => 'home_tiles'], __('Service cards')], ['admin.news-ticker.index', [], __('News ticker')], ['admin.content.index', ['type' => 'faq'], __('Questions and answers')], ['admin.team-members.index', [], __('Team')], ['admin.facts.edit', [], __('Business facts & numbers')]] as [$linkRoute, $linkParameters, $linkLabel])
+    @if(app(\App\Services\Admin\AdminAccess::class)->allows(auth()->user(), $linkRoute))<li><a class="stu-link" href="{{ route($linkRoute, $linkParameters) }}">{{ $linkLabel }}</a></li>@endif
+    @endforeach
+</ul></div>
+
+<details class="egh-card admin-group" id="homepage-blocks" @if($sent === 'new-block' || str_starts_with((string) $sent, 'block-')) open @endif>
+<summary><strong>{{ __('Additional footer links') }}</strong><i>{{ $blocks->flatten(1)->count() }}</i></summary><div class="admin-group-body">
+@if($canManage)
+<details class="admin-group" @if($sent === 'new-block') open @endif><summary><strong>{{ __('Add a footer link') }}</strong></summary><div class="admin-group-body">
+<x-admin.form :action="route('admin.homepage.blocks.store')" part="new-block" class="is-plain">@include('admin.homepage.partials.block-form', ['block' => null])</x-admin.form></div></details>
+@endif
+@foreach($sections as $sectionKey => $sectionLabel)
+@continue(($blocks[$sectionKey] ?? collect())->isEmpty())
+<h3>{{ __($sectionLabel) }} ({{ $blocks[$sectionKey]->count() }})</h3>
+@foreach($blocks[$sectionKey] as $block)
+<details class="admin-group" @if($sent === 'block-'.$block->id) open @endif><summary><strong>{{ $block->title ?: $block->key }}</strong> <span>{{ $block->is_active ? __('Shown') : __('Hidden') }}</span></summary><div class="admin-group-body">
+<x-admin.form :action="route('admin.homepage.blocks.update', $block)" method="PATCH" :part="'block-'.$block->id" class="is-plain"><fieldset class="admin-lock" @disabled(! $canManage)>@include('admin.homepage.partials.block-form', ['block' => $block])</fieldset></x-admin.form>
+@if($canManage)<form method="POST" action="{{ route('admin.homepage.blocks.destroy', $block) }}" onsubmit="return confirm(@js(__('Delete this block?')))">@csrf @method('DELETE')<button class="egh-button danger">{{ __('Delete') }}</button></form>@endif
+</div></details>
 @endforeach
-<div class="home-subsection"><h3>Hero & Homepage Sections</h3><p>Legacy fields from the previous homepage design. They are kept for reference but are not shown on the redesigned homepage.</p></div>
-<div class="home-field"><label>Hero eyebrow</label><input name="hero_eyebrow" value="{{ old('hero_eyebrow',$homepage['hero_eyebrow']??'') }}"></div>
-<div class="home-field"><label>Hero image</label><input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp,image/avif"></div>
-<div class="home-field"><label>Hero title</label><input name="hero_title" required value="{{ old('hero_title',$homepage['hero_title']??'Travel the World with') }}"></div>
-<div class="home-field"><label>Hero accent</label><input name="hero_accent" value="{{ old('hero_accent',$homepage['hero_accent']??'Eagle Global Hub') }}"></div>
-<div class="home-field wide"><label>Hero subtitle</label><textarea name="hero_subtitle">{{ old('hero_subtitle',$homepage['hero_subtitle']??'') }}</textarea></div>
-<div class="home-field wide"><label>Hero side text</label><textarea name="hero_side_text">{{ old('hero_side_text',$homepage['hero_side_text']??'') }}</textarea></div>
-@foreach(['services'=>'Services','destinations'=>'Destinations','benefits'=>'Why Choose','testimonials'=>'Testimonials'] as $key=>$label)<div class="home-field"><label>{{ $label }} title</label><input name="{{ $key }}_title" value="{{ old($key.'_title',$homepage[$key.'_title']??'') }}"></div><div class="home-field"><label>{{ $label }} subtitle</label><input name="{{ $key }}_subtitle" value="{{ old($key.'_subtitle',$homepage[$key.'_subtitle']??'') }}"></div>@endforeach
-<div class="home-field"><label>App title</label><input name="app_title" value="{{ old('app_title',$appSettings['app_title']??'') }}"></div><div class="home-field"><label>App subtitle</label><input name="app_subtitle" value="{{ old('app_subtitle',$appSettings['app_subtitle']??'') }}"></div>
-<div class="home-field"><label>Google Play URL</label><input type="url" name="google_play_url" value="{{ old('google_play_url',$appSettings['google_play_url']??'') }}"></div><div class="home-field"><label>App Store URL</label><input type="url" name="app_store_url" value="{{ old('app_store_url',$appSettings['app_store_url']??'') }}"></div>
-<div class="home-field"><label>Newsletter title</label><input name="newsletter_title" value="{{ old('newsletter_title',$homepage['newsletter_title']??'') }}"></div><div class="home-field"><label>Newsletter subtitle</label><input name="newsletter_subtitle" value="{{ old('newsletter_subtitle',$homepage['newsletter_subtitle']??'') }}"></div>
-<div class="home-field"><label>Journey title</label><input name="journey_title" value="{{ old('journey_title',$homepage['journey_title']??'') }}"></div><div class="home-field"><label>Journey background</label><input type="file" name="journey_background" accept="image/jpeg,image/png,image/webp,image/avif"></div><div class="home-field wide"><label>Journey copy</label><textarea name="journey_copy">{{ old('journey_copy',$homepage['journey_copy']??'') }}</textarea></div>
-<div class="home-field wide"><label>Meta title</label><input name="seo_title" maxlength="70" required value="{{ old('seo_title',$seo['home_meta_title']??'') }}"></div><div class="home-field wide"><label>Meta description</label><textarea name="seo_description" maxlength="180" required>{{ old('seo_description',$seo['home_meta_description']??'') }}</textarea></div>
-<div class="home-field"><label>Canonical URL</label><input type="url" name="canonical_url" value="{{ old('canonical_url',$seo['home_canonical_url']??'') }}"></div><div class="home-field"><label>Robots meta</label><input name="robots" value="{{ old('robots',$seo['home_robots']??'index,follow') }}"></div>
-<div class="home-field"><label>Open Graph title</label><input name="og_title" value="{{ old('og_title',$seo['home_og_title']??'') }}"></div><div class="home-field"><label>Open Graph image</label><input type="file" name="og_image" accept="image/jpeg,image/png,image/webp,image/avif"></div><div class="home-field wide"><label>Open Graph description</label><textarea name="og_description">{{ old('og_description',$seo['home_og_description']??'') }}</textarea></div><div class="home-field"><label>Twitter card</label><select name="twitter_card"><option value="summary_large_image">Large image</option><option value="summary">Summary</option></select></div>
-</div><div class="home-actions"><button class="home-btn">Save Settings</button></div></fieldset></form></section>
+@endforeach
+</div></details>
 
-<section class="home-card" id="homepage-blocks"><h2>Content Block Manager</h2><p>Browse and edit a category without scrolling through every block.</p>
-<div class="home-toolbar">
-<label for="home-block-filter">Content category<select id="home-block-filter"><option value="all">All categories</option>@foreach($sections as $sectionKey=>$sectionLabel)<option value="{{ $sectionKey }}" @selected($loop->first)>{{ $sectionLabel }} ({{ ($blocks[$sectionKey]??collect())->count() }})</option>@endforeach</select></label>
-<label for="home-block-search">Search block title<input type="search" id="home-block-search" placeholder="e.g. Dubai, Flights, Visa..." autocomplete="off"></label>
-</div><p class="home-help" id="home-filter-count" aria-live="polite"></p>
-@if($canManageHomepage)<details class="home-block"><summary>+ Add new content block</summary><div><form method="POST" action="{{ route('admin.homepage.blocks.store') }}" enctype="multipart/form-data">@csrf @include('admin.homepage.partials.block-form',['block'=>null])<div class="home-actions"><button class="home-btn">Add Block</button></div></form></div></details>@endif
-@foreach($sections as $sectionKey=>$sectionLabel)<div class="home-section" data-block-section="{{ $sectionKey }}"><h3>{{ $sectionLabel }} <span class="home-block-count">({{ ($blocks[$sectionKey]??collect())->count() }})</span></h3>@forelse($blocks[$sectionKey]??collect() as $block)<details class="home-block" data-block-title="{{ Str::lower($block->title ?: $block->key) }}"><summary><span>{{ $block->title ?: $block->key }}</span><span class="home-pill {{ $block->is_active ? '' : 'is-hidden' }}">{{ $block->is_active?'Published':'Hidden' }}</span></summary><div><form method="POST" action="{{ route('admin.homepage.blocks.update',$block) }}" enctype="multipart/form-data">@csrf @method('PATCH')<fieldset class="home-lock" @disabled(! $canManageHomepage)> @include('admin.homepage.partials.block-form',['block'=>$block])<div class="home-actions"><button class="home-btn">Save</button></div></fieldset></form>@if($canManageHomepage)<form method="POST" action="{{ route('admin.homepage.blocks.destroy',$block) }}" onsubmit="return confirm('Delete this block?')">@csrf @method('DELETE')<div class="home-actions"><button class="home-btn danger">Delete</button></div></form>@endif</div></details>@empty<p>No records yet.</p>@endforelse</div>@endforeach
-</section>
-<section class="home-card" id="homepage-newsletter"><h2>Newsletter Subscribers</h2><p>{{ number_format($newsletterCount) }} subscriber(s).</p>@foreach($recentSubscribers as $subscriber)<span style="display:inline-block;margin:5px;padding:6px 10px;background:#f1f5f9;border-radius:999px">{{ $subscriber->email }}</span>@endforeach</section>
-</div></div></div>
-@endsection
-@section('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const grid = document.querySelector('#homepage-settings .home-grid');
-    if (grid) {
-        // Associate existing fields with their corresponding settings tab without
-        // changing field names, form actions or saved data.
-        let category = 'general';
-        grid.querySelectorAll(':scope > .home-field, :scope > .home-subsection').forEach(function (field) {
-            if (field.classList.contains('home-subsection')) {
-                const heading = field.querySelector('h3')?.textContent || '';
-                if (heading.includes('News Ticker')) category = 'ticker';
-                else if (heading.includes('visibility & motion')) category = 'visibility';
-                else if (heading.includes('Hero & Homepage')) category = 'content';
-            } else if (field.querySelector('[name="seo_title"]')) {
-                category = 'seo';
-            }
-            field.dataset.settingsTab = category;
-        });
-        grid.querySelectorAll('[required]').forEach(function (input) { input.dataset.initiallyRequired = '1'; });
-        const tabs = Array.from(document.querySelectorAll('[data-home-tab]'));
-        function selectTab(name) {
-            tabs.forEach(function (button) {
-                const active = button.dataset.homeTab === name;
-                button.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            grid.querySelectorAll('[data-settings-tab]').forEach(function (field) {
-                const active = field.dataset.settingsTab === name;
-                field.hidden = !active;
-                // Hidden HTML required inputs cannot be focused by browser validation.
-                field.querySelectorAll('[data-initially-required]').forEach(function (input) {
-                    input.required = active;
-                });
-            });
-        }
-        tabs.forEach(function (button) {
-            button.addEventListener('click', function () { selectTab(button.dataset.homeTab); });
-        });
-        selectTab('general');
-        @if($errors->any())
-        const errorField = @json($errors->keys()[0] ?? '');
-        const firstError = Array.from(grid.querySelectorAll('[name]')).find(function (input) { return input.name === errorField; });
-        if (firstError && firstError.closest('[data-settings-tab]')) selectTab(firstError.closest('[data-settings-tab]').dataset.settingsTab);
-        @endif
-    }
-    const filter = document.getElementById('home-block-filter');
-    const search = document.getElementById('home-block-search');
-    const counter = document.getElementById('home-filter-count');
-    function refreshBlocks() {
-        if (!filter || !search) return;
-        const term = search.value.trim().toLocaleLowerCase();
-        let total = 0;
-        document.querySelectorAll('[data-block-section]').forEach(function (section) {
-            const categoryMatches = filter.value === 'all' || section.dataset.blockSection === filter.value;
-            let shown = 0;
-            section.querySelectorAll('[data-block-title]').forEach(function (block) {
-                const matches = categoryMatches && block.dataset.blockTitle.includes(term);
-                block.hidden = !matches;
-                if (matches) shown++;
-            });
-            section.hidden = !categoryMatches || (term !== '' && shown === 0);
-            total += shown;
-        });
-        if (counter) counter.textContent = total + ' matching content block' + (total === 1 ? '' : 's');
-    }
-    filter?.addEventListener('change', refreshBlocks);
-    search?.addEventListener('input', refreshBlocks);
-    refreshBlocks();
-});
-</script>
+<details class="egh-card admin-group" id="homepage-newsletter"><summary><strong>{{ __('Newsletter subscribers') }}</strong><i>{{ number_format($newsletterCount) }}</i></summary><div class="admin-group-body">
+<ul>@forelse($recentSubscribers as $subscriber)<li>{{ $subscriber->email }}</li>@empty<li>{{ __('No subscribers yet.') }}</li>@endforelse</ul></div></details>
 @endsection

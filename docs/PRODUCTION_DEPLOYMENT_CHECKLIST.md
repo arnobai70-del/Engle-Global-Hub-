@@ -142,7 +142,7 @@ forward-fix or restore plan. Full procedure: `docs/ROLLBACK_PLAN.md`.
 |---|---|
 | Server identified (Contabo VPS, Apache 2.4.52, Ubuntu), document root `public/`, HTTPS with Let's Encrypt | READY (from public checks) |
 | Read-only server audit output (`docs/DEPLOYMENT.md` §2): PHP version and extensions, database engine, disk, firewall, layout | BLOCKED (needs SSH output from the owner) |
-| Migrations tested on MySQL/MariaDB (staging) | BLOCKED (no MySQL available locally; needs staging) |
+| Migrations tested on MySQL/MariaDB (staging) | PARTLY DONE (MariaDB 10.11 with test data, forwards and back, 25 Dec 2026; a copy of the live data still needs staging) |
 | Contabo snapshot before release | READY (`before-release-2026-11-15`, 15 Nov 2026; retake right before the actual deployment) |
 | Pre-release encrypted database and files backup | NEEDS CONFIGURATION |
 | Webmin restricted (port 10000 is public), ufw enabled for 22/80/443 | REQUIRES OWNER APPROVAL (security) |

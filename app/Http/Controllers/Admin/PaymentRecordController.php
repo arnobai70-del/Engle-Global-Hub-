@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BillingDocument;
 use App\Models\PaymentRecord;
 use App\Models\StudentApplication;
+use App\Services\Admin\WorkQueues;
+use App\Services\Billing\InvoiceBalance;
+use App\Services\Billing\OfficeDate;
+use App\Services\Billing\RefundDesk;
 use App\Services\Payments\PaymentRecorder;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,9 +29,10 @@ class PaymentRecordController extends Controller
         $status = array_key_exists((string) $request->query('status'), PaymentRecord::STATUSES) ? (string) $request->query('status') : '';
 
         return view('admin.payments.index', [
-            'payments' => $this->visibleTo($request, PaymentRecord::query())
-                ->with(['payable', 'recordedBy:id,name', 'verifiedBy:id,name'])
+            'payments' => PaymentRecord::query()->visibleToStaff($request->user())
+                ->with(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'onlinePayment'])
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
+                ->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))
                 ->latest('id')->paginate(25)->withQueryString(),
             'status' => $status,
         ]);
@@ -40,7 +45,8 @@ class PaymentRecordController extends Controller
         return view('admin.payments.create', [
             'payable' => $payable,
             'payableType' => (string) $request->query('payable_type'),
-            'currencies' => PaymentRecorder::currencies(),
+            'currencies' => $payable instanceof BillingDocument ? [$payable->currency] : PaymentRecorder::currencies(),
+            'open' => $payable instanceof BillingDocument ? (string) InvoiceBalance::open($payable) : null,
         ]);
     }
 
@@ -49,10 +55,10 @@ class PaymentRecordController extends Controller
         $data = $request->validate([
             'payable_type' => ['required', Rule::in(array_keys(PaymentRecord::PAYABLES))],
             'payable_id' => ['required', 'integer'],
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
+            'amount' => ['required', 'decimal:0,2', 'min:0.01', 'max:9999999999.99'],
             'currency' => ['required', Rule::in(PaymentRecorder::currencies())],
             'method' => ['required', Rule::in(array_keys(PaymentRecord::METHODS))],
-            'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.OfficeDate::today()],
             'payer_reference' => ['nullable', 'string', 'max:100'],
             'purpose' => ['required', 'string', 'max:200'],
             'receipt' => ['nullable', File::types(['pdf', 'jpg', 'jpeg', 'png'])->max(5120)],
@@ -68,7 +74,9 @@ class PaymentRecordController extends Controller
     {
         $this->authorizeView($request, $payment);
 
-        return view('admin.payments.show', ['payment' => $payment->load(['payable', 'recordedBy:id,name', 'verifiedBy:id,name'])]);
+        return view('admin.payments.show', ['payment' => $payment->load(['payable', 'recordedBy:id,name', 'verifiedBy:id,name', 'moneyReceipt', 'invoice', 'onlinePayment', 'refunds.requestedBy:id,name']),
+            'refundable' => $payment->status === PaymentRecord::STATUS_VERIFIED ? RefundDesk::refundable($payment) : null,
+        ]);
     }
 
     public function receipt(Request $request, PaymentRecord $payment): StreamedResponse
@@ -96,10 +104,12 @@ class PaymentRecordController extends Controller
         abort_if($class === null, 404);
         $payable = $class::query()->findOrFail($id);
 
-        if ($payable instanceof StudentApplication) {
+        if ($payable instanceof BillingDocument) {
+            abort_unless($payable->isIssuedInvoice() && BillingDocument::query()->visibleToStaff($request->user())->whereKey($id)->exists(), 403);
+        } elseif ($payable instanceof StudentApplication) {
             Gate::authorize('view', $payable);
         } else {
-            abort_unless($request->user()->can('student-applications.view-all'), 403);
+            abort_unless($request->user()->canAny(['student-applications.view-all', 'finance.view-all']), 403);
         }
 
         return $payable;
@@ -107,24 +117,6 @@ class PaymentRecordController extends Controller
 
     private function authorizeView(Request $request, PaymentRecord $payment): void
     {
-        abort_unless($this->visibleTo($request, PaymentRecord::query())->whereKey($payment->getKey())->exists(), 403);
-    }
-
-    /**
-     * Staff who cannot see every application only see payments for the
-     * applications assigned to them.
-     *
-     * @param  Builder<PaymentRecord>  $query
-     * @return Builder<PaymentRecord>
-     */
-    private function visibleTo(Request $request, Builder $query): Builder
-    {
-        $user = $request->user();
-        if ($user->can('student-applications.view-all')) {
-            return $query;
-        }
-
-        return $query->where('payable_type', (new StudentApplication)->getMorphClass())
-            ->whereIn('payable_id', StudentApplication::query()->where('assigned_consultant_id', $user->getKey())->select('id'));
+        abort_unless(PaymentRecord::query()->visibleToStaff($request->user())->whereKey($payment->getKey())->exists(), 403);
     }
 }

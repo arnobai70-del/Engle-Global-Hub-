@@ -213,11 +213,11 @@
         </span>
 
         <div>
-            <span class="admin-page-eyebrow">{{ $eyebrow }}</span>
-            <h1>{{ $title }}</h1>
+            <span class="admin-page-eyebrow">{{ __($eyebrow) }}</span>
+            <h1>{{ __($title) }}</h1>
 
             @if ($description)
-                <p>{{ $description }}</p>
+                <p>{{ __($description) }}</p>
             @endif
         </div>
     </div>
@@ -231,7 +231,7 @@
             @endfeature
 
             <span aria-hidden="true">&rsaquo;</span>
-            <strong>{{ $title }}</strong>
+            <strong>{{ __($title) }}</strong>
         </nav>
 
         @if ($slot->isNotEmpty())

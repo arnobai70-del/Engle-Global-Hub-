@@ -1,14 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Agent')
+@section('title', __('Edit Agent'))
 
 @section('content')
-<x-admin.page-header :title="'Edit '.$agent->name" description="Update this operational agent contact profile." icon="A" eyebrow="Business profiles" />
+<x-admin.page-header :title="__('Edit').' '.$agent->name" :description="__('Update this operational agent contact profile.')" icon="A" :eyebrow="__('Business profiles')" />
 <div class="egh-card">
-    <form method="POST" action="{{ route('admin.agents.update', $agent) }}">
-        @csrf
-        @method('PATCH')
-        @include('admin.agents._form', ['submitLabel' => 'Save Changes'])
-    </form>
+<x-admin.form :action="route('admin.agents.update', $agent)" method="PATCH" class="is-plain">
+@include('admin.agents._form')
+</x-admin.form>
 </div>
 @endsection

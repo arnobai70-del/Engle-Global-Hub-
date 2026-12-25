@@ -21,9 +21,18 @@
             <dt>Email</dt><dd>{{ $user->email }}</dd>
             <dt>Role</dt><dd><span class="admin-status-badge">{{ $user->getRoleNames()->join(', ') ?: 'No role' }}</span></dd>
             <dt>Verified</dt><dd>{{ $user->email_verified_at ? 'Yes' : 'No' }}</dd>
-            <dt>Created</dt><dd>{{ $user->created_at?->format('d M Y H:i') }}</dd>
+            <dt>Two-factor authentication</dt><dd>{{ $user->hasEnabledTwoFactorAuthentication() ? 'On' : ($user->requiresTwoFactor() ? 'Required, not set up yet' : 'Off') }}</dd>
+            <dt>Created</dt><dd>{{ \App\Services\Billing\OfficeDate::time($user->created_at) }}</dd>
         </dl>
     </section>
+
+    @if (auth()->user()->hasRole('super-admin') && ! auth()->user()->is($user) && $user->two_factor_secret !== null)
+        <form method="POST" action="{{ route('admin.users.two-factor.reset', $user) }}" class="admin-danger-zone" onsubmit="return confirm('Reset two-factor authentication for this person? Do this only after checking who is asking.')">
+            @csrf
+            @method('DELETE')
+            <button class="egh-button danger" type="submit">Reset two-factor authentication</button>
+        </form>
+    @endif
 
     @can('users.manage')
         @if (! auth()->user()->is($user) && ! $user->hasRole('super-admin'))

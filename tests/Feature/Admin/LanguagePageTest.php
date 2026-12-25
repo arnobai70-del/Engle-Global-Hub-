@@ -81,7 +81,7 @@ class LanguagePageTest extends TestCase
             ->assertDontSee('class="lng-delete"', false);
     }
 
-    public function test_both_admin_sidebars_link_to_languages(): void
+    public function test_the_lists_page_links_to_languages(): void
     {
         $admin = $this->user('admin');
 
@@ -90,7 +90,7 @@ class LanguagePageTest extends TestCase
             ->assertOk()
             ->assertSee(route('admin.languages.manage'), false);
         $this->actingAs($admin)
-            ->get(route('admin.settings.manage'))
+            ->get(route('admin.master-data.manage'))
             ->assertOk()
             ->assertSee(route('admin.languages.manage'), false);
     }

@@ -1,12 +1,12 @@
 <?php
 
 use App\Http\Controllers\AboutController;
-use App\Http\Controllers\Admin\LegalDocumentController as AdminLegalDocumentController;
-use App\Http\Controllers\LegalDocumentController;
+use App\Http\Controllers\Account\TwoFactorSetupController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AffiliateController;
 use App\Http\Controllers\Admin\AgentController;
 use App\Http\Controllers\Admin\AppointmentController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BookingPageController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CategoryPageController;
@@ -28,11 +28,14 @@ use App\Http\Controllers\Admin\IntegrationController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\LanguagePageController;
 use App\Http\Controllers\Admin\LaunchChecklistController;
+use App\Http\Controllers\Admin\LegalDocumentController as AdminLegalDocumentController;
 use App\Http\Controllers\Admin\MasterDataPageController;
 use App\Http\Controllers\Admin\MediaAssetController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\NewsTickerController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentRecordController;
+use App\Http\Controllers\Admin\QuickEditController;
 use App\Http\Controllers\Admin\ReportPageController;
 use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\Admin\RewardProgramController;
@@ -59,6 +62,7 @@ use App\Http\Controllers\Consultancy\SingaporeStudyController;
 use App\Http\Controllers\Consultancy\StudentEnquiryController;
 use App\Http\Controllers\Consultancy\StudyDestinationController;
 use App\Http\Controllers\ContentPageController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploreBangladeshController;
 use App\Http\Controllers\FeaturePageController;
 use App\Http\Controllers\Flight\FlightBookingConfirmationIntentController;
@@ -81,6 +85,7 @@ use App\Http\Controllers\ForumController;
 use App\Http\Controllers\Hotel\HotelController;
 use App\Http\Controllers\Hotel\HotelSearchController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PublicFileController;
@@ -179,11 +184,19 @@ Route::get('/work-visa/apply', static fn () => redirect()->to(route('work-visa.i
     ->middleware('feature:visa')
     ->name('work-visa.apply');
 
+// Two-factor setup. The page shows secrets, so the password is asked again first.
+Route::get('/account/two-factor', TwoFactorSetupController::class)
+    ->middleware(['auth', 'password.confirm'])
+    ->name('two-factor.setup');
+
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    Route::view('/dashboard', 'dashboard')
+    Route::get('/dashboard', [DashboardController::class, 'show'])
         ->middleware('feature:dashboard')
         ->name('dashboard');
+    Route::post('/dashboard/role', [DashboardController::class, 'switch'])
+        ->middleware('feature:dashboard')
+        ->name('dashboard.switch');
 
     Route::view('/account', 'account.overview')
         ->middleware('feature:account')
@@ -253,25 +266,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('admin.')
         ->middleware('role:admin|super-admin')
         ->group(function () {
-
-            /**
-             * |--------------------------------------------------------------------------
-             * | Authorization Test Routes
-             * |--------------------------------------------------------------------------
-             */
-            Route::get('/role-test', function () {
-                return response()->json([
-                    'message' => 'Admin role authorized',
-                ]);
-            })->name('role-test');
-
-            Route::get('/access-test', function () {
-                return response()->json([
-                    'message' => 'Authorized',
-                ]);
-            })
-                ->middleware('can:users.manage')
-                ->name('access-test');
 
             /**
              * |--------------------------------------------------------------------------
@@ -696,6 +690,9 @@ Route::get(
     ->name('flights.bookings.orders.attempts.confirmation.show');
 
 require __DIR__.'/admin-users-roles.php';
+require __DIR__.'/billing.php';
+require __DIR__.'/messages.php';
+require __DIR__.'/tour-packages.php';
 
 Route::middleware(['auth', 'verified', 'role:admin|super-admin'])
     ->prefix('admin/institutions')->name('admin.institutions.')
@@ -872,7 +869,7 @@ Route::get(
  * Follows the same admin role and master-data permissions as the other
  * catalogue pages. Only published destinations are rendered publicly.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/destinations')->name('admin.destinations.')
     ->group(function () {
         Route::get('/', [DestinationController::class, 'index'])
@@ -1014,7 +1011,7 @@ Route::get('/admin/activity-logs', [ActivityLogController::class, 'index'])
     ->middleware(['auth', 'verified', 'role:admin|super-admin', 'permission:activity-logs.view'])
     ->name('admin.activity-logs.index');
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/student-enquiries')->name('admin.student-enquiries.')
     ->group(function () {
         Route::middleware('can:student-enquiries.view')->group(function () {
@@ -1030,7 +1027,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
         });
     });
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/student-applications')->name('admin.student-applications.')
     ->group(function () {
         Route::middleware('can:student-applications.view')->group(function () {
@@ -1063,7 +1060,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Website CMS: study destination pages (/study-in-{slug}). Drafts and incomplete pages are never public.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/study-destinations')->name('admin.study-destinations.')
     ->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\StudyDestinationController::class, 'index'])
@@ -1079,7 +1076,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Website CMS: homepage news ticker headlines and settings.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/news-ticker')->name('admin.news-ticker.')
     ->group(function () {
         Route::get('/', [NewsTickerController::class, 'index'])->middleware('can:content.view')->name('index');
@@ -1097,7 +1094,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Website CMS: team profiles. Drafts are never rendered publicly.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/team')->name('admin.team-members.')
     ->group(function () {
         Route::get('/', [TeamMemberController::class, 'index'])
@@ -1114,7 +1111,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
 /*
  * Services and their destination countries (master data).
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/service-destinations')->name('admin.service-destinations.')
     ->group(function () {
         Route::get('/', [ServiceDestinationController::class, 'index'])
@@ -1145,7 +1142,7 @@ Route::post('/contact', [LeadController::class, 'contact'])->middleware('throttl
 Route::get('/my-enquiries', [ServiceEnquiryController::class, 'mine'])
     ->middleware(['auth', 'verified'])->name('service-enquiries.mine');
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin/service-enquiries')->name('admin.service-enquiries.')
     ->group(function () {
         Route::middleware('can:service-enquiries.view')->group(function () {
@@ -1178,7 +1175,7 @@ Route::get('/reviews', [ReviewController::class, 'index'])->middleware('has-cont
 Route::post('/reviews', [ReviewController::class, 'store'])
     ->middleware(['auth', 'verified', 'throttle:3,10'])->name('reviews.store');
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin')->name('admin.')
     ->group(function () {
         Route::get('/offers', [App\Http\Controllers\Admin\OfferController::class, 'index'])->middleware('can:content.view')->name('offers.index');
@@ -1197,6 +1194,14 @@ Route::get('/admin/launch-checklist', LaunchChecklistController::class)
     ->middleware(['auth', 'verified', 'role:admin|super-admin'])
     ->name('admin.launch-checklist');
 
+Route::get('/admin/backups', [BackupController::class, 'index'])
+    ->middleware(['auth', 'verified', 'role:admin|super-admin', 'permission:backups.view'])
+    ->name('admin.backups.index');
+
+Route::post('/admin/backups', [BackupController::class, 'store'])
+    ->middleware(['auth', 'verified', 'role:super-admin', 'permission:backups.view', 'throttle:6,1'])
+    ->name('admin.backups.store');
+
 Route::get('/admin/integrations', [IntegrationController::class, 'index'])
     ->middleware(['auth', 'verified', 'role:admin|super-admin', 'permission:integrations.view'])
     ->name('admin.integrations.index');
@@ -1210,7 +1215,7 @@ Route::post('/admin/integrations/{integration}/test', [IntegrationController::cl
  * Back-office modules for staff roles. Route access needs a staff role;
  * permissions and StudentApplicationPolicy decide what each role can do.
  */
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin')->name('admin.')
     ->group(function () {
         Route::get('/courses', [CourseController::class, 'index'])->middleware('can:courses.view')->name('courses.index');
@@ -1256,12 +1261,22 @@ Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consult
             Route::delete('/seo/redirects/{redirect}', [SeoController::class, 'destroyRedirect'])->whereNumber('redirect')->name('seo.redirects.destroy');
         });
 
+        Route::patch('/quick/{type}/{id}', [QuickEditController::class, 'update'])->whereNumber('id')->name('quick.update');
+        Route::post('/quick/{type}/{id}/duplicate', [QuickEditController::class, 'duplicate'])->whereNumber('id')->name('quick.duplicate');
         Route::get('/media', [MediaAssetController::class, 'index'])->middleware('can:content.view')->name('media.index');
+        Route::get('/media/picker', [MediaAssetController::class, 'picker'])->middleware('can:content.view')->name('media.picker');
         Route::middleware('can:content.manage')->group(function () {
             Route::post('/media', [MediaAssetController::class, 'store'])->name('media.store');
             Route::patch('/media/{asset}', [MediaAssetController::class, 'update'])->whereNumber('asset')->name('media.update');
             Route::delete('/media/{asset}', [MediaAssetController::class, 'destroy'])->whereNumber('asset')->name('media.destroy');
             Route::patch('/translations', [TranslationController::class, 'update'])->name('translations.update');
+        });
+        Route::get('/pages', [PageController::class, 'index'])->middleware('can:content.view')->name('pages.index');
+        Route::middleware('can:content.manage')->group(function () {
+            Route::get('/pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
+            Route::patch('/pages/{page}', [PageController::class, 'update'])->name('pages.update');
+            Route::delete('/pages/{page}/draft', [PageController::class, 'discard'])->name('pages.discard');
+            Route::post('/pages/{page}/versions/{revision}/restore', [PageController::class, 'restore'])->whereNumber('revision')->name('pages.restore');
         });
         Route::get('/translations', [TranslationController::class, 'index'])->middleware('can:content.view')->name('translations.index');
     });
@@ -1316,11 +1331,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::get('/rewards', RewardController::class)->name('rewards.index');
 
-Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager'])
+Route::middleware(['auth', 'verified', 'role:super-admin|admin|admission-consultant|visa-officer|crm-staff|content-editor|seo-manager|finance'])
     ->prefix('admin')->name('admin.')
     ->group(function () {
         Route::get('/content', [ContentEntryController::class, 'index'])->middleware('can:content.view')->name('content.index');
         Route::middleware('can:content.manage')->group(function () {
+            Route::get('/content/section/{slug}', [ContentEntryController::class, 'section'])->name('content.section');
             Route::get('/content/create', [ContentEntryController::class, 'create'])->name('content.create');
             Route::post('/content', [ContentEntryController::class, 'store'])->name('content.store');
             Route::get('/content/{entry}/edit', [ContentEntryController::class, 'edit'])->whereNumber('entry')->name('content.edit');

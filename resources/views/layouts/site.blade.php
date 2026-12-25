@@ -16,7 +16,7 @@
         $branding=rescue(fn()=>app(\App\Services\SettingService::class)->group('branding'),[],false);$headerTagline=app()->getLocale()==='bn'&&filled($branding['header_tagline_bn']??null)?$branding['header_tagline_bn']:(filled($branding['header_tagline']??null)?$branding['header_tagline']:__('Your Gateway to Study in Malaysia'));$siteLogo=$siteLogo??asset('images/eagle-global-hub-logo.png');
         $currentLocale=app()->getLocale();
         $routeName=(string) request()->route()?->getName();
-        $leanPage=request()->routeIs('home','consultancy.malaysia','consultancy.singapore','consultancy.malaysia.guides.index','consultancy.guides.index','about','why-us','support','services.show','explore-bangladesh.index','explore-bangladesh.show','consultancy.malaysia.eligibility','consultancy.malaysia.courses','consultancy.malaysia.cost-calculator','appointments.book');
+        $leanPage=request()->routeIs('home','consultancy.malaysia','consultancy.singapore','consultancy.malaysia.guides.index','consultancy.guides.index','about','why-us','support','services.show','explore-bangladesh.index','explore-bangladesh.show','tour-packages.index','tour-packages.show','admin.tour-packages.preview','consultancy.malaysia.eligibility','consultancy.malaysia.courses','consultancy.malaysia.cost-calculator','appointments.book');
         $flightsUrl=auth()->check()?(auth()->user()->can('flights.search')?route('flights.index'):route('dashboard')):route('login');
         $phoneHref=app(\App\Services\SiteFacts::class)->telUrl();
     @endphp
@@ -47,7 +47,7 @@
             var script = document.createElement('script');
             script.async = true;
             script.setAttribute('data-cmp-ab', '2');
-            script.src = @json($travelpayoutsScript, JSON_UNESCAPED_SLASHES);
+            script.src = @json($travelpayoutsScript, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
             script.onerror = function () {};
             document.head.appendChild(script);
         } catch (error) {}
@@ -62,7 +62,7 @@
     $facts = app(\App\Services\SiteFacts::class);
     $pageAvailable = static fn (string $route): bool => app(\App\Services\Content\PublicPageAvailability::class)->isAvailable($route);
     $officeHours = $facts->get('office_hours') ?? data_get($siteContact, 'hours');
-    $consultationUrl = route('consultancy.malaysia').'#apply';
+    $consultationUrl = $facts->consultationUrl();
     $whatsappUrl = $facts->whatsappUrl(__('Hello Eagle Global Hub, I would like a free consultation.'));
     $navActive = static fn (array $prefixes): bool => collect($prefixes)->contains(fn (string $prefix): bool => str_starts_with($routeName, $prefix));
 @endphp
@@ -108,13 +108,14 @@
                     ])),
                 ])
                 @endfeature
-                <details class="sg-dd" @if($navActive(['visa.', 'work-visa.', 'services.', 'travel-services.', 'hotels.', 'tours.', 'flights.', 'service-enquiries.'])) data-active @endif>
+                <details class="sg-dd" @if($navActive(['visa.', 'work-visa.', 'services.', 'travel-services.', 'hotels.', 'tours.', 'tour-packages.', 'flights.', 'service-enquiries.'])) data-active @endif>
                     <summary>{{ __('Visa & Travel') }}</summary>
                     <div class="sg-dd-menu">
                         @feature('visa')<a href="{{ route('services.show', 'tourist-visa') }}">{{ __('Tourist Visa') }}</a><a href="{{ route('services.show', 'business-visa') }}">{{ __('Business Visa') }}</a><a href="{{ route('work-visa.index') }}">{{ __('Work Visa') }}</a>@endfeature
                         <a href="{{ route('services.show', 'air-ticket') }}">{{ __('Air Tickets') }}</a>
                         @feature('hotels')<a href="{{ route('hotels.index') }}">{{ __('Hotels') }}</a>@endfeature
                         <a href="{{ route('services.show', 'holiday-packages') }}">{{ __('Holiday Packages') }}</a>
+                        @if($pageAvailable('tour-packages.index'))<a href="{{ route('tour-packages.index') }}">{{ __('Tour Packages') }}</a>@endif
                         <a href="{{ route('services.show', 'group-tours') }}">{{ __('Group Tours') }}</a>
                         <a href="{{ route('services.show', 'foreigner-support') }}">{{ __('Foreigner Support') }}</a>
                         <a href="{{ route('travel-services.index') }}">{{ __('All travel services') }}</a>
@@ -136,9 +137,9 @@
                         <details class="sg-dd sg-dd-account">
                             <summary><span class="sg-avatar">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span><span class="sg-account-name">{{ __('My Account') }}</span></summary>
                             <div class="sg-dd-menu sg-dd-menu-end">
-                                <a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a>
+                                @feature('dashboard')<a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a>@endfeature
                                 @feature('account')<a href="{{ route('account.overview') }}">{{ __('My Account') }}</a>@endfeature
-                                <a href="{{ route('student.applications.index') }}">{{ __('My Applications') }}</a>
+                                @feature('student-consultancy')<a href="{{ route('student.applications.index') }}">{{ __('My Applications') }}</a>@endfeature
                                 <a href="{{ route('service-enquiries.mine') }}">{{ __('My Enquiries') }}</a>
                                 <a href="{{ route('notifications.index') }}">{{ __('Notifications') }}</a>
                                 <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Logout') }}</button></form>
@@ -162,6 +163,7 @@
 @if(app()->environment(['local','testing'])&&!request()->routeIs('home'))<div class="site-environment-banner" role="status"><strong>Development / sandbox environment:</strong> supplier availability may use fixture or sandbox data and must not be treated as live inventory.</div>@endif
 @if(request()->attributes->get('super_admin_feature_preview'))<div class="site-environment-banner" role="status"><strong>Super Admin Preview:</strong> this feature is disabled or hidden for other users.</div>@endif
 @if(session('api_waiting'))<div class="sg-shell"><div class="v2-notice" role="status" style="margin-top:1rem">{{ session('api_waiting') }}</div></div>@endif
+<x-site.unshown-errors :content="$__env->yieldContent('content')" class="sg-shell v2-notice" style="margin-top:1rem" />
 <div id="main-content">@yield('content')</div>
 <footer class="sg-footer v2-footer">
     <div class="sg-shell">
@@ -205,8 +207,8 @@
                 <li><a href="{{ route('services.show', 'civil-construction') }}">{{ __('Civil & Construction Work') }}</a></li>
                 <li><a href="{{ route('b2b.info') }}">{{ __('Become a partner (B2B)') }}</a></li>
                 <li><a href="{{ route('search') }}">{{ __('Search') }}</a></li>
-                @foreach(['explore-bangladesh.index' => 'Explore Bangladesh', 'offers.index' => 'Offers & Promotions', 'reviews.index' => 'Reviews', 'forums.index' => 'Forums', 'inspiration.index' => 'Get Inspired', 'restaurants.index' => 'Restaurants', 'rewards.index' => 'Rewards', 'map' => 'Map', 'mobile-app' => 'Mobile App'] as $moreRoute => $moreLabel)
-                    @if($pageAvailable($moreRoute))<li><a href="{{ route($moreRoute) }}">{{ __($moreLabel) }}</a></li>@endif
+                @foreach(['explore-bangladesh.index' => __('Explore Bangladesh'), 'offers.index' => __('Offers & Promotions'), 'reviews.index' => __('Reviews'), 'forums.index' => __('Forums'), 'inspiration.index' => __('Get Inspired'), 'restaurants.index' => __('Restaurants'), 'rewards.index' => __('Rewards'), 'map' => __('Map'), 'mobile-app' => __('Mobile App')] as $moreRoute => $moreLabel)
+                    @if($pageAvailable($moreRoute))<li><a href="{{ route($moreRoute) }}">{{ $moreLabel }}</a></li>@endif
                 @endforeach
             </ul></div>
             @endif
@@ -218,4 +220,5 @@
 <script src="{{ $themeCss('js/egh-sg-nav.js') }}" defer></script>
 <x-site.whatsapp-float />
 <x-site.mobile-bar />
+<x-site.edit-bar :data="\Illuminate\Support\Arr::where(get_defined_vars(), static fn (mixed $value): bool => $value instanceof \Illuminate\Database\Eloquent\Model)" />
 @stack('scripts')</body></html>

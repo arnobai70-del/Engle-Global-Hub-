@@ -75,6 +75,8 @@ class ServiceEnquiry extends Model
             'return_date' => 'date',
             'consented_at' => 'datetime',
             'travellers' => 'integer',
+            'package_price_adult' => 'decimal:2', 'package_price_child' => 'decimal:2',
+            'package_adults' => 'integer', 'package_children' => 'integer',
         ];
     }
 
@@ -127,6 +129,16 @@ class ServiceEnquiry extends Model
     public function destinations(): BelongsToMany
     {
         return $this->belongsToMany(Destination::class);
+    }
+
+    /**
+     * The tour package asked for. Its name and prices at that time are kept in the package_* columns.
+     *
+     * @return BelongsTo<TourPackage, $this>
+     */
+    public function tourPackage(): BelongsTo
+    {
+        return $this->belongsTo(TourPackage::class);
     }
 
     public function assignedTo(): BelongsTo

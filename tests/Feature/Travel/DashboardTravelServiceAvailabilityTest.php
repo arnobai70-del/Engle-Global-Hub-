@@ -4,6 +4,7 @@ namespace Tests\Feature\Travel;
 
 use App\Contracts\Hotel\HotelSearchProvider;
 use App\Models\User;
+use App\Services\Integrations\ProviderStatus;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,66 +20,21 @@ class DashboardTravelServiceAvailabilityTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_dashboard_shows_truthful_unconfigured_service_states_by_default(): void
+    public function test_dashboard_offers_a_quote_and_no_online_search_without_a_provider(): void
     {
-        $customer = $this->customer();
-        $html = $this->actingAs($customer)
-            ->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('Hotels')
-            ->assertSee('Tours')
-            ->assertSee('Visa')
-            ->assertSee('Not Configured')
-            ->assertSee('not configured for customer use')
-            ->assertDontSee('Coming Soon')
-            ->getContent();
-
-        $this->assertIsString($html);
-        $this->assertDoesNotMatchRegularExpression($this->serviceCardLinkPattern(route('hotels.index')), $html);
-        $this->assertDoesNotMatchRegularExpression($this->serviceCardLinkPattern(route('tours.index')), $html);
-        $this->assertDoesNotMatchRegularExpression($this->serviceCardLinkPattern(route('visa.index')), $html);
+        $this->actingAs($this->customer())->get(route('dashboard'))->assertOk()
+            ->assertSee(route('hotels.index'), false)->assertSee(route('visa.index'), false)
+            ->assertSee('Ask our team for a quote')->assertDontSee('Search online')->assertDontSee('Not Configured');
     }
 
-    public function test_configured_service_becomes_a_dashboard_link_without_exposing_secrets(): void
+    public function test_online_search_appears_after_the_provider_was_tested_and_only_with_permission(): void
     {
         $this->configureHotelProvider('dashboard-secret-must-not-render');
+        app(ProviderStatus::class)->recordVerified('hotels');
 
-        $customer = $this->customer();
-        $html = $this->actingAs($customer)
-            ->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('Search configured hotel availability')
-            ->assertSee('Available')
-            ->assertDontSee('dashboard-secret-must-not-render')
-            ->getContent();
-
-        $this->assertIsString($html);
-        $this->assertMatchesRegularExpression($this->serviceCardLinkPattern(route('hotels.index')), $html);
-    }
-
-    public function test_configured_service_is_not_linked_without_customer_permission(): void
-    {
-        $this->configureHotelProvider('permission-test-secret');
-
-        $user = User::factory()->create([
-            'email_verified_at' => now(),
-        ]);
-
-        $html = $this->actingAs($user)
-            ->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('This service is not enabled for your account')
-            ->assertSee('Unavailable')
-            ->assertDontSee('permission-test-secret')
-            ->getContent();
-
-        $this->assertIsString($html);
-        $this->assertDoesNotMatchRegularExpression($this->serviceCardLinkPattern(route('hotels.index')), $html);
-    }
-
-    private function serviceCardLinkPattern(string $url): string
-    {
-        return '/href="'.preg_quote($url, '/').'"\s+class="dashboard-service-card dashboard-service-card-link"/s';
+        $this->actingAs($this->customer())->get(route('dashboard'))->assertOk()
+            ->assertSee('Search online')->assertDontSee('dashboard-secret-must-not-render');
+        $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertOk()->assertDontSee('Search online');
     }
 
     private function customer(): User

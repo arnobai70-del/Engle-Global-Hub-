@@ -20,7 +20,7 @@
         <label>Contact name <input name="contact_name" maxlength="150" required value="{{ old('contact_name',auth()->user()->name) }}"></label>
         <label>Contact email <input type="email" name="contact_email" required value="{{ old('contact_email',auth()->user()->email) }}"></label>
         <label>Phone number <input type="tel" name="contact_phone" maxlength="32" required value="{{ old('contact_phone') }}"></label>
-        <label><input type="checkbox" name="consent" value="1" required @checked(old('consent'))> I agree to be contacted about my flight enquiry.</label>
+        <label><input type="checkbox" name="consent" value="1" required @checked(old('consent'))> I agree to be contacted about my flight enquiry. {{ __('This includes phone calls, email, SMS and WhatsApp.') }}</label>
         <button type="submit" class="site-button site-button-primary">Submit Flight Enquiry</button>
     </form>
 </main>

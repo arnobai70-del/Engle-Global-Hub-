@@ -1,6 +1,9 @@
 @extends('layouts.admin')
-@section('title', 'Edit Affiliate')
+@section('title', __('Edit Affiliate'))
 @section('content')
-<x-admin.page-header :title="'Edit '.$affiliate->name" description="Update this operational affiliate profile." icon="A" eyebrow="Business profiles" />
-<div class="egh-card"><form method="POST" action="{{ route('admin.affiliates.update', $affiliate) }}">@csrf @method('PATCH') @include('admin.affiliates._form', ['submitLabel' => 'Save Changes'])</form></div>
+<x-admin.page-header :title="__('Edit').' '.$affiliate->name" :description="__('Update this operational affiliate profile.')" icon="A" :eyebrow="__('Business profiles')" />
+<div class="egh-card">
+<x-admin.form :action="route('admin.affiliates.update', $affiliate)" method="PATCH" class="is-plain">
+@include('admin.affiliates._form')
+</x-admin.form></div>
 @endsection

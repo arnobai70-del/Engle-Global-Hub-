@@ -5,6 +5,8 @@ namespace App\Services\Content;
 use App\Enums\BusinessService;
 use App\Models\MenuItem;
 use App\Models\ServiceDestination;
+use App\Models\User;
+use App\Services\Feature\FeatureManager;
 use App\Services\Navigation\MenuService;
 use App\Services\Navigation\MenuTargets;
 use Illuminate\Support\Collection;
@@ -18,7 +20,14 @@ use Throwable;
  */
 class HomepageServiceCards
 {
-    public function __construct(private MenuService $menus, private MenuTargets $targets) {}
+    public function __construct(private MenuService $menus, private MenuTargets $targets, private FeatureManager $features) {}
+
+    private function visible(string $feature): bool
+    {
+        $user = auth()->user();
+
+        return $this->features->isVisibleTo($feature, $user instanceof User ? $user : null);
+    }
 
     /**
      * @return list<array{key: ?string, title: string, url: string, icon: string, new_tab: bool, body: string, cta: string}>
@@ -183,14 +192,14 @@ class HomepageServiceCards
      */
     private function defaultTiles(): array
     {
-        $studyUrl = route('consultancy.malaysia');
+        $studyUrl = $this->visible('student-consultancy') ? route('consultancy.malaysia') : route('services.show', 'student-visa');
 
         return [
             ['key' => 'tile-malaysia', 'title' => __('Study in Malaysia'), 'url' => $studyUrl, 'icon' => 'cap', 'new_tab' => false, 'description' => null],
             ['key' => 'tile-student-pass-my', 'title' => __('Student Pass (EMGS)'), 'url' => $studyUrl.'#student-pass', 'icon' => 'id', 'new_tab' => false, 'description' => null],
             ['key' => 'tile-visa', 'title' => __('Visa services'), 'url' => route('services.show', 'tourist-visa'), 'icon' => 'passport', 'new_tab' => false, 'description' => null],
             ['key' => 'tile-flights', 'title' => __('Air tickets'), 'url' => route('services.show', 'air-ticket'), 'icon' => 'plane', 'new_tab' => false, 'description' => null],
-            ['key' => 'tile-housing', 'title' => __('Housing & arrival'), 'url' => route('hotels.index'), 'icon' => 'bed', 'new_tab' => false, 'description' => null],
+            ['key' => 'tile-housing', 'title' => __('Housing & arrival'), 'url' => $this->visible('hotels') ? route('hotels.index') : route('travel-services.index'), 'icon' => 'bed', 'new_tab' => false, 'description' => null],
         ];
     }
 }

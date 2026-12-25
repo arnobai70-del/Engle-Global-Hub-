@@ -72,6 +72,17 @@ class RoleManagementTest extends TestCase
         $this->assertTrue($role->fresh()->hasPermissionTo('roles.view'));
     }
 
+    public function test_a_typed_role_name_is_tidied_and_a_refused_one_says_why(): void
+    {
+        $admin = $this->userWithRole('super-admin');
+        $this->actingAs($admin)->post(route('admin.roles.store'), ['name' => 'Sales Team'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('roles', ['name' => 'sales-team']);
+
+        $this->actingAs($admin)->followingRedirects()->from(route('admin.roles.create'))
+            ->post(route('admin.roles.store'), ['name' => 'sales team'])
+            ->assertSee('data-unshown-errors', false)->assertSee('already been taken');
+    }
+
     public function test_super_admin_role_cannot_be_edited(): void
     {
         $superAdmin = $this->userWithRole('super-admin');

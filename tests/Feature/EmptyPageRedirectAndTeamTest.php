@@ -26,7 +26,7 @@ final class EmptyPageRedirectAndTeamTest extends TestCase
         $story->save();
         $this->get(route('success-stories.index'))->assertOk()->assertSee('First story');
 
-        app(SettingService::class)->set('homepage', 'google_play_url', 'https://play.google.com/store/apps/details?id=example', 'string', true);
+        app(SettingService::class)->set('app', 'google_play_url', 'https://play.google.com/store/apps/details?id=example', 'string', true);
         $this->get(route('mobile-app'))->assertOk();
     }
 

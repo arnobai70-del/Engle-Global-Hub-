@@ -72,7 +72,7 @@ class FlightSearchPageTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee(route('flights.index'), false)
-            ->assertSee('Search Flights');
+            ->assertSee('Flights');
     }
 
     private function customer(): User

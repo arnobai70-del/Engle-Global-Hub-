@@ -16,6 +16,9 @@ use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\SitemapController;
 use App\Models\ApiToken;
 use App\Models\User;
+use App\Observers\CustomerMessageObserver;
+use App\Services\Backup\BackupContents;
+use App\Services\Content\PageState;
 use App\Services\Feature\FeatureManager;
 use App\Services\Feature\FeatureRegistry;
 use App\Services\Flight\UnavailableFlightSearchProvider;
@@ -23,6 +26,8 @@ use App\Services\HomepageContentService;
 use App\Services\Hotel\UnavailableHotelSearchProvider;
 use App\Services\Integrations\UnavailableMessaging;
 use App\Services\Localization\OverridableTranslationLoader;
+use App\Services\Messaging\HttpSmsSender;
+use App\Services\Messaging\WhatsAppCloudSender;
 use App\Services\Payments\UnavailablePaymentGateway;
 use App\Services\SettingService;
 use App\Services\SiteFacts;
@@ -36,12 +41,14 @@ use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as IlluminateView;
+use Spatie\Backup\Events\BackupManifestWasCreated;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -55,10 +62,11 @@ class AppServiceProvider extends ServiceProvider
 
             return is_string($class) && is_a($class, PaymentGateway::class, true) ? $app->make($class) : new UnavailablePaymentGateway;
         });
-        $this->app->bind(SmsSender::class, UnavailableMessaging::class);
-        $this->app->bind(WhatsAppSender::class, UnavailableMessaging::class);
+        $this->app->bind(SmsSender::class, HttpSmsSender::class);
+        $this->app->bind(WhatsAppSender::class, WhatsAppCloudSender::class);
         $this->app->bind(MapProvider::class, UnavailableMessaging::class);
 
+        $this->app->scoped(PageState::class);
         $this->app->extend('translation.loader', fn (Loader $loader): Loader => new OverridableTranslationLoader($loader));
 
         $this->app->bind(
@@ -85,6 +93,12 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->servePublicUploadsWithoutStorageLink();
 
+        Event::listen(BackupManifestWasCreated::class, BackupContents::class);
+
+        foreach (CustomerMessageObserver::MODELS as $model) {
+            $model::observe(CustomerMessageObserver::class);
+        }
+
         Auth::viaRequest('egh-api-token', function (Request $request): ?User {
             $plain = $request->bearerToken();
             if (! is_string($plain) || $plain === '') {
@@ -93,7 +107,7 @@ class AppServiceProvider extends ServiceProvider
 
             $token = ApiToken::findValid($plain);
             $user = $token?->user;
-            if ($token === null || $user === null || ! $user->hasVerifiedEmail()) {
+            if ($token === null || $user === null || ! $user->hasVerifiedEmail() || $user->mustSetUpTwoFactor()) {
                 return null;
             }
 
@@ -116,6 +130,13 @@ class AppServiceProvider extends ServiceProvider
 
             return app(FeatureManager::class)->isVisibleTo($key, $user instanceof User ? $user : null);
         });
+
+        // Parts of a public page that Admin › Website pages can hide, move or replace. See PageState.
+        Blade::directive('pageblock', static fn (string $expression): string => "<?php app(\\App\\Services\\Content\\PageState::class)->start(head([{$expression}])); ?>");
+        Blade::directive('endpageblock', static fn (): string => '<?php app(\App\Services\Content\PageState::class)->stop(); ?>');
+        Blade::directive('pageblocks', static fn (string $expression): string => "<?php echo app(\\App\\Services\\Content\\PageState::class)->render({$expression}); ?>");
+        Blade::directive('pageimage', static fn (string $expression): string => "<?php echo e(app(\\App\\Services\\Content\\PageState::class)->image(...array_slice([{$expression}], 0, 2))); ?>");
+        Blade::directive('pagelink', static fn (string $expression): string => "<?php echo e(app(\\App\\Services\\Content\\PageState::class)->link(...array_slice([{$expression}], 0, 2))); ?>");
 
         View::composer(['home', 'dashboard', 'layouts.site'], function (IlluminateView $view): void {
             $view->with('travelServices', app(TravelServiceRegistry::class)->all());

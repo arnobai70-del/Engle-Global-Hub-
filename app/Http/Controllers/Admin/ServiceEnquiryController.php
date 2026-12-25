@@ -9,6 +9,7 @@ use App\Models\ServiceEnquiry;
 use App\Models\User;
 use App\Notifications\ServiceEnquiryUpdated;
 use App\Services\ActivityRecorder;
+use App\Services\Admin\WorkQueues;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -31,6 +32,7 @@ class ServiceEnquiryController extends Controller
                     ->orWhere('full_name', 'like', '%'.$search.'%')
                     ->orWhere('email', 'like', '%'.$search.'%')
                     ->orWhere('phone', 'like', '%'.$search.'%')))
+                ->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))
                 ->latest('id')->paginate(20)->withQueryString(),
             'filters' => ['service' => $service?->value ?? '', 'status' => $status, 'search' => $search],
             'services' => array_map(fn (string $value): BusinessService => BusinessService::from($value), ServiceEnquiry::SERVICES),

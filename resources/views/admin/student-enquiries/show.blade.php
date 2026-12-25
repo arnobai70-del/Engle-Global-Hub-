@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Student Enquiry '.$enquiry->reference)
 @section('content')
-<x-admin.page-header :title="$enquiry->reference" description="Study consultation enquiry." icon="S" eyebrow="Singapore Consultancy"><a class="egh-button secondary" href="{{ route('admin.student-enquiries.index') }}">Back</a></x-admin.page-header>
+<x-admin.page-header :title="$enquiry->reference" description="Study consultation enquiry." icon="S" eyebrow="Study Consultancy"><a class="egh-button secondary" href="{{ route('admin.student-enquiries.index') }}">Back</a></x-admin.page-header>
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 @if($errors->any())<div class="egh-alert is-error" role="alert"><ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <div class="egh-card">
@@ -15,7 +15,7 @@
 <dt>Preferred intake</dt><dd>{{ $enquiry->preferred_intake ?: 'Not specified' }}</dd>
 <dt>Consultation requested</dt><dd>{{ $enquiry->wants_consultation ? 'Yes' : 'No' }}</dd>
 <dt>Lead source</dt><dd>{{ $leadSources[$enquiry->lead_source] ?? $enquiry->lead_source }}@if($enquiry->referredByAgent) — referred by agent <a class="stu-link" href="{{ route('admin.agents.show', $enquiry->referredByAgent) }}">{{ $enquiry->referredByAgent->name }}</a>@endif</dd>
-<dt>Consent recorded</dt><dd>{{ $enquiry->consented_at->format('Y-m-d H:i') }}</dd>
+<dt>Consent recorded</dt><dd>{{ \App\Services\Billing\OfficeDate::time($enquiry->consented_at) }}</dd>
 <dt>Message</dt><dd class="stu-notes">{{ $enquiry->message ?: 'None' }}</dd>
 @if($enquiry->student)<dt>Student profile</dt><dd><a class="stu-link" href="{{ route('admin.students.show', $enquiry->student) }}">{{ $enquiry->student->reference_code }}</a></dd>@endif
 @foreach($enquiry->applications as $application)<dt>Application</dt><dd><a class="stu-link" href="{{ route('admin.student-applications.show', $application) }}">{{ $application->reference }}</a> — {{ $application->status->label() }}</dd>@endforeach

@@ -62,7 +62,7 @@
             <h1 id="explore-title">{{ __('Explore Bangladesh') }}</h1>
             <p>{{ __('UNESCO heritage sites, the longest sea beach, tea hills and the Sundarbans mangrove forest. Find places to visit, read the travel essentials, and let our team arrange your hotel, transport, guide and tour.') }}</p>
             <div class="v2-actions">
-                <a class="v2-btn v2-btn-red" href="#plan-trip">{{ __('Plan my trip') }}</a>
+                <a class="v2-btn v2-btn-red" href="@pagelink('explore.plan-my-trip', '#plan-trip', 'Plan my trip')">{{ __('Plan my trip') }}</a>
                 @if($tripWhatsapp)<a class="v2-btn v2-btn-ghost-light" href="{{ $tripWhatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif
             </div>
             @if($heroDestination && $heroDestination->cover_image_alt)<p class="v2-explore-credit">{{ __('Photo: :place', ['place' => $heroDestination->cover_image_alt]) }}</p>@endif
@@ -108,12 +108,13 @@
             @else
                 <div class="v2-card v2-empty">
                     <p>{{ $category !== null ? __('No destination in this category is published yet. See all destinations, or tell us what you would like to see and we will plan it with you.') : __('Our destination guides are being prepared. Tell us what you would like to see and our travel team will plan the trip with you.') }}</p>
-                    <a class="v2-btn v2-btn-red" href="#plan-trip">{{ __('Plan my trip') }}</a>
+                    <a class="v2-btn v2-btn-red" href="@pagelink('explore.plan-my-trip-2', '#plan-trip', 'Plan my trip')">{{ __('Plan my trip') }}</a>
                 </div>
             @endif
         </div>
     </section>
 
+    @pageblock('explore.essentials', 'Travel essentials for foreigners')
     <section class="v2-section v2-section-white" id="essentials" aria-labelledby="essentials-title">
         <div class="v2-shell">
             <div class="v2-head-center"><span class="v2-eyebrow">{{ __('Before you go') }}</span><h2 id="essentials-title" class="v2-h2">{{ __('Travel essentials for foreigners') }}</h2></div>
@@ -124,10 +125,12 @@
             </div>
             <p class="v2-explore-visa">
                 {{ __('Visa rules depend on your nationality and change from time to time. Always check the official Bangladesh e-visa and visa-on-arrival information before you travel.') }}
-                @if(\Illuminate\Support\Facades\Route::has('visa.index'))<a class="v2-link" href="{{ route('visa.index') }}">{{ __('Our visa help') }} →</a>@endif
+                @if(\Illuminate\Support\Facades\Route::has('visa.index'))<a class="v2-link" href="@pagelink('explore.our-visa-help', route('visa.index'), 'Our visa help')">{{ __('Our visa help') }} →</a>@endif
             </p>
         </div>
     </section>
+    @endpageblock
+    @pageblocks('explore')
 
     <section class="v2-section" id="plan-trip" aria-labelledby="plan-trip-title">
         <div class="v2-shell v2-explore-plan">

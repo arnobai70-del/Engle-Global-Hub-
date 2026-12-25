@@ -33,6 +33,7 @@
             </div>
         </div>
     </section>
+    @pageblock('b2b.who', 'Who it is for')
     <section class="v2-section v2-section-white" aria-labelledby="b2b-who-title">
         <div class="v2-shell v2-split v2-split-top">
             <div>
@@ -54,6 +55,8 @@
             </div>
         </div>
     </section>
+    @endpageblock
+    @pageblocks('b2b')
     <section class="v2-section" id="apply">
         <div class="v2-shell">
             <h2 class="v2-h2">{{ __('How it works') }}</h2>

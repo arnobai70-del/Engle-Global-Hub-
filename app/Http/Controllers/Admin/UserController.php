@@ -54,7 +54,7 @@ class UserController extends Controller
     {
         $actor = $request->user();
         $data = $request->validated();
-        $role = $this->guardRoleAssignment($actor, $data['role']);
+        $roles = $this->guardRoleAssignments($actor, $data);
 
         $user = User::query()->create([
             'name' => $data['name'],
@@ -62,7 +62,7 @@ class UserController extends Controller
             'password' => Hash::make($data['password']),
         ]);
 
-        $user->syncRoles([$role]);
+        $user->syncRoles($roles);
 
         return redirect()->route('admin.users.show', $user)->with('status', 'User created successfully.');
     }
@@ -89,11 +89,9 @@ class UserController extends Controller
         $actor = $request->user();
         $data = $request->validated();
         $this->guardUserTarget($actor, $user);
-        $role = $this->guardRoleAssignment($actor, $data['role']);
+        $roles = $this->guardRoleAssignments($actor, $data);
 
-        $currentRole = $user->getRoleNames()->first();
-
-        if ($actor->is($user) && $currentRole !== $role->name) {
+        if ($actor->is($user) && collect($roles)->pluck('name')->sort()->values()->all() !== $user->getRoleNames()->sort()->values()->all()) {
             abort(422, 'You cannot change your own role from User Management.');
         }
 
@@ -103,7 +101,7 @@ class UserController extends Controller
         }
 
         $user->update($payload);
-        $user->syncRoles([$role]);
+        $user->syncRoles($roles);
 
         return redirect()->route('admin.users.show', $user)->with('status', 'User updated successfully.');
     }
@@ -142,6 +140,18 @@ class UserController extends Controller
         if ($targetPermissions->diff($actorPermissions)->isNotEmpty()) {
             abort(403, 'You cannot manage a user with permissions beyond your own authority.');
         }
+    }
+
+    /**
+     * The main role first, then any extra roles; each one is checked the same way.
+     *
+     * @param  array{role: string, extra_roles?: list<string>|null}  $data
+     * @return list<Role>
+     */
+    private function guardRoleAssignments(User $actor, array $data): array
+    {
+        return collect([$data['role'], ...($data['extra_roles'] ?? [])])->unique()->values()
+            ->map(fn (string $name): Role => $this->guardRoleAssignment($actor, $name))->all();
     }
 
     private function guardRoleAssignment(User $actor, string $roleName): Role

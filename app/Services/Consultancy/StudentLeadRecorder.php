@@ -4,6 +4,7 @@ namespace App\Services\Consultancy;
 
 use App\Models\Country;
 use App\Models\StudentEnquiry;
+use App\Models\User;
 use App\Notifications\NewLeadReceived;
 use Illuminate\Support\Str;
 
@@ -22,7 +23,7 @@ class StudentLeadRecorder
         $lead = StudentEnquiry::query()->create([
             'reference' => $this->newReference(),
             'full_name' => $data['full_name'],
-            'email' => filled($data['email'] ?? null) ? strtolower(trim((string) $data['email'])) : null,
+            'email' => self::email($data['email'] ?? null),
             'phone' => $data['phone'],
             // Malaysia is the main destination; the Singapore page sends SG.
             'destination_country_id' => Country::query()->where('iso2', $data['destination'] ?? 'MY')->value('id'),
@@ -37,6 +38,19 @@ class StudentLeadRecorder
         NewLeadReceived::notifyTeam($lead, $source);
 
         return $lead;
+    }
+
+    /**
+     * The typed address, or the verified account address of a signed-in customer who left it empty.
+     */
+    public static function email(?string $typed): ?string
+    {
+        if (filled($typed)) {
+            return strtolower(trim($typed));
+        }
+        $user = request()->user();
+
+        return $user instanceof User && $user->hasVerifiedEmail() && $user->hasRole('customer') ? strtolower($user->email) : null;
     }
 
     private function newReference(): string

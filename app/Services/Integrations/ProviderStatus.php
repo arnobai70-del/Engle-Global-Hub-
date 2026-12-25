@@ -135,12 +135,12 @@ class ProviderStatus
     private function mobileApp(): string
     {
         try {
-            $homepage = $this->settings->group('homepage');
+            $app = $this->settings->group('app');
         } catch (Throwable) {
             return self::WAITING;
         }
 
-        return filled($homepage['google_play_url'] ?? null) || filled($homepage['app_store_url'] ?? null) ? self::LIVE : self::WAITING;
+        return filled($app['google_play_url'] ?? null) || filled($app['app_store_url'] ?? null) ? self::LIVE : self::WAITING;
     }
 
     /**

@@ -1,5 +1,5 @@
 @extends('layouts.site')
-@section('title', 'Agent Portal')
+@section('title', __('Agent Portal'))
 @section('robots', 'noindex,nofollow')
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
@@ -11,12 +11,18 @@
             <p>{{ $agent->company_name ?: $agent->name }}</p>
             @if(session('status'))<div class="egho-result-summary" role="status"><strong>{{ session('status') }}</strong></div>@endif
             <p><a class="egho-btn egho-btn-primary" href="{{ route('agent.referrals.create') }}">{{ __('Refer a student') }}</a> <a class="egho-btn" href="{{ route('agent.service-referrals.create') }}">{{ __('Refer a travel or business enquiry') }}</a></p>
+        </section>
+        <section class="sg-stats" aria-label="{{ __('Summary') }}">
+            <div class="sg-card sg-stat"><span><strong>{{ $referrals->total() }}</strong><span>{{ __('Students referred') }}</span></span></div>
+            <div class="sg-card sg-stat"><span><strong>{{ $serviceReferrals->count() }}</strong><span>{{ __('Travel and business referrals') }}</span></span></div>
+        </section>
+        <section class="egho-contact-card">
             <h2>{{ __('Your student referrals') }}</h2>
             @if($referrals->isEmpty())
-                <p>You have not referred any students yet.</p>
+                <p>{{ __('You have not referred any students yet.') }}</p>
             @else
-                <table style="width:100%;border-collapse:collapse">
-                    <thead><tr><th scope="col" style="text-align:left">Reference</th><th scope="col" style="text-align:left">Student</th><th scope="col" style="text-align:left">Destination</th><th scope="col" style="text-align:left">Progress</th><th scope="col" style="text-align:left">Referred</th></tr></thead>
+                <div class="sg-table-scroll"><table class="sg-portal-table">
+                    <thead><tr><th scope="col">{{ __('Reference') }}</th><th scope="col">{{ __('Student') }}</th><th scope="col">{{ __('Destination') }}</th><th scope="col">{{ __('Progress') }}</th><th scope="col">{{ __('Referred') }}</th></tr></thead>
                     <tbody>
                         @foreach($referrals as $referral)
                             <tr>
@@ -28,7 +34,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
+                </table></div>
                 {{ $referrals->links() }}
             @endif
             <h2>{{ __('Your travel and business referrals') }}</h2>

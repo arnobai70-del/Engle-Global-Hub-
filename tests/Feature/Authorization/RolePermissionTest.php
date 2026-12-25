@@ -21,7 +21,7 @@ class RolePermissionTest extends TestCase
 
     public function test_guest_is_redirected_from_admin_route(): void
     {
-        $this->get(route('admin.access-test'))
+        $this->get(route('admin.users.index'))
             ->assertRedirect(route('login'));
     }
 
@@ -34,7 +34,7 @@ class RolePermissionTest extends TestCase
         $user->assignRole('customer');
 
         $this->actingAs($user)
-            ->get(route('admin.access-test'))
+            ->get(route('admin.users.index'))
             ->assertForbidden();
     }
 
@@ -47,11 +47,8 @@ class RolePermissionTest extends TestCase
         $user->assignRole('admin');
 
         $this->actingAs($user)
-            ->get(route('admin.access-test'))
-            ->assertOk()
-            ->assertJson([
-                'message' => 'Authorized',
-            ]);
+            ->get(route('admin.users.index'))
+            ->assertOk();
     }
 
     public function test_super_admin_can_access_admin_route(): void
@@ -63,11 +60,8 @@ class RolePermissionTest extends TestCase
         $user->assignRole('super-admin');
 
         $this->actingAs($user)
-            ->get(route('admin.access-test'))
-            ->assertOk()
-            ->assertJson([
-                'message' => 'Authorized',
-            ]);
+            ->get(route('admin.users.index'))
+            ->assertOk();
     }
 
     public function test_customer_permission_baseline_is_correct(): void
@@ -96,7 +90,7 @@ class RolePermissionTest extends TestCase
         $user->assignRole('customer');
 
         $this->actingAs($user)
-            ->get(route('admin.role-test'))
+            ->get(route('admin.settings.manage'))
             ->assertForbidden();
     }
 
@@ -109,11 +103,8 @@ class RolePermissionTest extends TestCase
         $user->assignRole('admin');
 
         $this->actingAs($user)
-            ->get(route('admin.role-test'))
-            ->assertOk()
-            ->assertJson([
-                'message' => 'Admin role authorized',
-            ]);
+            ->get(route('admin.settings.manage'))
+            ->assertOk();
     }
 
     public function test_super_admin_can_access_admin_role_group(): void
@@ -125,11 +116,8 @@ class RolePermissionTest extends TestCase
         $user->assignRole('super-admin');
 
         $this->actingAs($user)
-            ->get(route('admin.role-test'))
-            ->assertOk()
-            ->assertJson([
-                'message' => 'Admin role authorized',
-            ]);
+            ->get(route('admin.settings.manage'))
+            ->assertOk();
     }
 
     public function test_flight_booking_permission_is_assigned_to_customer_admin_and_super_admin(): void

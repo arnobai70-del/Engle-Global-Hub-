@@ -177,6 +177,41 @@ class ServicePageData
         return self::RELATED_PAGES[$slug]['title'] ?? self::STANDALONE[$slug]['title'] ?? $this->catalog->find($slug)['title'] ?? null;
     }
 
+    /** The page's own route, or null when it lives under /services/{slug}. */
+    public function routeName(string $slug): ?string
+    {
+        return self::STANDALONE[$slug]['route'] ?? null;
+    }
+
+    /**
+     * The built-in English texts of one service, for the page editor. They are translation
+     * keys, so an edit replaces them everywhere the service is named.
+     *
+     * @return array<string, list<string>>
+     */
+    public function sources(string $slug): array
+    {
+        $service = $this->service($slug);
+        if ($service === null) {
+            return [];
+        }
+        $group = self::GROUPS[$service['group']] ?? self::GROUPS['business'];
+
+        return [
+            'Name and introduction' => array_values(array_filter([$service['title'], $service['headline_count'] ?? null, $service['headline'] ?? null, $service['intro'] ?? $service['summary'] ?? null])),
+            'What\'s included' => $service['included'] ?? $service['points'] ?? [],
+            'How it works' => array_merge(...array_map('array_values', $service['steps'] ?? $group['steps'])),
+            'Documents you\'ll usually need' => $service['documents'] ?? $group['documents'],
+            'Notes' => [$service['disclaimer'] ?? $group['disclaimer'], $service['topic_label'] ?? $group['topic_label'], $service['pay'] ?? $group['pay']],
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function service(string $slug): ?array
+    {
+        return self::STANDALONE[$slug] ?? (($catalog = $this->catalog->find($slug)) !== null ? $catalog + (self::SERVICES[$slug] ?? []) : null);
+    }
+
     /**
      * Everything the template needs, or null for an unknown slug.
      *
@@ -184,7 +219,7 @@ class ServicePageData
      */
     public function for(string $slug): ?array
     {
-        $service = self::STANDALONE[$slug] ?? (($catalog = $this->catalog->find($slug)) !== null ? $catalog + (self::SERVICES[$slug] ?? []) : null);
+        $service = $this->service($slug);
         if ($service === null) {
             return null;
         }

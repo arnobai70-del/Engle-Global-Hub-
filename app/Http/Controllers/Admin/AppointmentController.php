@@ -9,6 +9,7 @@ use App\Models\StudentApplication;
 use App\Models\StudentEnquiry;
 use App\Models\User;
 use App\Services\ActivityRecorder;
+use App\Services\Admin\WorkQueues;
 use App\Services\Consultancy\AppointmentScheduler;
 use App\Services\Consultancy\BookingSlots;
 use App\Services\SettingService;
@@ -33,7 +34,8 @@ class AppointmentController extends Controller
                 ->with(['enquiry:id,reference,full_name', 'application.student:id,first_name,last_name', 'staff:id,name'])
                 ->when(! $user->can('student-applications.view-all'), fn ($query) => $query->where(fn ($query) => $query
                     ->where('staff_user_id', $user->getKey())->orWhereNull('staff_user_id')))
-                ->when($status !== '', fn ($query) => $query->where('status', $status), fn ($query) => $query->where('scheduled_at', '>=', now()->startOfDay()))
+                ->when($status !== '', fn ($query) => $query->where('status', $status), fn ($query) => WorkQueues::requested($request) === null ? $query->where('scheduled_at', '>=', BookingSlots::officeNow()->startOfDay()) : $query)
+                ->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))
                 ->orderBy('scheduled_at')->paginate(25)->withQueryString(),
             'status' => $status,
             'staff' => $this->staff(),
@@ -107,7 +109,11 @@ class AppointmentController extends Controller
             'student_enquiry_id' => [$appointment ? 'prohibited' : 'nullable', 'integer', Rule::exists(StudentEnquiry::class, 'id')],
             'student_application_id' => [$appointment ? 'prohibited' : 'required_without:student_enquiry_id', 'nullable', 'integer', Rule::exists(StudentApplication::class, 'id')],
             'staff_user_id' => ['nullable', 'integer', Rule::in(StoreStudentApplicationRequest::staffUserIds())],
-            'scheduled_at' => ['required', 'date', 'after:now'],
+            // A finished appointment keeps its time while staff mark it as completed or missed.
+            'scheduled_at' => ['required', 'date', Rule::when(
+                $appointment === null || strtotime((string) $request->input('scheduled_at')) !== $appointment->scheduled_at->getTimestamp(),
+                ['after:'.BookingSlots::officeNow()->toDateTimeString()],
+            )],
             'duration_minutes' => ['required', 'integer', 'between:15,240'],
             'mode' => ['required', Rule::in(array_keys(Appointment::MODES))],
             'location_or_link' => ['nullable', 'string', 'max:500'],

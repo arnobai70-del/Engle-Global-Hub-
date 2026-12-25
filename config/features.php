@@ -36,7 +36,7 @@ return [
     ],
     'payments' => [
         'label' => 'Payments',
-        'description' => 'Payment readiness, submission, status, and reconciliation interfaces.',
+        'description' => 'Online payment of invoices and flight payments. Payments already started are still confirmed.',
         'default' => [
             ...$visibleByDefault,
             'public_visible' => false,

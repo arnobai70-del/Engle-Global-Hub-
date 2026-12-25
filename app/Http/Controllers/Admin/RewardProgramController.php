@@ -40,7 +40,7 @@ class RewardProgramController extends Controller
         $program->fill($data);
         $publish = $request->boolean('is_published');
         if ($publish && ! $program->isReadyToPublish()) {
-            return back()->withErrors(['terms' => 'Write the terms and the earning rules before publishing the programme.']);
+            return back()->withErrors(['terms' => __('Write the terms and the earning rules before publishing the programme.')])->withInput();
         }
         $program->is_published = $publish;
         $program->save();

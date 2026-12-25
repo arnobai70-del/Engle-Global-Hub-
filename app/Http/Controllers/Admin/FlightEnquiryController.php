@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\FlightEnquiry;
+use App\Services\Admin\WorkQueues;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -21,7 +22,7 @@ final class FlightEnquiryController extends Controller
         $cabin = in_array($request->query('cabin_class'), ['economy', 'premium_economy', 'business', 'first'], true) ? (string) $request->query('cabin_class') : null;
 
         return view('admin.flight-enquiries.index', [
-            'enquiries' => FlightEnquiry::query()->when($cabin, fn ($query) => $query->where('cabin_class', $cabin))->latest()->paginate(25)->withQueryString(),
+            'enquiries' => FlightEnquiry::query()->when($cabin, fn ($query) => $query->where('cabin_class', $cabin))->tap(fn ($query) => app(WorkQueues::class)->narrow($query, $request))->latest()->paginate(25)->withQueryString(),
             'cabin' => $cabin,
         ]);
     }

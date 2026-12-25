@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\Country;
 use App\Models\ServiceEnquiry;
 use App\Models\User;
+use App\Notifications\NewLeadReceived;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\ServiceDestinationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class ServiceEnquiryTest extends TestCase
@@ -53,8 +55,10 @@ class ServiceEnquiryTest extends TestCase
 
     public function test_guest_enquiry_is_saved_and_signed_in_customer_sees_own_enquiries_only(): void
     {
+        Notification::fake();
         $this->post(route('service-enquiries.store', 'tourist-visa'), $this->payload())
             ->assertRedirect(route('service-enquiries.create', 'tourist-visa'))->assertSessionHas('enquiry_reference');
+        Notification::assertSentOnDemandTimes(NewLeadReceived::class, 1);
         $guestEnquiry = ServiceEnquiry::query()->sole();
         $this->assertNull($guestEnquiry->user_id);
         $this->assertSame('tourist@example.com', $guestEnquiry->email);

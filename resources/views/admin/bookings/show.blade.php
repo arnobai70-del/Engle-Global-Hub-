@@ -19,8 +19,8 @@
                 <dt>Email</dt><dd>{{ $booking->user->email }}</dd>
                 <dt>Provider</dt><dd>{{ ucfirst($booking->provider) }}</dd>
                 <dt>Status</dt><dd>{{ ucfirst($booking->status) }}</dd>
-                <dt>Created</dt><dd>{{ $booking->created_at?->format('M j, Y g:i A') ?? '—' }}</dd>
-                <dt>Resolved</dt><dd>{{ $booking->resolved_at?->format('M j, Y g:i A') ?? 'Not resolved' }}</dd>
+                <dt>Created</dt><dd>{{ \App\Services\Billing\OfficeDate::time($booking->created_at) ?? '—' }}</dd>
+                <dt>Resolved</dt><dd>{{ \App\Services\Billing\OfficeDate::time($booking->resolved_at) ?? 'Not resolved' }}</dd>
             </dl>
         </section>
 
@@ -30,7 +30,7 @@
                 <dl class="abd-list">
                     <dt>Status</dt><dd>{{ ucfirst($booking->paymentAttempt->status) }}</dd>
                     <dt>Amount</dt><dd>{{ $booking->paymentAttempt->currency }} {{ $booking->paymentAttempt->amount }}</dd>
-                    <dt>Resolved</dt><dd>{{ $booking->paymentAttempt->resolved_at?->format('M j, Y g:i A') ?? 'Not resolved' }}</dd>
+                    <dt>Resolved</dt><dd>{{ \App\Services\Billing\OfficeDate::time($booking->paymentAttempt->resolved_at) ?? 'Not resolved' }}</dd>
                 </dl>
             @else
                 <p class="abd-muted">No payment attempt is associated with this booking.</p>

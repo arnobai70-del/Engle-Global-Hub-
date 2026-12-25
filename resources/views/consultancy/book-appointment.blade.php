@@ -11,7 +11,7 @@
 
 @section('content')
 <main>
-    <section class="sg-page-hero v2-tool-hero" style="--sg-page-hero: url('{{ asset('images/malaysia/kuala-lumpur-day.webp') }}')" aria-labelledby="book-title">
+    <section class="sg-page-hero v2-tool-hero" style="--sg-page-hero: url('@pageimage('book-appointment.hero', 'images/malaysia/kuala-lumpur-day.webp', 'Large photo at the top')')" aria-labelledby="book-title">
         <div class="sg-shell">
             <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <span aria-current="page">{{ __('Book a free consultation') }}</span></nav>
             <h1 id="book-title">{{ __('Book a free consultation') }}</h1>
@@ -69,7 +69,7 @@
                     </div>
                     <label class="v2-field" for="bk-note">{{ __('Anything we should know? (optional)') }}<textarea id="bk-note" name="note" rows="3" maxlength="1000">{{ old('note') }}</textarea></label>
                     <label class="v2-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-                    <label class="v2-check"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))><span>{{ __('I agree to be contacted about my study enquiry.') }} <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a></span></label>
+                    <label class="v2-check"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))><span>{{ __('I agree to be contacted about my study enquiry.') }} {{ __('This includes phone calls, email, SMS and WhatsApp.') }} <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a></span></label>
                     <button type="submit" class="v2-btn v2-btn-red v2-btn-block">{{ __('Book my free consultation') }}</button>
                 </div>
             </form>

@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\FlightEnquiry;
 use App\Models\ServiceEnquiry;
 use App\Models\StudentEnquiry;
 use App\Services\SettingService;
@@ -21,7 +22,7 @@ class NewLeadReceived extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public StudentEnquiry|ServiceEnquiry $lead, public string $source)
+    public function __construct(public StudentEnquiry|ServiceEnquiry|FlightEnquiry $lead, public string $source)
     {
         $this->afterCommit();
     }
@@ -29,7 +30,7 @@ class NewLeadReceived extends Notification implements ShouldQueue
     /**
      * Sends the email to the team inbox, if one is configured.
      */
-    public static function notifyTeam(StudentEnquiry|ServiceEnquiry $lead, string $source): void
+    public static function notifyTeam(StudentEnquiry|ServiceEnquiry|FlightEnquiry $lead, string $source): void
     {
         try {
             $inbox = trim((string) app(SettingService::class)->get('contact', 'email'));
@@ -55,6 +56,16 @@ class NewLeadReceived extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $lead = $this->lead;
+        if ($lead instanceof FlightEnquiry) {
+            return (new MailMessage)
+                ->subject('New website lead '.$lead->reference.': Air ticket')
+                ->line('Source: '.$this->source)
+                ->line('Name: '.$lead->contact_name)
+                ->line('Phone / WhatsApp: '.$lead->contact_phone)
+                ->line('Email: '.$lead->contact_email)
+                ->line('Route: '.$lead->origin.' to '.$lead->destination.', '.$lead->departure_date->format('j M Y'))
+                ->action('Open in the admin panel', route('admin.flight-enquiries.show', $lead));
+        }
         $topic = $lead instanceof ServiceEnquiry ? $lead->service->label() : 'Study in '.($lead->destinationCountry?->name ?? 'Malaysia');
         $adminUrl = $lead instanceof ServiceEnquiry
             ? route('admin.service-enquiries.show', $lead)

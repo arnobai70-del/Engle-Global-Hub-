@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\TwoFactorResetController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,11 @@ Route::middleware(['auth', 'verified', 'role:admin|super-admin'])
                 ->whereNumber('user')
                 ->name('users.destroy');
         });
+
+        Route::delete('/users/{user}/two-factor', TwoFactorResetController::class)
+            ->whereNumber('user')
+            ->middleware(['role:super-admin', 'can:users.manage'])
+            ->name('users.two-factor.reset');
 
         Route::middleware('can:roles.view')->group(function () {
             Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');

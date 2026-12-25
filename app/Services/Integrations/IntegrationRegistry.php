@@ -2,6 +2,10 @@
 
 namespace App\Services\Integrations;
 
+use App\Services\Backup\BackupCenter;
+use App\Services\Messaging\HttpSmsSender;
+use App\Services\Messaging\WhatsAppCloudSender;
+use App\Services\Payments\PaymentGateways;
 use App\Services\SettingService;
 use App\Services\Travel\TravelServiceRegistry;
 use Illuminate\Contracts\Config\Repository;
@@ -42,6 +46,10 @@ class IntegrationRegistry
         private Repository $config,
         private TravelServiceRegistry $travel,
         private SettingService $settings,
+        private PaymentGateways $gateways,
+        private BackupCenter $backups,
+        private HttpSmsSender $sms,
+        private WhatsAppCloudSender $whatsApp,
     ) {}
 
     /**
@@ -62,9 +70,11 @@ class IntegrationRegistry
             $this->travelProvider('visa', 'Visa information', 'Tourist / Business / Work Visa', ['VISA_ENABLED', 'VISA_PROVIDER', 'VISA_API_KEY', 'SHERPA_API_BASE_URL'], $travel->get('visa')['available'] ?? false, 'Visa enquiry form', 'service-enquiries.create:tourist-visa'),
             $this->email(),
             $this->queue(),
-            $this->noAdapter('sms', 'Communication', 'SMS', 'Student notifications', 'Email and in-portal notifications', 'notifications.index', 'SmsSender contract is ready; no provider adapter yet.'),
-            $this->noAdapter('whatsapp', 'Communication', 'WhatsApp Business', 'Student and lead communication', 'WhatsApp number collected on enquiry forms; staff contact manually', null, 'WhatsAppSender contract is ready; no provider adapter yet.'),
-            $this->noAdapter('payments', 'Payments', 'Payment gateway', 'Consultancy and travel payments', 'Offline payment recorded by staff', 'admin.payments.index', 'Gateway contract, signed-webhook endpoint and idempotency are ready (config/payments.php); a provider adapter still has to be built.'),
+            $this->messaging('sms', 'SMS', $this->sms->missing(), 'No SMS provider is chosen yet. Fill in the SMS_* values from its documentation and test one message.'),
+            $this->messaging('whatsapp', 'WhatsApp Business', $this->whatsApp->missing(), 'Meta WhatsApp Cloud API. Every template must be approved in WhatsApp Manager first.'),
+            $this->paymentGateway('sslcommerz', 'SSLCommerz', 'Cards, internet banking and wallets. Nagad appears here when it is active on the merchant account.'),
+            $this->paymentGateway('bkash', 'bKash', 'Tokenized checkout.'),
+            $this->backup(),
             $this->noAdapter('maps', 'Other', 'Maps', 'Explore Bangladesh, office location', 'Text address on the support page; OpenStreetMap links for saved coordinates', 'support', 'MapProvider contract is ready; no embedded map provider yet.'),
             $this->analytics(),
             $this->noAdapter('search-console', 'Marketing & SEO', 'Google Search Console', 'SEO', 'Submit /sitemap.xml manually in Search Console', 'sitemap', 'Verification is done in Search Console; the sitemap is generated automatically.'),
@@ -110,6 +120,27 @@ class IntegrationRegistry
             'missing' => $available ? [] : $env,
             'fallback' => $fallback, 'fallback_route' => $fallbackRoute,
             'notes' => '',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function paymentGateway(string $key, string $name, string $about): array
+    {
+        $gateway = $this->gateways->find($key);
+        $enabled = (bool) $this->config->get("payments.gateways.{$key}.enabled");
+        $missing = [...($enabled ? [] : [strtoupper($key).'_ENABLED']), ...($gateway?->missing() ?? [])];
+        $live = $gateway?->mode() === 'live';
+
+        return [
+            'key' => $key, 'group' => 'Payments', 'name' => $name, 'module' => 'Online invoice payment',
+            'provider' => $live ? 'LIVE' : 'SANDBOX',
+            'status' => $missing === [] ? self::STATUS_CONNECTED : self::STATUS_NOT_CONFIGURED,
+            'env' => array_values(array_unique([strtoupper($key).'_ENABLED', strtoupper($key).'_MODE', ...$missing])),
+            'missing' => $missing,
+            'fallback' => 'Offline payment recorded by staff', 'fallback_route' => 'admin.payments.index',
+            'notes' => $about.($live ? '' : ' Sandbox: test money only, never shown to customers on the live website.'),
         ];
     }
 
@@ -162,6 +193,46 @@ class IntegrationRegistry
             'status' => $problems === [] ? self::STATUS_CONNECTED : self::STATUS_ATTENTION,
             'missing' => [],
             'notes' => $problems === [] ? 'No stuck or failed jobs. Keep php artisan queue:work running under a process manager.' : implode('. ', $problems).'.',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function backup(): array
+    {
+        $missing = $this->backups->missing();
+        $last = $this->backups->lastSuccess();
+
+        return [
+            'key' => 'backup', 'group' => 'Other', 'name' => 'Off-server backup', 'module' => 'Daily encrypted backup', 'provider' => $this->backups->isOffsite() ? 'S3' : 'this server only',
+            'status' => match (true) {
+                $missing !== [] => self::STATUS_NOT_CONFIGURED,
+                $this->backups->isFresh($last) => self::STATUS_CONNECTED,
+                default => self::STATUS_ATTENTION,
+            },
+            'env' => ['BACKUP_ENABLED', 'BACKUP_ARCHIVE_PASSWORD', 'BACKUP_S3_BUCKET', 'BACKUP_S3_KEY', 'BACKUP_S3_SECRET', 'BACKUP_S3_ENDPOINT'],
+            'missing' => $missing,
+            'fallback' => 'Manual backup on the server (docs/BACKUP_RESTORE.md)', 'fallback_route' => 'admin.backups.index',
+            'notes' => $last === null ? 'No backup has been made yet.' : 'Last good backup: '.$last->finished_at->diffForHumans().'.',
+        ];
+    }
+
+    /**
+     * @param  list<string>  $missing
+     * @return array<string, mixed>
+     */
+    private function messaging(string $key, string $name, array $missing, string $notes): array
+    {
+        $missing = [...($this->config->get("messaging.{$key}.enabled") ? [] : [strtoupper($key).'_ENABLED']), ...$missing];
+
+        return [
+            'key' => $key, 'group' => 'Communication', 'name' => $name, 'module' => 'Customer updates', 'provider' => $key === 'sms' ? 'HTTP SMS' : 'Meta',
+            'status' => $missing === [] ? self::STATUS_CONNECTED : self::STATUS_NOT_CONFIGURED,
+            'env' => $key === 'sms' ? ['SMS_ENABLED', 'SMS_ENDPOINT', 'SMS_API_KEY', 'SMS_SUCCESS_VALUE'] : ['WHATSAPP_ENABLED', 'WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID'],
+            'missing' => $missing,
+            'fallback' => 'Email and in-portal notifications', 'fallback_route' => 'admin.messages.index',
+            'notes' => $notes,
         ];
     }
 

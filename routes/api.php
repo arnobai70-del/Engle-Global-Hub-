@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthTokenController;
 use App\Http\Controllers\Api\V1\StudentApplicationController;
+use App\Http\Controllers\PayInvoiceController;
 use App\Http\Controllers\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\Route;
  */
 Route::post('/webhooks/payments/{provider}', PaymentWebhookController::class)
     ->where('provider', '[a-z0-9-]+')->middleware('throttle:60,1')->name('api.webhooks.payments');
+
+// The provider sends the customer's browser here, without our session or CSRF token.
+Route::match(['get', 'post'], '/payments/{gateway}/return/{reference}', [PayInvoiceController::class, 'comeBack'])
+    ->where(['gateway' => '[a-z0-9-]+', 'reference' => '[A-Z0-9]+'])->middleware('throttle:60,1')->name('api.payments.return');
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('/auth/tokens', [AuthTokenController::class, 'store'])->middleware('throttle:api-auth')->name('auth.tokens.store');

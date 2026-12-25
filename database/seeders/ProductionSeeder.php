@@ -16,7 +16,7 @@ use Spatie\Permission\PermissionRegistrar;
  * - countries are inserted only when missing (live names and on/off switches are kept);
  * - settings, team members, destinations and content are only created when missing,
  *   always unpublished, and are never published;
- * - the starter superadmin and admin logins are created only when missing (LoginAccountSeeder).
+ * - no login is created: the first super admin comes from php artisan app:create-super-admin.
  *
  * Deliberately NOT run here: DatabaseSeeder (creates a local test user),
  * HomepageContentSeeder, CountrySeeder and CitySeeder (they overwrite live edits).
@@ -44,7 +44,6 @@ class ProductionSeeder extends Seeder
             MenuSeeder::class,
             ExploreBangladeshMenuSeeder::class,
             MenuTidySeeder::class,
-            LoginAccountSeeder::class,
         ]);
     }
 

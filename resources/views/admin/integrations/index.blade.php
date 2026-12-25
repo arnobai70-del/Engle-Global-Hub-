@@ -4,7 +4,7 @@
 <x-admin.page-header title="API & Integrations" description="Status of every third-party connection, the module it serves, and the manual process used when it is not connected." icon="I" eyebrow="API & Integrations" />
 <div class="egh-card">
 <p>Credentials are kept in the server's environment variables, never in the database or on this page. This page shows only whether required values are present. To connect a provider, set the listed variables on the server, then run <code>php artisan config:cache</code> and <code>php artisan app:production-readiness</code>.</p>
-<p>Adding a key for a provider that has no adapter does nothing: a developer must build and test an adapter first. No incoming provider webhooks are used yet, so there are no webhook secrets to configure.</p>
+<p>Adding a key for a provider that has no adapter does nothing: a developer must build and test an adapter first. SSLCommerz payment messages (IPN) are checked with the store password; no other webhook secret is needed.</p>
 </div>
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 @if(session('test_error'))<div class="egh-alert is-error" role="alert">{{ session('test_error') }}</div>@endif

@@ -3,10 +3,13 @@
 use App\Http\Controllers\Hotel\HotelController;
 use App\Http\Controllers\Tour\TourController;
 use App\Http\Controllers\Visa\VisaController;
+use App\Http\Middleware\ApplyPagePreview;
 use App\Http\Middleware\ApplyRedirects;
 use App\Http\Middleware\EnsureFeatureIsVisible;
 use App\Http\Middleware\RedirectWhenPageIsEmpty;
+use App\Http\Middleware\RequireTwoFactorSetup;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ThrottleEachRoute;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -54,11 +57,14 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             SetLocale::class,
+            RequireTwoFactorSetup::class,
+            ApplyPagePreview::class,
         ]);
 
         $middleware->alias([
             'feature' => EnsureFeatureIsVisible::class,
             'has-content' => RedirectWhenPageIsEmpty::class,
+            'throttle' => ThrottleEachRoute::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

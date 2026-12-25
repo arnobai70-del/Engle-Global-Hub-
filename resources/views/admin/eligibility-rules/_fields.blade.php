@@ -1,11 +1,14 @@
 <div class="stu-form-grid">
-    <label>Course level shown to the student<select name="study_level" required>@foreach($levels as $value => $label)<option value="{{ $value }}" @selected(old('study_level', $rule?->study_level) === $value)>{{ $label }}</option>@endforeach</select></label>
-    <fieldset class="stu-full"><legend>Applies to students whose highest qualification is</legend>@foreach($qualifications as $value => $label)<label style="display:inline-flex;gap:6px;margin-right:14px"><input type="checkbox" name="qualifications[]" value="{{ $value }}" @checked(in_array($value, old('qualifications', $rule?->qualifications ?? []), true))> {{ $label }}</label>@endforeach</fieldset>
-    <label>Minimum result (GPA/CGPA, on the scale of that qualification)<input type="number" name="min_gpa" step="0.01" min="0" max="5" value="{{ old('min_gpa', $rule?->min_gpa) }}" placeholder="Empty = no minimum"></label>
-    <label>Minimum English score (IELTS band or equivalent)<input type="number" name="min_english" step="0.5" min="0" max="9" value="{{ old('min_english', $rule?->min_english) }}" placeholder="Empty = no English test needed"></label>
-    <label>Maximum years since last study<input type="number" name="max_gap_years" min="0" max="30" value="{{ old('max_gap_years', $rule?->max_gap_years) }}" placeholder="Empty = any gap"></label>
-    <label>Display order<input type="number" name="sort_order" min="0" max="65535" required value="{{ old('sort_order', $rule?->sort_order ?? 10) }}"></label>
-    <label class="stu-full">Note shown with the result (English, optional)<input name="note_en" maxlength="300" value="{{ old('note_en', $rule?->note_en) }}" placeholder="For example: most institutions also ask for an interview."></label>
-    <label class="stu-full">Note shown with the result (Bengali, optional)<input name="note_bn" lang="bn" maxlength="300" value="{{ old('note_bn', $rule?->note_bn) }}"></label>
-    <label style="display:flex;gap:8px;align-items:center"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $rule?->is_active ?? true))> Active</label>
+    <x-admin.form.field name="study_level" label="Course level shown to the student" :value="$rule?->study_level" :options="array_map('__', $levels)" required />
+    <x-admin.form.field name="min_gpa" type="number" step="0.01" min="0" max="5" label="Minimum result (GPA/CGPA, on the scale of that qualification)" :value="$rule?->min_gpa" auto="Empty = no minimum" />
+    <fieldset class="stu-full"><legend>{{ __('Applies to students whose highest qualification is') }}</legend>@foreach($qualifications as $value => $label)<label class="admin-inline-check"><input type="checkbox" name="qualifications[]" value="{{ $value }}" @checked(in_array($value, old('qualifications', $rule?->qualifications ?? []), true))> {{ __($label) }}</label>@endforeach @error('qualifications')<span class="admin-field-error">{{ $message }}</span>@enderror</fieldset>
+    <x-admin.form.field name="min_english" type="number" step="0.5" min="0" max="9" label="Minimum English score (IELTS band or equivalent)" :value="$rule?->min_english" auto="Empty = no English test needed" />
+    <x-admin.form.field name="max_gap_years" type="number" min="0" max="30" label="Maximum years since last study" :value="$rule?->max_gap_years" auto="Empty = any gap" />
 </div>
+<x-admin.form.group title="More options" :fields="['note_en', 'note_bn', 'sort_order', 'is_active']">
+    <x-admin.form.field name="note_en" label="Note shown with the result" :value="$rule?->note_en" maxlength="300" auto="For example: most institutions also ask for an interview." full />
+    <x-admin.form.field name="note_bn" label="Note in Bengali" :value="$rule?->note_bn" maxlength="300" bn full />
+    <x-admin.form.field name="sort_order" type="number" min="0" max="65535" label="Display order" :value="$rule?->sort_order ?? 10" required />
+    <x-admin.form.check name="is_active" label="Active" :checked="$rule?->is_active ?? true" />
+</x-admin.form.group>
+<x-admin.form.actions />

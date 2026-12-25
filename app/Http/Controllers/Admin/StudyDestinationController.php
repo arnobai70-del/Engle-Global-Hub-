@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\BusinessService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateStudyDestinationRequest;
-use App\Models\MediaAsset;
 use App\Models\ServiceDestination;
 use App\Models\StudyDestination;
 use App\Services\ActivityRecorder;
+use App\Services\Content\FormPhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,13 +37,20 @@ class StudyDestinationController extends Controller
 
         return view('admin.study-destinations.form', [
             'destination' => $studyDestination,
-            'media' => MediaAsset::query()->orderBy('collection')->latest('id')->limit(200)->get(['id', 'path', 'alt_text', 'collection']),
         ]);
     }
 
-    public function update(UpdateStudyDestinationRequest $request, StudyDestination $studyDestination, ActivityRecorder $activity): RedirectResponse
+    public function update(UpdateStudyDestinationRequest $request, StudyDestination $studyDestination, ActivityRecorder $activity, FormPhoto $photos): RedirectResponse
     {
         $data = $request->validated();
+        if ($request->hasFile('hero_photo') || $request->boolean('remove_hero_photo') || array_key_exists('hero_media_id', $data)) {
+            $photoText = 'Study in '.$studyDestination->country?->name;
+            $data['hero_media_id'] = $photos->assetId($request, 'hero_photo', isset($data['hero_media_id']) ? (int) $data['hero_media_id'] : null, $photoText);
+            if ($data['hero_media_id'] !== null && $data['hero_media_id'] !== $studyDestination->hero_media_id && blank($data['hero_alt'] ?? null)) {
+                $data['hero_alt'] = $photoText;
+            }
+        }
+        unset($data['hero_photo']);
         DB::transaction(function () use ($studyDestination, $data): void {
             $studyDestination->fill(collect($data)->except('items')->all())->save();
             $this->syncItems($studyDestination, $data['items'] ?? []);
@@ -52,12 +59,14 @@ class StudyDestinationController extends Controller
 
         $studyDestination->load('items');
         $missingSources = $studyDestination->factsWithoutSource()->count();
-        $status = 'Saved.'.($missingSources > 0 ? ' '.$missingSources.' fact(s) have no source yet: add the official link before publishing them.' : '');
+        $status = __('Saved.').($missingSources > 0 ? ' '.__(':count fact(s) have no source yet: add the official link before publishing them.', ['count' => $missingSources]) : '');
         if ($studyDestination->status === StudyDestination::STATUS_PUBLISHED && ! $studyDestination->isComplete()) {
-            $status .= ' The page is published but hidden until these are done: '.implode(' ', $studyDestination->publishBlockers());
+            $status .= ' '.__('The page is published but hidden until these are done:').' '.implode(' ', $studyDestination->publishBlockers());
         }
 
-        return redirect()->route('admin.study-destinations.edit', $studyDestination)->with('status', $status);
+        $section = preg_match('/^[a-z_]+$/', (string) $request->input('_form')) === 1 ? '#'.$request->input('_form') : '';
+
+        return redirect()->to(route('admin.study-destinations.edit', $studyDestination).$section)->with('status', $status);
     }
 
     public function status(Request $request, StudyDestination $studyDestination, ActivityRecorder $activity): RedirectResponse
@@ -65,7 +74,7 @@ class StudyDestinationController extends Controller
         $status = $request->validate(['status' => ['required', Rule::in([StudyDestination::STATUS_DRAFT, StudyDestination::STATUS_PUBLISHED])]])['status'];
         $studyDestination->load('items');
         if ($status === StudyDestination::STATUS_PUBLISHED && ! $studyDestination->isComplete()) {
-            return back()->withErrors(['status' => 'Not published yet: '.implode(' ', $studyDestination->publishBlockers())]);
+            return back()->withErrors(['status' => __('Not published yet:').' '.implode(' ', $studyDestination->publishBlockers())]);
         }
 
         $studyDestination->forceFill([

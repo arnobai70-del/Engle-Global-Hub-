@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Services\SettingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -190,6 +191,24 @@ class SettingServiceTest extends TestCase
                 'site_name'
             )
         );
+    }
+
+    public function test_a_setting_is_looked_up_only_once_in_a_request(): void
+    {
+        config(['cache.default' => 'database']);
+        $settings = app(SettingService::class);
+        $settings->set('contact', 'phone', '+8801700000000');
+        $settings->get('contact', 'phone');
+
+        DB::enableQueryLog();
+        foreach (range(1, 5) as $ignored) {
+            $this->assertSame('+8801700000000', $settings->get('contact', 'phone'));
+            $this->assertNull($settings->get('contact', 'not-saved'));
+        }
+
+        $this->assertLessThan(10, count(DB::getQueryLog()), 'Repeated reads must not query again.');
+        $settings->set('contact', 'phone', '+8801711111111');
+        $this->assertSame('+8801711111111', $settings->get('contact', 'phone'));
     }
 
     public function test_set_invalidates_cached_setting_value(): void

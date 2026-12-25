@@ -7,7 +7,9 @@ use App\Models\ContentEntry;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\StarterContentSeeder;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 final class WhyUsAndAccountTypesTest extends TestCase
@@ -107,5 +109,33 @@ final class WhyUsAndAccountTypesTest extends TestCase
             'password' => 'Str0ng-Passw0rd!',
             'password_confirmation' => 'Str0ng-Passw0rd!',
         ], $overrides);
+    }
+
+    public function test_the_reset_form_gives_the_same_answer_for_known_and_unknown_addresses(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $answers = [];
+        foreach ([$user->email, $user->email, 'nobody@example.com'] as $email) {
+            $this->from(route('password.request'))->post(route('password.email'), ['email' => $email])
+                ->assertRedirect(route('password.request'))->assertSessionHasNoErrors();
+            $answers[] = session('status');
+        }
+
+        $this->assertCount(1, array_unique($answers));
+        $this->assertStringContainsString('If an account uses this email address', $answers[0]);
+        Notification::assertSentToTimes($user, ResetPassword::class, 1);
+    }
+
+    public function test_sign_up_and_reset_forms_stop_endless_repeats(): void
+    {
+        foreach (range(1, 6) as $try) {
+            $this->post(route('password.email'), ['email' => "nobody{$try}@example.com"])->assertRedirect();
+        }
+
+        $this->post(route('password.email'), ['email' => 'nobody7@example.com'])->assertTooManyRequests();
+        $this->post(route('register.store'), [])->assertTooManyRequests();
+        $this->get(route('register'))->assertOk();
     }
 }

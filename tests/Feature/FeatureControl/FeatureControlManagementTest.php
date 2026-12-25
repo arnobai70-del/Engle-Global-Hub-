@@ -343,6 +343,39 @@ final class FeatureControlManagementTest extends TestCase
         ]);
     }
 
+    public function test_the_dashboard_form_switches_a_feature_off_and_on_again(): void
+    {
+        $superAdmin = $this->userWithRole('super-admin');
+        $form = ['public_visible' => '1', 'authenticated_visible' => '1', 'admin_visible' => '0', 'message' => ''];
+
+        $this->actingAs($superAdmin)->patch(route('admin.features.update', 'support'), ['enabled' => '0', ...$form])
+            ->assertSessionHas('status', 'Support feature is now disabled.');
+        $this->app->forgetScopedInstances();
+        $this->assertFalse(app(FeatureManager::class)->all()['support']['enabled']);
+        $this->assertTrue(app(FeatureManager::class)->all()['support']['public_visible']);
+
+        $this->actingAs($superAdmin)->patch(route('admin.features.update', 'support'), ['enabled' => '1', ...$form])
+            ->assertSessionHas('status', 'Support feature is now enabled.');
+        $this->app->forgetScopedInstances();
+        $state = app(FeatureManager::class)->all()['support'];
+        $this->assertSame([true, true, true, false], [$state['enabled'], $state['public_visible'], $state['authenticated_visible'], $state['admin_visible']]);
+    }
+
+    public function test_pages_do_not_link_to_features_that_are_switched_off(): void
+    {
+        $customer = $this->userWithRole('customer');
+        foreach (['student-consultancy', 'bookings', 'account', 'support'] as $feature) {
+            app(FeatureManager::class)->update($feature, $this->state(false));
+        }
+
+        foreach ([route('dashboard'), route('billing.index'), route('travel-services.index')] as $url) {
+            $html = (string) $this->actingAs($customer)->get($url)->assertOk()->getContent();
+            foreach ([route('consultancy.malaysia'), route('consultancy.singapore'), route('student.applications.index'), route('bookings.index'), route('account.overview'), route('support')] as $off) {
+                $this->assertDoesNotMatchRegularExpression('/href="'.preg_quote($off, '/').'["#]/', $html, $url.' still links to '.$off);
+            }
+        }
+    }
+
     private function userWithRole(string $role): User
     {
         $user = User::factory()->create();

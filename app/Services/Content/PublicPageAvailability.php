@@ -12,6 +12,7 @@ use App\Models\Institution;
 use App\Models\Offer;
 use App\Models\Review;
 use App\Models\RewardProgram;
+use App\Models\TourPackage;
 use App\Services\Consultancy\BookingSlots;
 use App\Services\Consultancy\MalaysiaCostCalculator;
 use App\Services\Consultancy\StudyCountries;
@@ -34,7 +35,7 @@ class PublicPageAvailability
         'consultancy.guides.index', 'consultancy.institutions.index', 'mobile-app',
         'consultancy.malaysia.guides.index', 'consultancy.malaysia.institutions.index',
         'consultancy.malaysia.eligibility', 'consultancy.malaysia.cost-calculator', 'consultancy.malaysia.courses',
-        'appointments.book',
+        'appointments.book', 'tour-packages.index',
     ];
 
     public function __construct(private SettingService $settings, private StudyCountries $countries) {}
@@ -77,6 +78,7 @@ class PublicPageAvailability
                 'mobile-app' => $this->hasAppStoreLink(),
                 'consultancy.malaysia.eligibility' => EligibilityRule::query()->where('is_active', true)->exists(),
                 'consultancy.malaysia.cost-calculator' => app(MalaysiaCostCalculator::class)->isAvailable(),
+                'tour-packages.index' => TourPackage::query()->published()->exists(),
                 'appointments.book' => app(BookingSlots::class)->isAvailable(),
                 'consultancy.malaysia.courses' => Course::query()->where('is_active', true)->whereIn('institution_id', Institution::query()->publiclyListed()->whereHas('country', fn ($query) => $query->where('iso2', 'MY'))->select('id'))->exists(),
                 default => true,
@@ -93,9 +95,9 @@ class PublicPageAvailability
 
     private function hasAppStoreLink(): bool
     {
-        $homepage = $this->settings->group('homepage');
+        $app = $this->settings->group('app');
 
-        return filter_var($homepage['google_play_url'] ?? null, FILTER_VALIDATE_URL) !== false
-            || filter_var($homepage['app_store_url'] ?? null, FILTER_VALIDATE_URL) !== false;
+        return filter_var($app['google_play_url'] ?? null, FILTER_VALIDATE_URL) !== false
+            || filter_var($app['app_store_url'] ?? null, FILTER_VALIDATE_URL) !== false;
     }
 }

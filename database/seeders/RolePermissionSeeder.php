@@ -70,6 +70,8 @@ class RolePermissionSeeder extends Seeder
 
             'integrations.view',
 
+            'backups.view',
+
             'student-applications.view-all',
 
             'courses.view',
@@ -81,6 +83,21 @@ class RolePermissionSeeder extends Seeder
             'payments.view',
             'payments.record',
             'payments.verify',
+
+            'billing.view',
+            'billing.manage',
+            'billing.cancel',
+
+            'refunds.request',
+            'refunds.approve',
+            'refunds.pay',
+            'finance.view-all',
+
+            'messages.view',
+            'messages.manage',
+
+            'tour-packages.view',
+            'tour-packages.manage',
 
             'seo.manage',
 
@@ -151,6 +168,8 @@ class RolePermissionSeeder extends Seeder
         $admin->syncPermissions([
             'dashboard.view',
 
+            'backups.view',
+
             'menus.manage',
 
             'users.view',
@@ -191,6 +210,21 @@ class RolePermissionSeeder extends Seeder
             'payments.view',
             'payments.record',
             'payments.verify',
+
+            'billing.view',
+            'billing.manage',
+            'billing.cancel',
+
+            'refunds.request',
+            'refunds.approve',
+            'refunds.pay',
+            'finance.view-all',
+
+            'messages.view',
+            'messages.manage',
+
+            'tour-packages.view',
+            'tour-packages.manage',
             'seo.manage',
             'forums.moderate',
             'rewards.manage',
@@ -236,7 +270,8 @@ class RolePermissionSeeder extends Seeder
                 'student-enquiries.view', 'student-enquiries.manage',
                 'student-applications.view', 'student-applications.manage',
                 'courses.view', 'appointments.view', 'appointments.manage',
-                'payments.view', 'payments.record',
+                'payments.view', 'payments.record', 'refunds.request',
+                'billing.view', 'billing.manage',
             ],
             'visa-officer' => [
                 'dashboard.view',
@@ -248,14 +283,24 @@ class RolePermissionSeeder extends Seeder
                 'student-enquiries.view', 'student-enquiries.manage',
                 'service-enquiries.view', 'service-enquiries.manage',
                 'appointments.view', 'appointments.manage', 'forums.moderate',
+                'billing.view', 'billing.manage', 'messages.view',
+                'tour-packages.view', 'tour-packages.manage',
+            ],
+            'finance' => [
+                'dashboard.view',
+                'billing.view', 'billing.manage', 'billing.cancel',
+                'payments.view', 'payments.record', 'payments.verify',
+                'refunds.request', 'refunds.approve', 'refunds.pay',
+                'finance.view-all',
             ],
             'content-editor' => [
                 'dashboard.view',
                 'content.view', 'content.manage', 'master-data.view', 'forums.moderate',
+                'tour-packages.view', 'tour-packages.manage',
             ],
             'seo-manager' => [
                 'dashboard.view',
-                'content.view', 'seo.manage',
+                'content.view', 'seo.manage', 'tour-packages.view',
             ],
         ];
 

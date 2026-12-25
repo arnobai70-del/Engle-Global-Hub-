@@ -42,8 +42,8 @@
                             <span class="ab-muted">Not started</span>
                         @endif
                     </td>
-                    <td>{{ $booking->created_at?->format('M j, Y g:i A') ?? '—' }}</td>
-                    <td>{{ $booking->resolved_at?->format('M j, Y g:i A') ?? '—' }}</td>
+                    <td>{{ \App\Services\Billing\OfficeDate::time($booking->created_at) ?? '—' }}</td>
+                    <td>{{ \App\Services\Billing\OfficeDate::time($booking->resolved_at) ?? '—' }}</td>
                     <td><a class="ab-link" href="{{ route('admin.bookings.show', $booking) }}">View</a></td>
                 </tr>
             @empty
