@@ -37,6 +37,7 @@
     <link rel="preload" href="{{ asset('fonts/poppins-700-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ $themeCss('css/egh-sg.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-v2.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss('css/egh-polish.css') }}">
     @include('partials.analytics.meta-pixel-head')
     {{-- Travelpayouts Drive: provider-supplied tag, production only (config services.travelpayouts.drive_script).
          Added after the page has loaded and isolated, so a failure in it can never break the site's own scripts. --}}
