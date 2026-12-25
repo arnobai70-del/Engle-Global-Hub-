@@ -95,9 +95,9 @@ class PublicPageAvailability
 
     private function hasAppStoreLink(): bool
     {
-        $homepage = $this->settings->group('homepage');
+        $app = $this->settings->group('app');
 
-        return filter_var($homepage['google_play_url'] ?? null, FILTER_VALIDATE_URL) !== false
-            || filter_var($homepage['app_store_url'] ?? null, FILTER_VALIDATE_URL) !== false;
+        return filter_var($app['google_play_url'] ?? null, FILTER_VALIDATE_URL) !== false
+            || filter_var($app['app_store_url'] ?? null, FILTER_VALIDATE_URL) !== false;
     }
 }

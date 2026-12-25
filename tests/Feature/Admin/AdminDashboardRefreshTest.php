@@ -43,8 +43,7 @@ final class AdminDashboardRefreshTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Continue your journey')
-            ->assertSee('Account snapshot')
+            ->assertSee('Travel services')
             ->assertDontSee('data-dashboard=', false)
             ->assertDontSee('Feature control');
     }

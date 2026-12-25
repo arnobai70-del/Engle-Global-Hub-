@@ -7,6 +7,7 @@ use App\Models\Destination;
 use App\Models\StudyDestination;
 use App\Models\TourPackage;
 use App\Services\Admin\AdminAccess;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
@@ -41,18 +42,16 @@ class PageEditLinks
         }
 
         $links = [];
-        foreach ($data as $record) {
-            [$editor, $label] = match (true) {
-                $record instanceof TourPackage => ['admin.tour-packages.edit', 'Edit this package'],
-                $record instanceof Destination => ['admin.destinations.edit', 'Edit this place'],
-                $record instanceof StudyDestination => ['admin.study-destinations.edit', 'Edit this country'],
-                $record instanceof ContentEntry => ['admin.content.edit', 'Edit this text'],
-                default => [null, null],
-            };
-            if ($editor !== null && $record->exists && $this->access->allows($user, $editor)) {
-                $links[] = ['label' => __($label), 'url' => route($editor, $record)];
-                break;
-            }
+        $record = $this->record($request, $data);
+        [$editor, $label] = match (true) {
+            $record instanceof TourPackage => ['admin.tour-packages.edit', 'Edit this package'],
+            $record instanceof Destination => ['admin.destinations.edit', 'Edit this place'],
+            $record instanceof StudyDestination => ['admin.study-destinations.edit', 'Edit this country'],
+            $record instanceof ContentEntry => ['admin.content.edit', 'Edit this text'],
+            default => [null, null],
+        };
+        if ($editor !== null && $this->access->allows($user, $editor)) {
+            $links[] = ['label' => __($label), 'url' => route($editor, $record)];
         }
 
         $page = $this->page($route, $request);
@@ -61,6 +60,28 @@ class PageEditLinks
         }
 
         return $links;
+    }
+
+    /**
+     * The record the address names. A page also hands over the records it only lists, and
+     * those must not be offered for editing.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function record(Request $request, array $data): ?Model
+    {
+        foreach (array_reverse($request->route()?->parameters() ?? []) as $value) {
+            foreach ($data as $record) {
+                if (! $record instanceof Model || $record->getKey() === null) {
+                    continue;
+                }
+                if ($value instanceof Model ? $record->is($value) : $record->getAttribute('slug') === $value) {
+                    return $record;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function page(string $route, Request $request): ?string

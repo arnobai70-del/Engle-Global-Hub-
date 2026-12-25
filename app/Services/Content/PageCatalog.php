@@ -3,6 +3,8 @@
 namespace App\Services\Content;
 
 use App\Enums\ContentType;
+use App\Http\Controllers\ContentPageController;
+use App\Models\DestinationListing;
 use App\Services\Travel\ServicePageData;
 use App\Services\Travel\TravelPageContent;
 use Illuminate\Support\Facades\Route;
@@ -80,7 +82,7 @@ class PageCatalog
         'study-tools' => ['Top photo of the study tools', 'Study pages', 'consultancy.malaysia.eligibility', ['partials/tools/hero.blade.php'], []],
         'book-appointment' => ['Book an appointment', 'Study pages', 'appointments.book', ['consultancy/book-appointment.blade.php'], ['hours', 'seo']],
 
-        'travel-services' => ['All travel services', 'Travel and service pages', 'travel-services.index', ['travel/index.blade.php'], ['seo']],
+        'travel-services' => ['All travel services', 'Travel and service pages', 'travel-services.index', ['travel/index.blade.php', 'app/Http/Controllers/TravelServicesController.php'], ['seo']],
         'tour-packages' => ['Tour packages', 'Travel and service pages', 'tour-packages.index', ['tour-packages/index.blade.php'], ['packages', 'seo']],
         'tour-package' => ['One tour package (shared headings)', 'Travel and service pages', 'tour-packages.show', ['tour-packages/show.blade.php'], ['packages']],
         'explore' => ['Explore Bangladesh', 'Travel and service pages', 'explore-bangladesh.index', ['explore/index.blade.php'], ['places', 'seo'], ['explore-essentials']],
@@ -145,6 +147,16 @@ class PageCatalog
         $needed = Route::getRoutes()->getByName($entry['route'])?->parameterNames() ?? [];
 
         return array_diff($needed, array_keys($entry['params'])) === [] ? route($entry['route'], $entry['params']) : null;
+    }
+
+    /** The page sends visitors to the homepage until its first item is published. */
+    public function isWaitingForContent(string $page): bool
+    {
+        $name = (string) ($this->find($page)['route'] ?? '');
+        $route = Route::getRoutes()->getByName($name);
+
+        return $route !== null && in_array('has-content', $route->gatherMiddleware(), true)
+            && ! app(PublicPageAvailability::class)->isAvailable($name);
     }
 
     /** @return list<array{label: string, texts: list<string>}> */
@@ -215,6 +227,12 @@ class PageCatalog
         $groups = $entry['service'] === null ? [] : $this->services->sources($entry['service']);
         if (isset(self::SEARCH_VIEWS[$entry['service']])) {
             $groups[self::SEARCH_LABEL] = array_values($this->travel->defaults()[$entry['service']] ?? []);
+        }
+        if ($page === 'articles') {
+            $groups['Headings of the list pages'] = ContentPageController::listingTexts();
+        }
+        if ($page === 'explore-place') {
+            $groups['Headings of the lists'] = array_values(DestinationListing::TYPES);
         }
         foreach ($entry['files'] as $index => $file) {
             $this->readFile($file, $this->firstLabel($entry, $file, $index), $groups, $found);

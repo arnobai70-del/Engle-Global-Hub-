@@ -43,6 +43,7 @@ class PageController extends Controller
             'page' => $page,
             'entry' => $entry,
             'url' => $this->catalog->url($page),
+            'waiting' => $this->catalog->isWaitingForContent($page),
             'draft' => $draft,
             'payload' => $payload,
             'groups' => $this->catalog->groups($page),

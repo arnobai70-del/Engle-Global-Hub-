@@ -11,9 +11,9 @@
 <x-admin.page-header :title="$title" :description="\App\Services\Billing\BillingSource::label($source)" icon="B" :eyebrow="__('Finance')"><a class="egh-button secondary" href="{{ $document->exists ? route('admin.billing.show', $document) : route('admin.billing.index', $type) }}">{{ __('Back') }}</a></x-admin.page-header>
 <x-admin.form :action="$document->exists ? route('admin.billing.update', $document) : route('admin.billing.store', $type)" :method="$document->exists ? 'PATCH' : 'POST'">@if(! $document->exists && $source)<input type="hidden" name="source_type" value="{{ \App\Services\Billing\BillingSource::key($source) }}"><input type="hidden" name="source_id" value="{{ $source->getKey() }}">@endif
 <div class="stu-form-grid">
-<label>{{ __('Customer name') }}<input name="customer_name" maxlength="150" value="{{ old('customer_name', $document->customer_name) }}" required></label>
-<label>{{ __('Phone') }}<input name="customer_phone" maxlength="40" value="{{ old('customer_phone', $document->customer_phone) }}"></label>
-<label>{{ __('Email') }}<input type="email" name="customer_email" maxlength="254" value="{{ old('customer_email', $document->customer_email) }}"></label>
+<x-admin.form.field name="customer_name" label="Customer name" :value="$document->customer_name" maxlength="150" required />
+<x-admin.form.field name="customer_phone" label="Phone" :value="$document->customer_phone" hint="Phone or email is needed" maxlength="40" />
+<x-admin.form.field name="customer_email" label="Email" :value="$document->customer_email" type="email" hint="Phone or email is needed" maxlength="254" />
 </div>
 <fieldset data-admin-section style="border:0;padding:0;margin:20px 0 0"><legend><strong>{{ __('Items') }}</strong></legend>
 @foreach($rows as $index => $row)

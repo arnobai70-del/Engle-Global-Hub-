@@ -206,8 +206,8 @@
                 <li><a href="{{ route('services.show', 'civil-construction') }}">{{ __('Civil & Construction Work') }}</a></li>
                 <li><a href="{{ route('b2b.info') }}">{{ __('Become a partner (B2B)') }}</a></li>
                 <li><a href="{{ route('search') }}">{{ __('Search') }}</a></li>
-                @foreach(['explore-bangladesh.index' => 'Explore Bangladesh', 'offers.index' => 'Offers & Promotions', 'reviews.index' => 'Reviews', 'forums.index' => 'Forums', 'inspiration.index' => 'Get Inspired', 'restaurants.index' => 'Restaurants', 'rewards.index' => 'Rewards', 'map' => 'Map', 'mobile-app' => 'Mobile App'] as $moreRoute => $moreLabel)
-                    @if($pageAvailable($moreRoute))<li><a href="{{ route($moreRoute) }}">{{ __($moreLabel) }}</a></li>@endif
+                @foreach(['explore-bangladesh.index' => __('Explore Bangladesh'), 'offers.index' => __('Offers & Promotions'), 'reviews.index' => __('Reviews'), 'forums.index' => __('Forums'), 'inspiration.index' => __('Get Inspired'), 'restaurants.index' => __('Restaurants'), 'rewards.index' => __('Rewards'), 'map' => __('Map'), 'mobile-app' => __('Mobile App')] as $moreRoute => $moreLabel)
+                    @if($pageAvailable($moreRoute))<li><a href="{{ route($moreRoute) }}">{{ $moreLabel }}</a></li>@endif
                 @endforeach
             </ul></div>
             @endif

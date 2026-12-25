@@ -11,6 +11,7 @@
     @if($url)<a class="egh-button secondary" href="{{ $url }}" target="_blank" rel="noopener">{{ __('View live page') }}</a>@endif
 </x-admin.page-header>
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
+@if($waiting)<div class="egh-alert" role="note">{{ __('This page has nothing published yet, so visitors are sent to the homepage. Your changes are kept and show as soon as the first item is published.') }}</div>@endif
 @if($draft)
     <div class="egh-alert" role="note">{{ __('You are editing a draft. It is not on the website yet.') }}
         <form method="POST" action="{{ route('admin.pages.discard', $page) }}" class="admin-inline-form">@csrf @method('DELETE')<button class="egh-button secondary">{{ __('Remove the draft') }}</button></form>

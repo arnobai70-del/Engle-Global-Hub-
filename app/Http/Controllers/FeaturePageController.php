@@ -26,14 +26,14 @@ class FeaturePageController extends Controller
     public function mobileApp(SettingService $settings): View
     {
         try {
-            $homepage = $settings->group('homepage');
+            $app = $settings->group('app');
         } catch (Throwable) {
-            $homepage = [];
+            $app = [];
         }
 
         return view('features.mobile-app', [
-            'googlePlayUrl' => filter_var($homepage['google_play_url'] ?? null, FILTER_VALIDATE_URL) ?: null,
-            'appStoreUrl' => filter_var($homepage['app_store_url'] ?? null, FILTER_VALIDATE_URL) ?: null,
+            'googlePlayUrl' => filter_var($app['google_play_url'] ?? null, FILTER_VALIDATE_URL) ?: null,
+            'appStoreUrl' => filter_var($app['app_store_url'] ?? null, FILTER_VALIDATE_URL) ?: null,
         ]);
     }
 }

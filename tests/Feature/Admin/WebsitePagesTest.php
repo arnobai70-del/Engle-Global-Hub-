@@ -3,10 +3,12 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\PageRevision;
+use App\Models\TourPackage;
 use App\Models\TranslationOverride;
 use App\Models\User;
 use App\Services\Content\PageCatalog;
 use App\Services\Content\PageState;
+use App\Services\SettingService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -141,6 +143,43 @@ final class WebsitePagesTest extends TestCase
         $this->save('about', [], 'publish')->assertForbidden();
 
         $this->actingAs($this->editor('finance'))->get(route('admin.pages.index'))->assertForbidden();
+    }
+
+    public function test_the_editor_says_when_a_page_is_still_empty_for_visitors(): void
+    {
+        $notice = 'visitors are sent to the homepage';
+        $this->actingAs($this->editor())->get(route('admin.pages.edit', 'mobile-app'))->assertOk()->assertSee($notice);
+        $this->get(route('admin.pages.edit', 'about'))->assertOk()->assertDontSee($notice);
+
+        app(SettingService::class)->set('app', 'google_play_url', 'https://play.google.com/store/apps/details?id=test');
+        $this->get(route('admin.pages.edit', 'mobile-app'))->assertOk()->assertDontSee($notice);
+    }
+
+    public function test_the_headings_of_the_article_lists_can_be_edited(): void
+    {
+        $this->actingAs($this->editor());
+        $this->save('articles', ['texts' => $this->text('Restaurants', 'Places to eat', '')], 'publish')->assertSessionHasNoErrors();
+        $this->get(route('restaurants.index'))->assertOk()->assertSee('Places to eat');
+    }
+
+    public function test_the_service_cards_of_the_travel_page_can_be_edited(): void
+    {
+        $this->actingAs($this->editor());
+        $this->save('travel-services', ['texts' => $this->text('Your own schedule, transport and guide.', 'A trip only for you.', '')], 'publish')->assertSessionHasNoErrors();
+        $this->get(route('travel-services.index'))->assertOk()->assertSee('A trip only for you.')->assertDontSee('Your own schedule, transport and guide.');
+    }
+
+    public function test_a_list_page_offers_no_link_for_the_records_it_lists(): void
+    {
+        [$first, $second] = TourPackage::factory()->count(2)->create(['is_published' => true])->all();
+
+        $this->actingAs($this->editor('admin'))->get(route('tour-packages.index'))->assertOk()
+            ->assertSee($first->title)
+            ->assertSee(route('admin.pages.edit', 'tour-packages'), false)
+            ->assertDontSee('Edit this package');
+        $this->get(route('tour-packages.show', $second->slug))->assertOk()
+            ->assertSee(route('admin.tour-packages.edit', $second), false)
+            ->assertDontSee(route('admin.tour-packages.edit', $first), false);
     }
 
     /** @return array<string, array<string, string>> */

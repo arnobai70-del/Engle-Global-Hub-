@@ -24,6 +24,12 @@ class ContentPageController extends Controller
         'success-stories' => ['type' => ContentType::SuccessStory, 'title' => 'Success Stories', 'intro' => 'Stories shared by our students with their consent.'],
     ];
 
+    /** @return list<string> the headings and introductions of the list pages, for the page editor */
+    public static function listingTexts(): array
+    {
+        return array_merge(...array_map(static fn (array $listing): array => [$listing['title'], $listing['intro']], array_values(array_diff_key(self::LISTINGS, ['company' => true]))));
+    }
+
     public function index(string $listing): View
     {
         $config = self::LISTINGS[$listing] ?? abort(404);

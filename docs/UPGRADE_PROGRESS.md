@@ -336,8 +336,8 @@ All larger admin forms use `resources/views/components/admin/form/*`: few fields
 | Study destination | 33 | 4 (one section) | 0 (a draft) |
 | Website content: FAQ | 30 | 2 | 2 |
 | Website content: other types | 30 | 4 to 6 | 1 to 2 |
-| Tour package | 30 | 6 | 2 |
-| Destination | 25 | 5 | 1 |
+| Tour package | 30 | 6 | 3 (5 to publish) |
+| Destination | 25 | 5 | 1 (2 to publish) |
 | Menu item | 16 | 3 | 2 |
 | Invoice, quotation | 15 | 6 | 4 |
 | Reward programme | 13 | 3 | 1 |
@@ -385,3 +385,19 @@ Almost every public text already went through the translation system, so **Admin
 ### Sample data
 
 Visitors could not see sample hotels, tours or prices before (without a live provider they get the enquiry page). The unused sample hotels, sample tours, sample visa answers and the "Demo Preview" texts were removed from the code as well. The hotel room and guest steps keep their sample layout only on a local computer.
+
+## Final checks of prompt 2
+
+Checked in a real browser (Edge, 1366 and 390 px) on a separate MariaDB test database:
+
+- All roles sign in, land on their own dashboard, and every page of their menu opens (no errors, no sideways scrolling on phones).
+- One tour package, FAQ, offer, destination, study destination, success story, photo and invoice were made through the short forms.
+- One text was changed on every page listed in Admin › Website pages, published, seen on the public page and put back.
+
+Found and fixed on the way:
+
+- `/tour-packages` failed for signed-in staff once a package was published: "Edit this page" picked up records from the list. It now uses only the record in the address.
+- The Google Play and App Store links were saved in one settings group and read from another, so the Mobile app page never opened.
+- The headings of the article lists, the cards on Travel services, the "Where to stay" headings and the lower footer links were missing in the page editor.
+- The editor now says when a page has nothing published yet and visitors are sent to the homepage.
+- The invoice form says that a phone number or an email is needed. The photo picker opens in the middle.

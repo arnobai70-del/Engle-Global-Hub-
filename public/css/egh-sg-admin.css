@@ -134,6 +134,8 @@ button.admin-topbar-link { font: inherit; font-size: 13px; }
 
 /* Forms: a few fields first, the rest in closed groups */
 .admin-body .admin-form label { font-weight: 500; }
+.admin-body .admin-form .stu-form-grid label { align-content: start; }
+.admin-body .admin-form [data-add-row] { margin-top: 12px; }
 .admin-form .admin-label { display: block; color: #10233f; font-weight: 600; }
 .admin-form .admin-label em { margin-left: 5px; color: #a3121a; font-size: 13px; font-style: normal; font-weight: 500; }
 .admin-form label > small, .admin-check small { display: block; margin-top: 2px; color: #56657e; font-size: 13px; font-weight: 400; line-height: 1.4; }
@@ -159,7 +161,7 @@ button.admin-topbar-link { font: inherit; font-size: 13px; }
 .admin-photo-upload:focus-within { outline: 3px solid #1b3d86; outline-offset: 2px; }
 .admin-form-bar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 0; border-top: 1px solid #dbe2ee; background: #fff; }
 .admin-unsaved { color: #7a3d05; font-size: 14px; }
-.admin-picker { width: min(860px, calc(100vw - 24px)); max-height: 86vh; padding: 16px; border: 0; border-radius: 12px; }
+.admin-picker { margin: auto; width: min(860px, calc(100vw - 24px)); max-height: 86vh; padding: 16px; border: 0; border-radius: 12px; }
 .admin-picker::backdrop { background: rgba(11, 31, 75, .55); }
 .admin-picker-head { display: flex; gap: 8px; margin-bottom: 12px; }
 .admin-picker-head input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #cbd3e3; border-radius: 8px; font: inherit; }
@@ -206,3 +208,6 @@ td > .admin-quick { margin-top: 6px; }
 .admin-section-order input { width: 72px; }
 .admin-inline-form { display: inline-block; margin-left: 8px; }
 @media (max-width: 760px) { .admin-text-pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* Hidden labels in a wide table scroll with it, not with the page. */
+.admin-body .admin-table-card { position: relative; }

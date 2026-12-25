@@ -20,15 +20,15 @@
         @foreach($groups as $groupTitle => $services)
             @if($services !== [])
             <section class="sg-section-tight" aria-labelledby="travel-group-{{ $loop->index }}">
-                <h2 id="travel-group-{{ $loop->index }}" class="sg-related-title">{{ __($groupTitle) }}</h2>
+                <h2 id="travel-group-{{ $loop->index }}" class="sg-related-title">{{ $groupTitle }}</h2>
                 <div class="sg-grid sg-grid-4">
                     @foreach($services as $service)
                         <article class="sg-card sg-feature sg-feature-left sg-service" data-service="{{ $service['key'] }}">
                             <span class="sg-icon {{ $service['state'] === 'enquiry' ? 'sg-icon-navy' : '' }}"><x-site.icon :name="$service['icon']" /></span>
-                            <h3>{{ __($service['title']) }}</h3>
-                            <p>{{ __($service['summary']) }}</p>
+                            <h3>{{ $service['title'] }}</h3>
+                            <p>{{ $service['summary'] }}</p>
                             <x-site.provider-badge :state="$service['state']" />
-                            <a class="sg-link-arrow" href="{{ $service['href'] }}">{{ $service['state'] === 'live' ? __($service['cta']) : __('Send an enquiry') }} <x-site.icon name="arrow" /></a>
+                            <a class="sg-link-arrow" href="{{ $service['href'] }}">{{ $service['state'] === 'live' ? $service['cta'] : __('Send an enquiry') }} <x-site.icon name="arrow" /></a>
                         </article>
                     @endforeach
                 </div>
