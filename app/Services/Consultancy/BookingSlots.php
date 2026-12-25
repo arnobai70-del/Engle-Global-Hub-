@@ -73,8 +73,8 @@ class BookingSlots
             return [];
         }
         $settings = $this->settings();
-        $earliest = $this->officeNow()->addHours($settings['notice_hours']);
-        $firstDay = $this->officeNow()->startOfDay();
+        $earliest = self::officeNow()->addHours($settings['notice_hours']);
+        $firstDay = self::officeNow()->startOfDay();
         $lastDay = $firstDay->addDays((int) $settings['days_ahead']);
         $taken = $this->takenRanges($firstDay, $lastDay->endOfDay());
 
@@ -110,7 +110,7 @@ class BookingSlots
     /**
      * "Now" in the office, expressed in the app timezone the same way stored appointments are.
      */
-    private function officeNow(): CarbonImmutable
+    public static function officeNow(): CarbonImmutable
     {
         return CarbonImmutable::now(self::OFFICE_TIMEZONE)->shiftTimezone((string) config('app.timezone'));
     }

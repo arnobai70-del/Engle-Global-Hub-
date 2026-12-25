@@ -108,6 +108,7 @@ class DuesAndRefundsTest extends TestCase
         $this->assertSame(['1000.00', '250.50', '250.50'], $this->balance($invoice));
         $this->assertSame([PaymentRefund::PAID, 'TRX1'], [$refund->fresh()->status, $refund->fresh()->payment_reference]);
         $this->get(route('admin.refunds.proof', $refund))->assertOk()->assertDownload();
+        $this->get(route('admin.refunds.show', $refund))->assertSee('is open again: BDT 250.50 is due')->assertSee(route('admin.billing.show', $invoice), false);
         foreach (['requested', 'approved', 'paid'] as $step) {
             $this->assertDatabaseHas('activity_logs', ['action' => 'refund.'.$step, 'subject_id' => $refund->id]);
         }

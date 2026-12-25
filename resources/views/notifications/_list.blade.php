@@ -12,7 +12,7 @@
 <li style="margin:12px 0">
 <strong>@if($notification->read_at === null)<span aria-label="Unread">● </span>@endif{{ $notification->data['title'] ?? 'Notification' }}</strong><br>
 {{ $notification->data['body'] ?? '' }}<br>
-<small>{{ $notification->created_at->format('j M Y, H:i') }}</small>
+<small>{{ \App\Services\Billing\OfficeDate::time($notification->created_at) }}</small>
 @if(! empty($notification->data['url']) && str_starts_with($notification->data['url'], '/')) · <a href="{{ $notification->data['url'] }}">{{ __('Open') }}</a>@endif
 </li>
 @endforeach

@@ -133,7 +133,7 @@
                                 <span class="rpt-muted">Not started</span>
                             @endif
                         </td>
-                        <td>{{ $booking->created_at?->format('M j, Y g:i A') ?? '—' }}</td>
+                        <td>{{ \App\Services\Billing\OfficeDate::time($booking->created_at) ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5">No persisted flight bookings in this date range.</td></tr>
@@ -158,7 +158,7 @@
                     <tr>
                         <td>#{{ $payment->id }}</td>
                         <td>{{ $payment->currency }} {{ $payment->amount }}</td>
-                        <td>{{ ($payment->resolved_at ?? $payment->created_at)?->format('M j, Y g:i A') ?? '—' }}</td>
+                        <td>{{ \App\Services\Billing\OfficeDate::time(($payment->resolved_at ?? $payment->created_at)) ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="3">No successful persisted payments in this date range.</td></tr>

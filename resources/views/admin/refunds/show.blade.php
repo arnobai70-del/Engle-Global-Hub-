@@ -8,7 +8,7 @@
 <div class="egh-card"><dl class="stu-show">
 <dt>{{ __('Amount') }}</dt><dd><strong>{{ \App\Services\Billing\Money::format($refund->amount, $refund->currency) }}</strong></dd>
 <dt>{{ __('Payment') }}</dt><dd><a class="stu-link" href="{{ route('admin.payments.show', $refund->payment) }}">{{ $refund->payment->reference }}</a> ({{ \App\Services\Billing\Money::format($refund->payment->amount, $refund->payment->currency) }}) — {{ $refund->payment->payableLabel() }}</dd>
-@if($refund->payment->invoice)<dt>{{ __('Invoice') }}</dt><dd>{{ $refund->payment->invoice->displayNumber() }}</dd>@endif
+@if($refund->payment->invoice)<dt>{{ __('Invoice') }}</dt><dd><a class="stu-link" href="{{ route('admin.billing.show', $refund->payment->invoice) }}">{{ $refund->payment->invoice->displayNumber() }}</a></dd>@endif
 <dt>{{ __('Reason') }}</dt><dd>{{ $refund->reason }}</dd>
 <dt>{{ __('Method') }}</dt><dd>{{ __($refund->methodLabel()) }}</dd>
 <dt>{{ __('Requested by') }}</dt><dd>{{ $refund->requestedBy?->name ?? '—' }}, {{ \App\Services\Billing\OfficeDate::time($refund->created_at) }}</dd>
@@ -17,6 +17,9 @@
 <dt>{{ __('Transaction reference') }}</dt><dd>{{ $refund->payment_reference ?? '—' }}</dd>
 <dt>{{ __('Proof') }}</dt><dd>@if($refund->proof_mime)<a class="stu-link" href="{{ route('admin.refunds.proof', $refund) }}">{{ __('Download proof') }}</a>@else — @endif</dd>@endif
 </dl></div>
+@if($refund->status === PaymentRefund::PAID && $refund->payment->invoice && ! $refund->payment->invoice->balance()->isSettled())
+<div class="egh-alert" role="note">{{ __('Invoice :number is open again: :amount is due. If the service will not be given, cancel the invoice so the customer is not asked to pay.', ['number' => $refund->payment->invoice->displayNumber(), 'amount' => \App\Services\Billing\Money::format($refund->payment->invoice->balance()->due, $refund->currency)]) }}</div>
+@endif
 @can('refunds.approve')@if(in_array($refund->status, [PaymentRefund::REQUESTED, PaymentRefund::APPROVED], true))
 <div class="egh-card"><h2>{{ $refund->status === PaymentRefund::REQUESTED ? __('Approve or reject') : __('Stop this refund') }}</h2>
 @if((int) $refund->requested_by_user_id === (int) auth()->id())<p>{{ __('You asked for this refund, so another person must review it.') }}</p>@else

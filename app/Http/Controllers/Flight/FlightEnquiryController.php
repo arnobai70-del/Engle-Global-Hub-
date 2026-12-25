@@ -40,12 +40,13 @@ final class FlightEnquiryController extends Controller
         ]);
 
         return redirect()->route('flights.enquiries.show', $enquiry)
-            ->with('status', 'Your flight enquiry has been received. No ticket has been reserved or issued.');
+            ->with('status', __('Your flight enquiry has been received. No ticket has been reserved or issued.'));
     }
 
     public function show(Request $request, FlightEnquiry $enquiry): View
     {
         abort_unless((int) $enquiry->user_id === (int) $request->user()->getAuthIdentifier(), 403);
+
         return view('flights.enquiry-show', compact('enquiry'));
     }
 }

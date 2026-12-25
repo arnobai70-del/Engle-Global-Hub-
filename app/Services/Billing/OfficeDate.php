@@ -22,8 +22,14 @@ class OfficeDate
     }
 
     /** A saved moment as staff in the office read it on their clock. */
-    public static function time(CarbonInterface $moment): string
+    public static function time(?CarbonInterface $moment): ?string
     {
-        return $moment->copy()->setTimezone(BookingSlots::OFFICE_TIMEZONE)->format('j M Y H:i');
+        return $moment?->copy()->setTimezone(BookingSlots::OFFICE_TIMEZONE)->format('j M Y H:i');
+    }
+
+    /** A time staff typed in themselves (appointment, follow-up). It is saved as typed, so it is shown as saved. */
+    public static function typed(?CarbonInterface $moment): ?string
+    {
+        return $moment?->format('j M Y H:i');
     }
 }

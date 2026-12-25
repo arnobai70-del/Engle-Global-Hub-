@@ -15,7 +15,7 @@
             <h1>{{ $thread->title }}</h1>
             @foreach($posts as $post)
                 <article id="post-{{ $post->id }}" style="border-top:1px solid rgba(0,0,0,.08);padding:12px 0">
-                    <strong>{{ $post->user?->name ?? __('Former member') }}</strong> <small>{{ $post->created_at->format('j M Y, H:i') }}</small>
+                    <strong>{{ $post->user?->name ?? __('Former member') }}</strong> <small>{{ \App\Services\Billing\OfficeDate::time($post->created_at) }}</small>
                     <p style="white-space:pre-line;margin:6px 0">{{ $post->body }}</p>
                     @auth<details><summary><small>{{ __('Report this post') }}</small></summary><form method="POST" action="{{ route('forums.posts.report', $post) }}">@csrf<label class="egho-field"><span>{{ __('Reason') }}</span><input name="reason" maxlength="500" required></label><button type="submit" class="egho-btn">{{ __('Send report') }}</button></form></details>@endauth
                 </article>

@@ -162,7 +162,7 @@
                                 </div>
 
                                 <div class="egho-booking-date">
-                                    {{ $booking->created_at?->format('M j, Y g:i A') ?? 'Not available' }}
+                                    {{ \App\Services\Billing\OfficeDate::time($booking->created_at) ?? 'Not available' }}
                                 </div>
 
                                 <div class="egho-booking-action">

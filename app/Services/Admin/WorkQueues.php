@@ -14,7 +14,6 @@ use App\Models\StudentEnquiry;
 use App\Models\TourPackage;
 use App\Models\User;
 use App\Services\Billing\OfficeDate;
-use App\Services\Consultancy\BookingSlots;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -59,12 +58,13 @@ class WorkQueues
     /** @return Builder<*> */
     public function query(string $queue, User $user): Builder
     {
-        $today = CarbonImmutable::parse(OfficeDate::today(), BookingSlots::OFFICE_TIMEZONE);
+        // Appointment and follow-up times are saved exactly as staff type them, in office time.
+        $today = CarbonImmutable::parse(OfficeDate::today());
 
         return match ($queue) {
             'student-new' => StudentEnquiry::query()->where('status', StudentEnquiry::STATUS_NEW),
             'student-mine' => StudentEnquiry::query()->where('assigned_to_user_id', $user->getKey())->whereIn('status', self::OPEN_ENQUIRY),
-            'student-follow-up' => StudentEnquiry::query()->whereIn('status', self::OPEN_ENQUIRY)->where('follow_up_at', '<', $today->addDay()->utc())
+            'student-follow-up' => StudentEnquiry::query()->whereIn('status', self::OPEN_ENQUIRY)->where('follow_up_at', '<', $today->addDay())
                 ->where(fn (Builder $query) => $query->whereNull('assigned_to_user_id')->orWhere('assigned_to_user_id', $user->getKey())),
             'service-new' => ServiceEnquiry::query()->where('status', ServiceEnquiry::STATUS_NEW),
             'service-mine' => ServiceEnquiry::query()->where('assigned_to_user_id', $user->getKey())->whereIn('status', self::OPEN_ENQUIRY),
@@ -73,7 +73,7 @@ class WorkQueues
             'application-documents' => $this->applications($user)->whereHas('documents', fn (Builder $query) => $query->where('status', StudentDocument::STATUS_PENDING_REVIEW)),
             'application-follow-up' => $this->applications($user)->whereNotIn('status', self::CLOSED_APPLICATION)->whereDate('follow_up_at', '<=', $today->toDateString()),
             'appointment-today' => $this->appointments($user)->whereIn('status', [Appointment::STATUS_REQUESTED, Appointment::STATUS_CONFIRMED])
-                ->where('scheduled_at', '>=', $today->utc())->where('scheduled_at', '<', $today->addDay()->utc()),
+                ->where('scheduled_at', '>=', $today)->where('scheduled_at', '<', $today->addDay()),
             'appointment-requested' => $this->appointments($user)->where('status', Appointment::STATUS_REQUESTED),
             'payment-month' => PaymentRecord::query()->visibleToStaff($user)->where('status', PaymentRecord::STATUS_VERIFIED)
                 ->whereDoesntHave('onlinePayment', fn (Builder $query) => $query->where('mode', '!=', 'live'))->whereDate('paid_on', '>=', $today->startOfMonth()->toDateString()),

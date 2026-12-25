@@ -4,7 +4,7 @@
     $portalApplications = $portalStudent?->applications()->withCount(['documents', 'messages'])->latest('updated_at')->get() ?? collect();
     $portalActive = $portalApplications->reject(fn ($application) => $application->status->isClosed());
     $portalLatest = $portalActive->first() ?? $portalApplications->first();
-    $portalUpcoming = $portalStudent ? \App\Models\Appointment::query()->whereIn('student_application_id', $portalApplications->pluck('id'))->where('scheduled_at', '>=', now())->count() : 0;
+    $portalUpcoming = $portalStudent ? \App\Models\Appointment::query()->whereIn('student_application_id', $portalApplications->pluck('id'))->where('scheduled_at', '>=', \App\Services\Consultancy\BookingSlots::officeNow())->count() : 0;
     $portalSteps = ['Consultation', 'Admission', "Student's Pass", 'Completed'];
     $portalStep = $portalLatest ? match ($portalLatest->status->stage()) {
         'Consultation' => 0,

@@ -32,6 +32,6 @@ class ReviewController extends Controller
 
         $request->user()->reviews()->create($data);
 
-        return redirect()->route('reviews.index')->with('status', 'Thank you. Your review will appear after our team checks it.');
+        return redirect()->route('reviews.index')->with('status', __('Thank you. Your review will appear after our team checks it.'));
     }
 }

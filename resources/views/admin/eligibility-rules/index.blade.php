@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Eligibility rules')
 @section('content')
-<x-admin.page-header title="Eligibility rules" description="Entry rules behind the public eligibility checker (Study in Malaysia › Eligibility checker). A student sees a course level when their answers meet every limit you fill in. Enter only rules you can stand behind; the checker page stays hidden until one active rule exists." icon="E" eyebrow="Malaysia Consultancy">
+<x-admin.page-header title="Eligibility rules" description="Entry rules behind the public eligibility checker (Study in Malaysia › Eligibility checker). A student sees a course level when their answers meet every limit you fill in. Enter only rules you can stand behind; the checker page stays hidden until one active rule exists." icon="E" eyebrow="Study Consultancy">
     @if(\App\Models\EligibilityRule::query()->where('is_active', true)->exists())<a class="egh-button secondary" href="{{ route('consultancy.malaysia.eligibility') }}" target="_blank" rel="noopener">Open the checker</a>@endif
 </x-admin.page-header>
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif

@@ -199,11 +199,11 @@ class RoleDashboard
     private function row(Model $row, User $user): array
     {
         [$title, $note, $url] = match (true) {
-            $row instanceof StudentEnquiry => [$row->full_name, $row->follow_up_at === null ? $row->reference : __('Follow up').' '.OfficeDate::time($row->follow_up_at), route('admin.student-enquiries.show', $row)],
+            $row instanceof StudentEnquiry => [$row->full_name, $row->follow_up_at === null ? $row->reference : __('Follow up').' '.OfficeDate::typed($row->follow_up_at), route('admin.student-enquiries.show', $row)],
             $row instanceof ServiceEnquiry => [$row->full_name, $row->service->label().' · '.OfficeDate::time($row->created_at), route('admin.service-enquiries.show', $row)],
             $row instanceof FlightEnquiry => [$row->contact_name, $row->origin.' → '.$row->destination, route('admin.flight-enquiries.show', $row)],
             $row instanceof StudentApplication => [trim($row->student->first_name.' '.$row->student->last_name), $row->reference.' · '.$row->status->label(), route('admin.student-applications.show', $row)],
-            $row instanceof Appointment => [$row->application !== null ? trim($row->application->student->first_name.' '.$row->application->student->last_name) : ($row->enquiry?->full_name ?? '—'), OfficeDate::time($row->scheduled_at).' · '.$row->statusLabel(), route('admin.appointments.index', ['queue' => 'appointment-today'])],
+            $row instanceof Appointment => [$row->application !== null ? trim($row->application->student->first_name.' '.$row->application->student->last_name) : ($row->enquiry?->full_name ?? '—'), OfficeDate::typed($row->scheduled_at).' · '.$row->statusLabel(), route('admin.appointments.index', ['queue' => 'appointment-today'])],
             $row instanceof PaymentRecord => [Money::format($row->amount, $row->currency), $row->payableLabel(), route('admin.payments.show', $row)],
             $row instanceof PaymentRefund => [Money::format($row->amount, $row->currency), $row->reference.' · '.$row->reason, route('admin.refunds.show', $row)],
             $row instanceof BillingDocument => [$row->customer_name, $row->displayNumber().' · '.Money::format($row->balance()->due, $row->currency).' · '.__('due').' '.$row->due_date?->format('j M Y'), route('admin.billing.show', $row)],

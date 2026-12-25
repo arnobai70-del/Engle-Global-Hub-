@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Appointments')
 @section('content')
-<x-admin.page-header title="Appointments" description="Consultation appointments. Confirmed slots cannot overlap for the same staff member." icon="A" eyebrow="Singapore Consultancy" />
+<x-admin.page-header title="Appointments" description="Consultation appointments. Confirmed slots cannot overlap for the same staff member." icon="A" eyebrow="Study Consultancy" />
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 @if($errors->any())<div class="egh-alert is-error" role="alert"><ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <div class="egh-card stu-filter"><a class="egh-button {{ $status === '' ? '' : 'secondary' }}" href="{{ route('admin.appointments.index') }}">Upcoming</a>@foreach(\App\Models\Appointment::STATUSES as $value => $label) <a class="egh-button {{ $status === $value ? '' : 'secondary' }}" href="{{ route('admin.appointments.index', ['status' => $value]) }}">{{ $label }}</a>@endforeach</div>

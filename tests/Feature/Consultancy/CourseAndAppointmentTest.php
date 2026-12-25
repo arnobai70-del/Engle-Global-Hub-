@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\StudentApplication;
 use App\Models\User;
 use App\Notifications\AppointmentUpdated;
+use App\Services\Admin\WorkQueues;
 use App\Services\Consultancy\StudentApplicationWorkflow;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -157,5 +158,31 @@ class CourseAndAppointmentTest extends TestCase
         $this->actingAs($this->user('customer'))->post(route('student.applications.appointments.store', $application), [
             'scheduled_at' => now()->addDays(5)->format('Y-m-d H:i'), 'mode' => 'video',
         ])->assertForbidden();
+    }
+
+    public function test_appointments_follow_the_office_clock_not_the_server_clock(): void
+    {
+        $studentUser = $this->user('customer', ['email' => 'student@example.com']);
+        $application = $this->application($studentUser);
+        // 10:00 in Dhaka, 04:00 on the server.
+        $this->travelTo('2026-11-10 04:00:00');
+
+        $this->actingAs($studentUser)->post(route('student.applications.appointments.store', $application), ['scheduled_at' => '2026-11-10 09:00', 'mode' => 'phone'])->assertSessionHasErrors('scheduled_at');
+        $new = ['student_application_id' => $application->id, 'staff_user_id' => $this->admin->id, 'duration_minutes' => 30, 'mode' => 'phone', 'status' => 'confirmed'];
+        $this->actingAs($this->admin)->post(route('admin.appointments.store'), [...$new, 'scheduled_at' => '2026-11-10 09:00'])->assertSessionHasErrors('scheduled_at');
+        $this->post(route('admin.appointments.store'), [...$new, 'scheduled_at' => '2026-11-10 19:00'])->assertSessionHasNoErrors();
+
+        // An evening appointment is still "today", at the hour staff typed.
+        $queue = app(WorkQueues::class)->query('appointment-today', $this->admin);
+        $this->assertSame(1, $queue->count());
+        $this->get(route('dashboard'))->assertOk()->assertSee('10 Nov 2026 19:00')->assertDontSee('11 Nov 2026 01:00');
+
+        // Afterwards staff can still write down what happened.
+        $this->travelTo('2026-11-11 04:00:00');
+        $appointment = Appointment::query()->sole();
+        $change = ['duration_minutes' => 30, 'mode' => 'phone', 'staff_user_id' => $this->admin->id, 'status' => 'completed'];
+        $this->patch(route('admin.appointments.update', $appointment), [...$change, 'scheduled_at' => '2026-11-10T18:00'])->assertSessionHasErrors('scheduled_at');
+        $this->patch(route('admin.appointments.update', $appointment), [...$change, 'scheduled_at' => '2026-11-10T19:00'])->assertSessionHasNoErrors();
+        $this->assertSame(Appointment::STATUS_COMPLETED, $appointment->fresh()->status);
     }
 }

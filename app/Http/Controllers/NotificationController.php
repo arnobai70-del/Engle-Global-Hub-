@@ -19,6 +19,6 @@ class NotificationController extends Controller
     {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
-        return redirect()->route('notifications.index')->with('status', 'All notifications marked as read.');
+        return redirect()->route('notifications.index')->with('status', __('All notifications marked as read.'));
     }
 }

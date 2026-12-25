@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', $course->name)
 @section('content')
-<x-admin.page-header :title="$course->name" :description="$course->institution->name" icon="C" eyebrow="Singapore Consultancy"><a class="egh-button secondary" href="{{ route('admin.courses.index') }}">Back</a></x-admin.page-header>
+<x-admin.page-header :title="$course->name" :description="$course->institution->name" icon="C" eyebrow="Study Consultancy"><a class="egh-button secondary" href="{{ route('admin.courses.index') }}">Back</a></x-admin.page-header>
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 <div class="egh-card"><x-admin.form :action="route('admin.courses.update', $course)" method="PATCH" class="is-plain">
 @include('admin.courses._fields', ['course' => $course])

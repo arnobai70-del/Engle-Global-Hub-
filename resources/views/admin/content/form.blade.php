@@ -105,7 +105,7 @@
 </div>
 <details class="egh-card admin-group"><summary><strong>{{ __('Earlier versions') }}</strong> <span>{{ __('Go back to an earlier text') }}</span><i>{{ $entry->revisions->count() }}</i></summary>
 <table class="stu-table"><thead><tr><th>{{ __('Saved') }}</th><th>{{ __('By') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead><tbody>
-@foreach($entry->revisions->take(20) as $revision)<tr><td>{{ $revision->created_at->format('Y-m-d H:i') }}</td><td>{{ $revision->user?->name ?? '—' }}</td><td>{{ __(ucfirst($revision->status)) }}</td><td>@if(! $loop->first)<form method="POST" action="{{ route('admin.content.restore', $entry) }}">@csrf<input type="hidden" name="revision" value="{{ $revision->id }}"><button class="egh-button secondary">{{ __('Restore') }}</button></form>@endif</td></tr>@endforeach
+@foreach($entry->revisions->take(20) as $revision)<tr><td>{{ \App\Services\Billing\OfficeDate::time($revision->created_at) }}</td><td>{{ $revision->user?->name ?? '—' }}</td><td>{{ __(ucfirst($revision->status)) }}</td><td>@if(! $loop->first)<form method="POST" action="{{ route('admin.content.restore', $entry) }}">@csrf<input type="hidden" name="revision" value="{{ $revision->id }}"><button class="egh-button secondary">{{ __('Restore') }}</button></form>@endif</td></tr>@endforeach
 </tbody></table></details>
 @endif
 @endsection

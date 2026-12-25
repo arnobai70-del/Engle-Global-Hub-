@@ -120,14 +120,14 @@
                         <div>
                             <dt>Booking Created</dt>
                             <dd>
-                                {{ $booking->created_at?->format('M j, Y g:i A') ?? 'Not available' }}
+                                {{ \App\Services\Billing\OfficeDate::time($booking->created_at) ?? 'Not available' }}
                             </dd>
                         </div>
 
                         <div>
                             <dt>Order Resolved</dt>
                             <dd>
-                                {{ $booking->resolved_at?->format('M j, Y g:i A') ?? 'Not available' }}
+                                {{ \App\Services\Billing\OfficeDate::time($booking->resolved_at) ?? 'Not available' }}
                             </dd>
                         </div>
                     </dl>
@@ -159,14 +159,14 @@
                             <div>
                                 <dt>Payment Created</dt>
                                 <dd>
-                                    {{ $payment->created_at?->format('M j, Y g:i A') ?? 'Not available' }}
+                                    {{ \App\Services\Billing\OfficeDate::time($payment->created_at) ?? 'Not available' }}
                                 </dd>
                             </div>
 
                             <div>
                                 <dt>Payment Resolved</dt>
                                 <dd>
-                                    {{ $payment->resolved_at?->format('M j, Y g:i A') ?? 'Not available' }}
+                                    {{ \App\Services\Billing\OfficeDate::time($payment->resolved_at) ?? 'Not available' }}
                                 </dd>
                             </div>
                         </dl>

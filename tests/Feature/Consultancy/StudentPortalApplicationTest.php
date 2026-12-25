@@ -107,4 +107,19 @@ class StudentPortalApplicationTest extends TestCase
 
         $this->actingAs($sameEmail)->get(route('student.applications.show', $application))->assertForbidden();
     }
+
+    public function test_the_student_reads_who_really_decides_in_the_chosen_country(): void
+    {
+        $user = $this->user('customer', ['email' => 'decide@example.com']);
+        $application = $this->applicationFor('decide@example.com', $user);
+        $url = route('student.applications.show', $application);
+        $this->actingAs($user)->get($url)->assertOk()->assertSee('Immigration & Checkpoints Authority');
+
+        $application->update(['destination_country_id' => Country::query()->where('iso2', 'MY')->value('id')]);
+        $this->get($url)->assertOk()->assertDontSee('Immigration & Checkpoints Authority')->assertSee('immigration authority of the destination country');
+
+        // Answers after an action follow the language of the page.
+        $this->get($url.'?lang=bn')->assertOk();
+        $this->post(route('student.applications.messages.store', $application), ['body' => 'Hello'])->assertSessionHas('status', __('Message sent to your consultant.', [], 'bn'));
+    }
 }

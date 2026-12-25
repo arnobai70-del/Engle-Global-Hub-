@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Application '.$application->reference)
 @section('content')
-<x-admin.page-header :title="$application->reference" :description="$application->status->stage().' · '.$application->status->label()" icon="S" eyebrow="Singapore Consultancy"><a class="egh-button secondary" href="{{ route('admin.student-applications.index') }}">Back</a></x-admin.page-header>
+<x-admin.page-header :title="$application->reference" :description="$application->status->stage().' · '.$application->status->label()" icon="S" eyebrow="Study Consultancy"><a class="egh-button secondary" href="{{ route('admin.student-applications.index') }}">Back</a></x-admin.page-header>
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 @if($errors->any())<div class="egh-alert is-error" role="alert"><ul class="admin-error-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
@@ -22,7 +22,7 @@
 @if($nextStatuses !== [])
 <div class="egh-card">
 <h2>Change status</h2>
-<p>Record a decision only after it has been received from the institution or ICA. Changing a status here does not submit anything to any external system.</p>
+<p>Record a decision only after it has been received from the institution or the immigration authority. Changing a status here does not submit anything to any external system.</p>
 <form method="POST" action="{{ route('admin.student-applications.transition', $application) }}">@csrf
 <div class="stu-form-grid">
 <label>New status<select name="status" required>@foreach($nextStatuses as $status)<option value="{{ $status->value }}" @selected(old('status') === $status->value)>{{ $status->label() }} ({{ $status->stage() }})</option>@endforeach</select></label>
@@ -53,7 +53,7 @@
 @forelse($application->documents as $document)<tr>
 <td>{{ $document->document_type->label() }}</td>
 <td><a class="stu-link" href="{{ route('admin.student-applications.documents.download', [$application, $document]) }}">{{ $document->original_name }}</a><br><span class="stu-muted">{{ strtoupper(\App\Services\Consultancy\StudentDocumentStore::ALLOWED_TYPES[$document->mime_type] ?? '') }} · {{ number_format($document->size_bytes / 1024, 0) }} KB</span></td>
-<td>{{ $document->created_at->format('Y-m-d H:i') }}<br><span class="stu-muted">{{ $document->uploadedBy?->name ?? '—' }}</span></td>
+<td>{{ \App\Services\Billing\OfficeDate::time($document->created_at) }}<br><span class="stu-muted">{{ $document->uploadedBy?->name ?? '—' }}</span></td>
 <td>{{ $document->statusLabel() }}@if($document->reviewedBy)<br><span class="stu-muted">{{ $document->reviewedBy->name }}, {{ $document->reviewed_at->format('Y-m-d') }}</span>@endif @if($document->review_note)<br><span class="stu-notes">{{ $document->review_note }}</span>@endif</td>
 <td>
 @can('student-documents.verify')
@@ -111,7 +111,7 @@
 <h2>Messages with the student</h2>
 <p>The student can read every message here. Use internal notes for staff-only information.</p>
 @forelse($application->messages as $message)
-<article class="stu-notes"><strong>{{ $message->author_type === \App\Models\StudentApplicationMessage::AUTHOR_STUDENT ? 'Student' : ($message->author?->name ?? 'Staff') }}</strong> <span class="stu-muted">{{ $message->created_at->format('Y-m-d H:i') }}</span><p>{{ $message->body }}</p></article>
+<article class="stu-notes"><strong>{{ $message->author_type === \App\Models\StudentApplicationMessage::AUTHOR_STUDENT ? 'Student' : ($message->author?->name ?? 'Staff') }}</strong> <span class="stu-muted">{{ \App\Services\Billing\OfficeDate::time($message->created_at) }}</span><p>{{ $message->body }}</p></article>
 @empty
 <p>No messages yet.</p>
 @endforelse
@@ -126,7 +126,7 @@
 <div class="egh-card admin-table-card">
 <h2>Status history</h2>
 <table class="stu-table"><thead><tr><th>Date</th><th>From</th><th>To</th><th>By</th><th>Student note</th><th>Internal note</th></tr></thead><tbody>
-@foreach($application->statusChanges as $change)<tr><td>{{ $change->created_at->format('Y-m-d H:i') }}</td><td>{{ $change->from_status?->label() ?? '—' }}</td><td>{{ $change->to_status->label() }}</td><td>{{ $change->changedBy?->name ?? 'System' }}</td><td class="stu-notes">{{ $change->student_note ?: '—' }}</td><td class="stu-notes">{{ $change->internal_note ?: '—' }}</td></tr>@endforeach
+@foreach($application->statusChanges as $change)<tr><td>{{ \App\Services\Billing\OfficeDate::time($change->created_at) }}</td><td>{{ $change->from_status?->label() ?? '—' }}</td><td>{{ $change->to_status->label() }}</td><td>{{ $change->changedBy?->name ?? 'System' }}</td><td class="stu-notes">{{ $change->student_note ?: '—' }}</td><td class="stu-notes">{{ $change->internal_note ?: '—' }}</td></tr>@endforeach
 </tbody></table>
 </div>
 @endsection

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Courses & Intakes')
 @section('content')
-<x-admin.page-header title="Courses & Intakes" description="Course catalogue per institution. Enter only information published by the institution." icon="C" eyebrow="Singapore Consultancy" />
+<x-admin.page-header title="Courses & Intakes" description="Course catalogue per institution. Enter only information published by the institution." icon="C" eyebrow="Study Consultancy" />
 @error('quick')<div class="egh-alert is-error" role="alert">{{ $message }}</div>@enderror
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 <form method="GET" class="egh-card stu-filter"><input name="search" value="{{ $filters['search'] }}" placeholder="Course name" aria-label="Search courses"><select name="institution" aria-label="Institution"><option value="">All institutions</option>@foreach($institutions as $institution)<option value="{{ $institution->id }}" @selected((int) $filters['institution'] === $institution->id)>{{ $institution->name }}</option>@endforeach</select><button class="egh-button">Filter</button></form>

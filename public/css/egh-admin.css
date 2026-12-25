@@ -730,3 +730,8 @@
 /* A tick box keeps its own size next to its label, also in form grids. */
 .admin-body .stu-form-grid input[type="checkbox"],
 .admin-body .stu-form-grid input[type="radio"] { width: auto; }
+
+/* Settings list: the edit and delete buttons stay in view when the table is wider than the screen. */
+.admin-body .settings-table th:last-child,
+.admin-body .settings-table td:last-child { position: sticky; right: 0; background: #fff; box-shadow: -8px 0 12px -10px rgba(10, 31, 68, .35); }
+.admin-body .settings-table th:last-child { background: #f8fafd; }

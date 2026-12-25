@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Upcoming Success')
 @section('content')
-<x-admin.page-header title="Upcoming Success" description="Internal pipeline of applications after an offer letter. Shows the next possible step, not a predicted outcome. Never shown publicly." icon="U" eyebrow="Singapore Consultancy" />
+<x-admin.page-header title="Upcoming Success" description="Internal pipeline of applications after an offer letter. Shows the next possible step, not a predicted outcome. Never shown publicly." icon="U" eyebrow="Study Consultancy" />
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 <div class="egh-card admin-table-card"><table class="stu-table"><thead><tr><th>Application</th><th>Student</th><th>Current status</th><th>Possible next steps</th><th>Consultant</th><th>Follow-up</th></tr></thead><tbody>
 @forelse($applications as $application)<tr>

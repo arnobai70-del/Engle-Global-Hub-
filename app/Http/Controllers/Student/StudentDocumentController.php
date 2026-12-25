@@ -35,7 +35,7 @@ class StudentDocumentController extends Controller
         );
 
         return redirect()->route('student.applications.show', $application)
-            ->with('status', 'Document uploaded. Your consultant will review it.');
+            ->with('status', __('Document uploaded. Your consultant will review it.'));
     }
 
     public function download(Request $request, StudentApplication $application, StudentDocument $document): StreamedResponse
@@ -57,6 +57,6 @@ class StudentDocumentController extends Controller
 
         $this->documents->delete($document, $request->user());
 
-        return redirect()->route('student.applications.show', $application)->with('status', 'Document removed.');
+        return redirect()->route('student.applications.show', $application)->with('status', __('Document removed.'));
     }
 }

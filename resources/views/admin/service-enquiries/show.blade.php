@@ -16,7 +16,7 @@
 <dt>Dates</dt><dd>{{ $enquiry->travel_date?->format('Y-m-d') ?? 'Flexible' }}@if($enquiry->return_date) → {{ $enquiry->return_date->format('Y-m-d') }}@endif</dd>
 <dt>Travellers</dt><dd>{{ $enquiry->travellers }}</dd>
 <dt>Message</dt><dd class="stu-notes">{{ $enquiry->message ?: 'None' }}</dd>
-<dt>Consent recorded</dt><dd>{{ $enquiry->consented_at->format('Y-m-d H:i') }}</dd>
+<dt>Consent recorded</dt><dd>{{ \App\Services\Billing\OfficeDate::time($enquiry->consented_at) }}</dd>
 </dl></div>
 @include('admin.billing.partials.source-panel', ['source' => $enquiry])
 @include('admin.messages.partials.consent', ['record' => $enquiry, 'type' => 'service-enquiry'])

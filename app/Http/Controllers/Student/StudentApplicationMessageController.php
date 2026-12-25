@@ -27,6 +27,6 @@ class StudentApplicationMessageController extends Controller
 
         $application->assignedConsultant?->notify(new StudentApplicationMessageReceived($message));
 
-        return redirect()->route('student.applications.show', $application)->with('status', 'Message sent to your consultant.');
+        return redirect()->route('student.applications.show', $application)->with('status', __('Message sent to your consultant.'));
     }
 }

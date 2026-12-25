@@ -13,7 +13,7 @@
                     <article class="v2-card">
                         <h2>{{ $document->title }}</h2>
                         <p>{{ $document->issuer }}</p>
-                        @if($document->reference_number)<p>{{ __('Reference') }}: {{ $document->reference_number }}</p>@endif
+                        @if($document->reference_number)<p>{{ __('Registration / licence number') }}: {{ $document->reference_number }}</p>@endif
                         @if($document->issued_at)<p>{{ __('Issued') }}: {{ $document->issued_at->format('Y-m-d') }}</p>@endif
                         @if($document->expires_at)<p>{{ __('Valid until') }}: {{ $document->expires_at->format('Y-m-d') }}</p>@endif
                         @if($document->public_copy_path && $document->redaction_confirmed)

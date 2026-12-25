@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Student Enquiries')
 @section('content')
-<x-admin.page-header title="Student Enquiries" description="Study consultation leads from the Study in Singapore page." icon="S" eyebrow="Singapore Consultancy" />
+<x-admin.page-header title="Student Enquiries" description="Study leads from the consultation, eligibility, course and booking forms." icon="S" eyebrow="Study Consultancy" />
 @if(session('status'))<div class="egh-alert" role="status">{{ session('status') }}</div>@endif
 <form method="GET" class="egh-card stu-filter"><input name="search" value="{{ $filters['search'] }}" placeholder="Name, email, phone or reference" aria-label="Search enquiries"><select name="status" aria-label="Status"><option value="">All statuses</option>@foreach($statuses as $status)<option value="{{ $status }}" @selected($filters['status'] === $status)>{{ ucwords(str_replace('_', ' ', $status)) }}</option>@endforeach</select><button class="egh-button">Filter</button></form>
 <div class="egh-card admin-table-card"><table class="stu-table"><thead><tr><th>Reference</th><th>Name</th><th>Contact</th><th>Destination</th><th>Consultation</th><th>Source</th><th>Status</th><th>Assigned</th><th>Received</th><th>Action</th></tr></thead><tbody>
