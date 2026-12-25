@@ -61,7 +61,7 @@ final class ServicePageContentTest extends TestCase
     private function relatedTitles(string $html): array
     {
         $section = (string) strstr((string) strstr($html, 'id="related-title"'), '</section>', true);
-        preg_match_all('#<a [^>]*>(?:<[^>]+>)*\s*([^<]+?)\s*<#', $section, $matches);
+        preg_match_all('#<a [^>]*>(?:\s*<[^>]+>)*\s*([^<]+?)\s*<#', $section, $matches);
 
         return array_values(array_filter(array_map(fn (string $text): string => html_entity_decode(trim($text), ENT_QUOTES), $matches[1]), fn (string $text): bool => $text !== '' && $text !== '→'));
     }

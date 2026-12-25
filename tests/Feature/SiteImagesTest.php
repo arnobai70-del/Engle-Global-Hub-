@@ -20,7 +20,9 @@ final class SiteImagesTest extends TestCase
             $this->assertStringEndsWith('.webp', $file);
             $this->assertSame('image/webp', getimagesize($file)['mime'] ?? null, $name);
             $this->assertLessThan(300 * 1000, filesize($file), $name.' is over 300 KB');
-            $this->assertStringContainsString('`'.$name.'`', $credits, $name.' has no credit');
+            $original = str_replace('-mobile.webp', '.webp', $name);
+            $this->assertFileExists(base_path($original), $name.' is a smaller copy of nothing');
+            $this->assertStringContainsString('`'.$original.'`', $credits, $name.' has no credit');
         }
         $this->assertStringContainsString('Unsplash License', $credits);
     }

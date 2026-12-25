@@ -468,3 +468,63 @@ Everything ran on a separate MariaDB test database with test data. SMS and payme
 | `php artisan app:production-readiness` on the local computer | 6 FAIL, 1 WARN, 16 PASS |
 
 The six FAIL lines are expected on a local computer, because its `.env` is for development: environment is not production, debug is on, the address has no HTTPS, the log level is debug, cookies do not require HTTPS, and no email service is set. The WARN is the missing `public/storage` link. On the live server every one of them must pass.
+
+---
+
+# Prompt 4: the approved design on the whole website (25 December 2026)
+
+## What changed
+
+- **Homepage:** the approved design is in `public/css/egh-polish.css`, copied unchanged. It was compared with the reference at 390, 768, 1280 and 1536 px in English and Bengali.
+- **Other public pages:** one component, `<x-site.page-hero>`, makes every page hero, with one photo in an aircraft window. `public/css/egh-pages.css` gives the other pages and the portals the same buttons and cards. The admin panel keeps its own look.
+- **Photos:** 27 new Unsplash photos and 5 Creative Commons photos, all WebP, with a smaller copy for phones and tiles. See `docs/IMAGE_CREDITS.md`. The credit line in the footer shows only the Creative Commons photos that are in use.
+- **Forms:** after a mistake the page now opens at the message. Before, a visitor on a phone saw only the top of the page.
+
+## Where staff change the photos
+
+| Photo | Place in the dashboard |
+|---|---|
+| Top photo of every page, homepage windows (and a phone version), first card, estimate, questions, flying plane on or off | Website › Website pages › the page › Photos |
+| Photo of a homepage service card, also for a new card | Website › Menus & branding › Homepage service tiles |
+| Places, tour packages, articles, team | Their own forms, as before |
+
+An empty field shows the built-in photo. Uploads may be JPG, PNG or WebP up to 4 MB; the real file type is checked. The website keeps a WebP copy of at most 1600 px and a phone copy of at most 828 px.
+
+## Deployment note
+
+One new migration, `2026_12_25_180000_add_photo_to_menu_items_table`, adds three empty columns to `menu_items`. It can be rolled back; only card photos chosen after the release would be lost.
+
+## Homepage size and time
+
+Same computer and same data, 10 Mbit/s and 60 ms delay, median values. A local measurement, not the live server.
+
+| Screen | Before | After |
+|---|---|---|
+| 390 px | 332 KB, load about 1.0 s, main content 0.9 s | 391 KB, load 1.0 to 1.2 s, main content 1.0 to 1.2 s |
+| 1280 px | 546 KB, load about 1.05 s, main content 1.15 s | 615 KB, load about 1.15 s, main content 1.3 s |
+
+## Real photos needed from the owner
+
+- The office, the team, and students with a success story (with their permission).
+- The campuses of the listed institutions.
+- Kuakata, the Sundarbans, Saint Martin's Island, Sreemangal, Rangamati and Kaptai Lake, Paharpur, Bagerhat, Mahasthangarh, Sonargaon and Panam Nagar, Puthia. Until then these cards show a plain colour, never another place.
+- Each tour package.
+
+## Tests that expected the old look
+
+- `StudyDestinationTest`: the hero photo is now painted in the window, so its description is in `aria-label` with `role="img"` instead of the `alt` of an `<img>`. The test still requires the same words.
+- `ServicePageContentTest`: the related links now start with a photo. The helper that reads their titles skips it; the expected titles are the same.
+- `SiteImagesTest`: now also covers `images/pages` and `images/polish`. The phone copy of a photo uses the credit of the photo itself.
+
+## Final checks of prompt 4
+
+| Check | Result |
+|---|---|
+| Complete test suite (PHP 8.3, SQLite) | 1288 passed, 0 failed, 11,072 assertions |
+| Browser: 65 public addresses at 390 and 1280 px, English and Bengali | No broken image, sideways scrolling, overlapping hero text or console error |
+| Portals: customer and agent pages at 390 and 1280 px | Open and fit the screen |
+| Reduce motion, keyboard focus, form errors and success, 3, 4, 6 and 7 cards | Checked in the browser |
+| Dashboard: upload, wrong file, draft, preview, publish, back to the default, earlier version, plane off | Checked in the browser and in `SitePhotosTest` |
+| `npm run build`, Pint | Passed |
+
+Not tested live: real phones and the live server.

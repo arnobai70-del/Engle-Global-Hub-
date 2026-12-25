@@ -108,7 +108,7 @@ class StudyDestinationTest extends TestCase
         $this->get(route('study-destinations.show', 'japan'))->assertNotFound();
 
         $destination->update(['hero_alt' => 'Students on a Tokyo campus']);
-        $this->get(route('study-destinations.show', 'japan'))->assertOk()->assertSee('alt="Students on a Tokyo campus"', false);
+        $this->get(route('study-destinations.show', 'japan'))->assertOk()->assertSee('role="img" aria-label="Students on a Tokyo campus"', false);
     }
 
     public function test_the_apply_form_saves_a_student_enquiry_for_the_country(): void

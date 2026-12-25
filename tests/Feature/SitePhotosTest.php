@@ -50,7 +50,7 @@ final class SitePhotosTest extends TestCase
 
         $path = app(PageState::class)->layout('home')['images']['hero'];
         $this->assertStringEndsWith('.webp', $path);
-        $this->assertSame([1920, 960], array_slice((array) getimagesize(Storage::disk('public')->path($path)), 0, 2));
+        $this->assertSame([1600, 800], array_slice((array) getimagesize(Storage::disk('public')->path($path)), 0, 2));
         $this->assertSame(828, getimagesize(Storage::disk('public')->path(PagePhotos::smallName($path)))[0]);
         $this->assertCount(2, Storage::disk('public')->allFiles('pages'), 'the uploaded file itself is not kept');
         $this->get(route('home'))->assertOk()
