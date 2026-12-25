@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveAgentRequest;
 use App\Models\Agent;
 use App\Models\Country;
+use App\Notifications\PartnerApplicationUpdate;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,7 +81,11 @@ class AgentController extends Controller
 
     public function update(SaveAgentRequest $request, Agent $agent): RedirectResponse
     {
+        $wasPending = $agent->status === Agent::STATUS_PENDING;
         $agent->update($request->validated());
+        if ($wasPending && $agent->status === Agent::STATUS_ACTIVE) {
+            PartnerApplicationUpdate::approved($agent);
+        }
 
         return redirect()
             ->route('admin.agents.show', $agent)

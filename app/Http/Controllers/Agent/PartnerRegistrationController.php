@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Agent;
 
 use App\Http\Controllers\Controller;
 use App\Models\Agent;
+use App\Notifications\PartnerApplicationUpdate;
 use App\Services\ActivityRecorder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,7 @@ class PartnerRegistrationController extends Controller
             'status' => Agent::STATUS_PENDING,
             'notes' => isset($data['notes']) ? 'Applicant notes: '.strip_tags($data['notes']) : null,
         ]);
+        PartnerApplicationUpdate::received($agent);
         $activity->record($request->user(), 'b2b.partner_registered', $agent, ['company' => $agent->company_name]);
 
         return redirect()->route('b2b.register')->with('status', __('Thank you. Your partner application is waiting for approval.'));

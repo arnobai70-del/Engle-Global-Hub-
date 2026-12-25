@@ -25,7 +25,7 @@ class TravelServicesController extends Controller
 
         $groups = [
             __('Flights, hotels & tours') => array_values(array_filter([
-                $visible('flights') ? $card('flights', __('Air Ticket'), 'plane', __('Search fares when the flight provider is live, or ask our team for a quote.'), $status->of('flights', $user), route('services.show', __('air-ticket')), 'View air tickets') : null,
+                $visible('flights') ? $card('flights', __('Air Ticket'), 'plane', __('Search fares when the flight provider is live, or ask our team for a quote.'), $status->of('flights', $user), route('services.show', 'air-ticket'), 'View air tickets') : null,
                 $visible('flights') ? $card('business-class', __('Business Class'), 'seat', __('Business class fares quoted personally by our team.'), $enquiry, route('services.show', __('business-class')), 'View business class') : null,
                 $visible('hotels') ? $card('hotels', __('Hotels & Homes'), 'bed', __('Hotel availability and booking from a live supplier once connected.'), $status->of('hotels', $user), route('hotels.index'), __('View hotels')) : null,
                 $visible('tours') ? $card('tours', __('Tours'), 'mountain', __('City tours, culture, adventure and family activities.'), $status->of('tours', $user), route('tours.index'), __('View tours')) : null,

@@ -3222,5 +3222,6 @@
     "Additional footer links": "ফুটারের বাড়তি লিংক",
     "Add a footer link": "ফুটারের লিংক যোগ করুন",
     "Show the service cards on the homepage": "হোমপেজে সেবার কার্ড দেখান",
-    "Study Guide": "পড়াশোনার নির্দেশিকা"
+    "Study Guide": "পড়াশোনার নির্দেশিকা",
+    "If an account uses this email address, we have sent a password reset link to it. Please also check the spam folder.": "এই ইমেইল ঠিকানায় কোনো অ্যাকাউন্ট থাকলে সেখানে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। স্প্যাম ফোল্ডারও দেখুন।"
 }
