@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Flight;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Flight\SearchFlightRequest;
 use App\Models\FlightEnquiry;
+use App\Notifications\NewLeadReceived;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -38,6 +39,8 @@ final class FlightEnquiryController extends Controller
             'contact_email' => $contact['contact_email'],
             'contact_phone' => $contact['contact_phone'],
         ]);
+
+        NewLeadReceived::notifyTeam($enquiry, 'Flight enquiry form');
 
         return redirect()->route('flights.enquiries.show', $enquiry)
             ->with('status', __('Your flight enquiry has been received. No ticket has been reserved or issued.'));

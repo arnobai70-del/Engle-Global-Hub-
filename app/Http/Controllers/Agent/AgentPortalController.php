@@ -8,6 +8,7 @@ use App\Http\Requests\Consultancy\StoreStudentEnquiryRequest;
 use App\Models\Country;
 use App\Models\ServiceEnquiry;
 use App\Models\StudentEnquiry;
+use App\Notifications\NewLeadReceived;
 use App\Services\ActivityRecorder;
 use App\Services\AgentPortal;
 use Illuminate\Http\RedirectResponse;
@@ -73,6 +74,8 @@ class AgentPortalController extends Controller
         $enquiry->forceFill(['referred_by_agent_id' => $agent->getKey()])->save();
         $activity->record($request->user(), 'agent.referral_submitted', $enquiry, ['reference' => $enquiry->reference, 'agent_id' => $agent->getKey()]);
 
+        NewLeadReceived::notifyTeam($enquiry, 'Partner referral: '.($agent->company_name ?? $agent->name));
+
         return redirect()->route('agent.index')->with('status', __('Referral :reference submitted.', ['reference' => $enquiry->reference]));
     }
 
@@ -109,6 +112,8 @@ class AgentPortalController extends Controller
         ]);
         $enquiry->forceFill(['referred_by_agent_id' => $agent->getKey()])->save();
         $activity->record($request->user(), 'agent.service_referral_submitted', $enquiry, ['reference' => $enquiry->reference, 'agent_id' => $agent->getKey()]);
+
+        NewLeadReceived::notifyTeam($enquiry, 'Partner referral: '.($agent->company_name ?? $agent->name));
 
         return redirect()->route('agent.index')->with('status', __('Referral :reference submitted.', ['reference' => $enquiry->reference]));
     }

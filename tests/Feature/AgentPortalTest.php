@@ -7,6 +7,7 @@ use App\Models\Agent;
 use App\Models\StudentApplication;
 use App\Models\StudentEnquiry;
 use App\Models\User;
+use App\Notifications\NewLeadReceived;
 use App\Notifications\PartnerApplicationUpdate;
 use App\Services\Consultancy\StudentApplicationWorkflow;
 use App\Services\Consultancy\StudentEnquiryConverter;
@@ -75,6 +76,8 @@ class AgentPortalTest extends TestCase
 
         $this->actingAs($agentUser)->post(route('agent.referrals.store'), $this->referral())->assertRedirect(route('agent.index'));
 
+        Notification::assertSentOnDemandTimes(NewLeadReceived::class, 1);
+
         $enquiry = StudentEnquiry::query()->sole();
         $this->assertSame($agent->id, $enquiry->referred_by_agent_id);
         $this->assertSame('referral', $enquiry->lead_source);
@@ -125,6 +128,8 @@ class AgentPortalTest extends TestCase
 
         $form = ['name' => $agent->name, 'email' => $agent->email, 'status' => Agent::STATUS_ACTIVE];
         $admin = $this->user('admin', 'admin@agency.test');
+        $page = $this->actingAs($admin)->get(route('admin.agents.edit', $agent))->assertOk()->getContent();
+        $this->assertLessThan(strpos($page, 'More options'), strpos($page, 'name="status"'), 'The approval field must not be hidden.');
         $this->actingAs($admin)->patch(route('admin.agents.update', $agent), $form)->assertRedirect();
         $this->actingAs($admin)->patch(route('admin.agents.update', $agent), [...$form, 'notes' => 'Saved again'])->assertRedirect();
 

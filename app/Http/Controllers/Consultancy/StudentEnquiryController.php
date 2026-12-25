@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Consultancy\StoreStudentEnquiryRequest;
 use App\Models\Country;
 use App\Models\StudentEnquiry;
+use App\Notifications\NewLeadReceived;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 
@@ -29,6 +30,8 @@ class StudentEnquiryController extends Controller
             'message' => $data['message'] ?? null,
             'consented_at' => now(),
         ]);
+
+        NewLeadReceived::notifyTeam($enquiry, 'Study in Singapore form');
 
         return redirect()
             ->route('consultancy.singapore')
