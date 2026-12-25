@@ -28,7 +28,7 @@ enum ContentType: string
             self::Restaurant => 'Restaurant',
             self::Inspiration => 'Get Inspired Article',
             self::SuccessStory => 'Success Story',
-            self::Guide => 'Singapore Study Guide',
+            self::Guide => 'Study Guide',
             self::Faq => 'FAQ',
             self::PageSection => 'Page Section',
         };

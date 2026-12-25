@@ -297,6 +297,7 @@
                 <p class="admin-queue-note"><strong>{{ __(\App\Services\Admin\WorkQueues::QUEUES[$adminQueue][0]) }}</strong> <a href="{{ request()->fullUrlWithoutQuery(['queue', 'page']) }}">{{ __('Show the whole list') }}</a></p>
             @endif
 
+            <x-site.unshown-errors :content="$__env->yieldContent('content')" class="egh-alert is-error" />
             @yield('content')
         </main>
 

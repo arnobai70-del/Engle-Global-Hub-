@@ -163,6 +163,7 @@
 @if(app()->environment(['local','testing'])&&!request()->routeIs('home'))<div class="site-environment-banner" role="status"><strong>Development / sandbox environment:</strong> supplier availability may use fixture or sandbox data and must not be treated as live inventory.</div>@endif
 @if(request()->attributes->get('super_admin_feature_preview'))<div class="site-environment-banner" role="status"><strong>Super Admin Preview:</strong> this feature is disabled or hidden for other users.</div>@endif
 @if(session('api_waiting'))<div class="sg-shell"><div class="v2-notice" role="status" style="margin-top:1rem">{{ session('api_waiting') }}</div></div>@endif
+<x-site.unshown-errors :content="$__env->yieldContent('content')" class="sg-shell v2-notice" style="margin-top:1rem" />
 <div id="main-content">@yield('content')</div>
 <footer class="sg-footer v2-footer">
     <div class="sg-shell">
