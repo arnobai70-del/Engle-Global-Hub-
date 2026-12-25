@@ -3,7 +3,7 @@
     (a file) or {idName} (a media id, normally {name}_library), and remove_{name}.
     See App\Services\Content\FormPhoto.
 --}}
-@props(['name', 'label' => 'Photo', 'current' => null, 'currentId' => null, 'idName' => null, 'full' => true, 'hint' => 'JPG, PNG or WebP, at most 4 MB', 'removable' => false])
+@props(['name', 'label' => 'Photo', 'current' => null, 'currentId' => null, 'idName' => null, 'full' => true, 'hint' => 'JPG, PNG or WebP, at most 4 MB', 'removable' => false, 'removeLabel' => 'Remove this photo'])
 @aware(['part' => null])
 @php
     $idName ??= $name.'_library';
@@ -25,7 +25,7 @@
             @endif
             <p class="stu-muted" data-photo-name aria-live="polite">{{ __($hint) }}</p>
             @if ($removable && $preview)
-                <label class="admin-check"><input type="checkbox" name="remove_{{ $name }}" value="1" @checked(old('remove_'.$name))> <span>{{ __('Remove this photo') }}</span></label>
+                <label class="admin-check"><input type="checkbox" name="remove_{{ $name }}" value="1" @checked(old('remove_'.$name))> <span>{{ __($removeLabel) }}</span></label>
             @endif
             @if ($sent && $errors->any() && $fieldErrors === [])<p class="stu-muted">{{ __('If you had chosen a new file, please choose it again.') }}</p>@endif
             @if ($fieldErrors !== [])<span class="admin-field-error">{{ $fieldErrors[0] }}</span>@endif

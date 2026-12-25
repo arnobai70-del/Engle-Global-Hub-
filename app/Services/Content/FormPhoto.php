@@ -52,6 +52,17 @@ class FormPhoto
     }
 
     /**
+     * Like path(), for photos shown large on public pages: they are kept as WebP, at most
+     * {@see WebPhoto::WIDTH} wide, with a smaller copy for phones.
+     */
+    public function webPath(Request $request, string $field, string $folder): ?string
+    {
+        $path = $this->path($request, $field, $folder);
+
+        return $path === null ? null : app(WebPhoto::class)->prepare($path);
+    }
+
+    /**
      * For records that point at a library photo: the id to save. An upload becomes a new
      * library photo; "remove" clears it; otherwise the id chosen in the form is kept.
      */

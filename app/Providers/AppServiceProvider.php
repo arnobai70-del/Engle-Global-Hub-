@@ -135,7 +135,7 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('pageblock', static fn (string $expression): string => "<?php app(\\App\\Services\\Content\\PageState::class)->start(head([{$expression}])); ?>");
         Blade::directive('endpageblock', static fn (): string => '<?php app(\App\Services\Content\PageState::class)->stop(); ?>');
         Blade::directive('pageblocks', static fn (string $expression): string => "<?php echo app(\\App\\Services\\Content\\PageState::class)->render({$expression}); ?>");
-        Blade::directive('pageimage', static fn (string $expression): string => "<?php echo e(app(\\App\\Services\\Content\\PageState::class)->image(...array_slice([{$expression}], 0, 2))); ?>");
+        Blade::directive('pageimage', static fn (string $expression): string => "<?php echo e(app(\\App\\Services\\Content\\PageState::class)->image({$expression})); ?>");
         Blade::directive('pagelink', static fn (string $expression): string => "<?php echo e(app(\\App\\Services\\Content\\PageState::class)->link(...array_slice([{$expression}], 0, 2))); ?>");
 
         View::composer(['home', 'dashboard', 'layouts.site'], function (IlluminateView $view): void {

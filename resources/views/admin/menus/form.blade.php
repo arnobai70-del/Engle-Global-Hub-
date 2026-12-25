@@ -10,6 +10,9 @@
 <x-admin.form :action="$item->exists ? route('admin.menus.update', $item) : route('admin.menus.store')" :method="$item->exists ? 'PATCH' : 'POST'">
     @unless($item->exists)<input type="hidden" name="location" value="{{ $item->location }}">@endunless
     <div class="stu-form-grid">
+        @if($item->location === 'home_tiles')
+        <x-admin.form.photo name="photo" label="Photo on the card" :current="$item->photo_path ? \App\Services\Content\PagePhotos::uploadedUrl($item->photo_path, true) : ($photoDefault ? asset(\App\Services\Content\PagePhotos::small($photoDefault)) : null)" :removable="$item->photo_path !== null" remove-label="Return to the built-in photo" />
+        @endif
         <x-admin.form.field name="label_en" label="Label" :value="$item->label_en" maxlength="80" required />
         <x-admin.form.field name="link_type" label="Link type" :value="$currentType" :options="$linkTypes" required />
         <label class="stu-full" data-show-field="link_type" data-show-for="route"><span class="admin-label">{{ __('Page on this website') }}</span><select name="route_target"><option value="">{{ __('Choose a page') }}</option>@foreach($targetOptions as $group => $options)<optgroup label="{{ $group }}">@foreach($options as $value => $label)<option value="{{ $value }}" @selected(old('route_target', $item->target) === $value)>{{ $label }}</option>@endforeach</optgroup>@endforeach</select>@error('route_target')<span class="admin-field-error">{{ $message }}</span>@enderror</label>
@@ -25,7 +28,11 @@
         <x-admin.form.field name="label_bn" label="Label in Bengali" :value="$item->label_bn" maxlength="80" bn />
         @if($item->location === 'home_tiles')<x-admin.form.field name="description_bn" label="Card description in Bengali" :value="$item->description_bn" rows="2" maxlength="300" bn full />@endif
     </x-admin.form.group>
-    <x-admin.form.group title="More options" :fields="['parent_id', 'fragment', 'feature', 'visibility', 'roles', 'open_in_new_tab', 'sort_order']">
+    <x-admin.form.group title="More options" :fields="['parent_id', 'fragment', 'feature', 'visibility', 'roles', 'open_in_new_tab', 'sort_order', ...($item->location === 'home_tiles' ? ['photo_alt_en', 'photo_alt_bn'] : [])]">
+        @if($item->location === 'home_tiles')
+        <x-admin.form.field name="photo_alt_en" label="What the photo shows" :value="$item->photo_alt_en" maxlength="200" />
+        <x-admin.form.field name="photo_alt_bn" label="What the photo shows, in Bengali" :value="$item->photo_alt_bn" maxlength="200" bn />
+        @endif
         @if($nested)<x-admin.form.field name="parent_id" label="Parent (dropdown or footer column)" :value="$item->parent_id" :options="$parents->pluck('label_en', 'id')" empty="None: top level" />@endif
         <x-admin.form.field name="sort_order" type="number" min="0" max="65535" label="Display order" :value="$item->sort_order" required />
         <x-admin.form.field name="visibility" label="Shown to" :value="$item->visibility" :options="array_map('__', \App\Models\MenuItem::VISIBILITIES)" />

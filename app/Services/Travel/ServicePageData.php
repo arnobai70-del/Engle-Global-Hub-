@@ -272,7 +272,7 @@ class ServicePageData
         foreach ($slugs as $relatedSlug) {
             $url = $this->url($relatedSlug);
             if ($url !== null) {
-                $related[] = ['title' => __((string) $this->title($relatedSlug)), 'url' => $url];
+                $related[] = ['slug' => (string) $relatedSlug, 'title' => __((string) $this->title($relatedSlug)), 'url' => $url];
             }
         }
 

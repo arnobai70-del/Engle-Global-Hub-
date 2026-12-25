@@ -3,7 +3,6 @@
 namespace App\Services\Content;
 
 use App\Services\SettingService;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -111,12 +110,58 @@ class PageState
         return ! in_array($block, $this->layout($page)['hidden'] ?? [], true);
     }
 
-    public function image(string $name, string $default): string
+    /**
+     * The full address of a photo from {@see PagePhotos}, safe inside a style attribute.
+     * The small one is for phones and tiles; "x-mobile" is a separate phone version of "x".
+     */
+    public function image(string $name, bool $small = false): string
+    {
+        if ($small && $this->hasOwnImage($name.'-mobile')) {
+            return $this->image($name.'-mobile', false);
+        }
+        $path = $this->ownImage($name);
+        if ($path !== null) {
+            return PagePhotos::uploadedUrl($path, $small);
+        }
+        $default = PagePhotos::find(...$this->split($name))['default'] ?? '';
+
+        return PagePhotos::address(asset($small ? PagePhotos::small($default) : $default));
+    }
+
+    /** True when staff chose another photo than the built-in one. */
+    public function hasOwnImage(string $name): bool
+    {
+        return $this->ownImage($name) !== null;
+    }
+
+    /** What the photo shows. The built-in description never describes a photo that staff chose. */
+    public function alt(string $name): string
+    {
+        [$page, $image] = $this->split($name);
+        $alts = $this->layout($page)['alts'][$image] ?? [];
+        $alt = $alts[app()->getLocale()] ?? $alts['en'] ?? '';
+        if ($alt !== '' || $this->hasOwnImage($name)) {
+            return $alt;
+        }
+        $default = PagePhotos::find($page, $image)['alt'] ?? '';
+
+        return $default === '' ? '' : __($default);
+    }
+
+    /** An extra of the page that staff can switch off, for example the flying plane. */
+    public function isOn(string $name): bool
+    {
+        [$page, $option] = $this->split($name);
+
+        return ! in_array($option, $this->layout($page)['off'] ?? [], true);
+    }
+
+    private function ownImage(string $name): ?string
     {
         [$page, $image] = $this->split($name);
         $path = $this->layout($page)['images'][$image] ?? null;
 
-        return is_string($path) && $path !== '' ? Storage::disk('public')->url($path) : asset($default);
+        return is_string($path) && $path !== '' ? $path : null;
     }
 
     public function link(string $name, string $default): string

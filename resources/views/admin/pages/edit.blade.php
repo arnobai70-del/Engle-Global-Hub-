@@ -25,6 +25,26 @@
 @endif
 
 <x-admin.form :action="route('admin.pages.update', $page)" method="PATCH">
+    @if($images !== [])
+    <x-admin.form.group title="Photos" :fields="array_map(fn ($key) => 'photo_'.$key, array_keys($images))" open>
+        @foreach($images as $key => $image)
+            <x-admin.form.photo :name="'photo_'.$key" :label="$image['label']" :current="isset($payload['images'][$key]) ? \App\Services\Content\PagePhotos::uploadedUrl($payload['images'][$key], true) : asset(\App\Services\Content\PagePhotos::small($image['default']))" :removable="isset($payload['images'][$key])" remove-label="Return to the built-in photo" />
+        @endforeach
+        @foreach($options as $key => $label)
+            <x-admin.form.check :name="'options['.$key.']'" :label="$label" :checked="! in_array($key, $payload['off'] ?? [], true)" />
+        @endforeach
+        <p class="stu-muted stu-full">{{ __('A photo becomes WebP and gets a smaller copy for phones by itself.') }}</p>
+    </x-admin.form.group>
+    <x-admin.form.group title="What the photos show" hint="Read aloud to people who cannot see the photo" :fields="['alts.*']" :count="count($images)">
+        @foreach($images as $key => $image)
+            @foreach($locales as $locale => $name)
+                @php($builtIn = isset($payload['images'][$key]) || $image['alt'] === '' ? null : ($locale === 'en' ? $image['alt'] : ($defaults[$locale][$image['alt']] ?? $image['alt'])))
+                <x-admin.form.field :name="'alts['.$key.']['.$locale.']'" :label="__($image['label']).' · '.($locale === 'en' ? 'English' : 'বাংলা')" :value="$payload['alts'][$key][$locale] ?? null" :auto="$builtIn" maxlength="200" :bn="$locale === 'bn'" />
+            @endforeach
+        @endforeach
+    </x-admin.form.group>
+    @endif
+
     @foreach($groups as $index => $group)
         @php($names = array_map(fn (string $source): string => 'texts.'.md5($source), $group['texts']))
         <x-admin.form.group :title="$group['label']" :fields="$names" :open="$loop->first" :grid="false">
@@ -41,14 +61,6 @@
             @endforeach
         </x-admin.form.group>
     @endforeach
-
-    @if($images !== [])
-    <x-admin.form.group title="Photos" :fields="array_map(fn ($key) => 'photo_'.$key, array_keys($images))">
-        @foreach($images as $key => $image)
-            <x-admin.form.photo :name="'photo_'.$key" :label="$image['label']" :current="isset($payload['images'][$key]) ? \Illuminate\Support\Facades\Storage::disk('public')->url($payload['images'][$key]) : asset($image['default'])" :removable="isset($payload['images'][$key])" />
-        @endforeach
-    </x-admin.form.group>
-    @endif
 
     @if($links !== [])
     <x-admin.form.group title="Where the buttons go" hint="Empty = the normal page" :fields="['links']" :count="count($links)">
