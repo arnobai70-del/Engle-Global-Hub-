@@ -25,17 +25,14 @@
 
 @section('content')
 <main class="v2-contact">
+    <x-site.page-hero id="contact-title" photo="support.hero" :current="__('Contact Us')" :title="__('Talk to us')" :crumbs="[[__('Home'), route('home')]]">
+        @if($supportIntro)
+            @foreach(preg_split('/\R{2,}/', trim((string) $supportIntro->localized('body'))) as $paragraph)<p>{!! nl2br(e($paragraph)) !!}</p>@endforeach
+        @else
+            <p>{{ $whatsappUrl ? __('Fastest reply on WhatsApp. Or call, email, or visit our office in Gulshan, Dhaka.') : __('Call, email, or visit our office in Gulshan, Dhaka.') }}</p>
+        @endif
+    </x-site.page-hero>
     <div class="v2-shell">
-        <nav class="v2-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> / <span aria-current="page">{{ __('Contact Us') }}</span></nav>
-        <header class="v2-contact-head">
-            <h1>{{ __('Talk to us') }}</h1>
-            @if($supportIntro)
-                @foreach(preg_split('/\R{2,}/', trim((string) $supportIntro->localized('body'))) as $paragraph)<p>{!! nl2br(e($paragraph)) !!}</p>@endforeach
-            @else
-                <p>{{ $whatsappUrl ? __('Fastest reply on WhatsApp. Or call, email, or visit our office in Gulshan, Dhaka.') : __('Call, email, or visit our office in Gulshan, Dhaka.') }}</p>
-            @endif
-        </header>
-
         <section aria-labelledby="contact-information">
             <h2 id="contact-information" class="sg-visually-hidden">{{ __('Contact information') }}</h2>
             <div class="v2-contact-cards">

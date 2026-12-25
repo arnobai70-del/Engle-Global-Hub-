@@ -6,7 +6,7 @@
     $tripWhatsapp = $facts->whatsappUrl('Hello Eagle Global Hub, I am planning a trip to Bangladesh and would like help with ...');
     $phone = $facts->phoneDisplay();
     $categoryTitle = $category !== null ? __(\App\Models\Destination::CATEGORIES[$category]) : null;
-    $heroImage = $heroDestination ? $storage->url($heroDestination->cover_image_path) : null;
+    $heroImage = $heroDestination && ! app(\App\Services\Content\PageState::class)->hasOwnImage('explore.hero') ? $storage->url($heroDestination->cover_image_path) : null;
 @endphp
 
 @section('title', $categoryTitle ? __('Explore Bangladesh: :category', ['category' => $categoryTitle]) : __('Explore Bangladesh: places to visit, travel tips and trip planning'))
@@ -21,7 +21,6 @@
 @endif
 
 @push('head')
-    @if($heroImage)<link rel="preload" as="image" href="{{ $heroImage }}" fetchpriority="high">@endif
     @if($destinations->isNotEmpty())
     <script type="application/ld+json">{!! json_encode([
         '@context' => 'https://schema.org',
@@ -55,19 +54,12 @@
 
 @section('content')
 <main>
-    <section class="v2-explore-hero {{ $heroImage ? 'has-photo' : '' }}" @if($heroImage) style="--explore-hero: url('{{ $heroImage }}')" @endif aria-labelledby="explore-title">
-        <div class="v2-shell">
-            <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <span aria-current="page">{{ __('Explore Bangladesh') }}</span></nav>
-            <span class="v2-pill v2-pill-light">{{ __('For international travellers') }}</span>
-            <h1 id="explore-title">{{ __('Explore Bangladesh') }}</h1>
-            <p>{{ __('UNESCO heritage sites, the longest sea beach, tea hills and the Sundarbans mangrove forest. Find places to visit, read the travel essentials, and let our team arrange your hotel, transport, guide and tour.') }}</p>
-            <div class="v2-actions">
-                <a class="v2-btn v2-btn-red" href="@pagelink('explore.plan-my-trip', '#plan-trip', 'Plan my trip')">{{ __('Plan my trip') }}</a>
-                @if($tripWhatsapp)<a class="v2-btn v2-btn-ghost-light" href="{{ $tripWhatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif
-            </div>
-            @if($heroDestination && $heroDestination->cover_image_alt)<p class="v2-explore-credit">{{ __('Photo: :place', ['place' => $heroDestination->cover_image_alt]) }}</p>@endif
-        </div>
-    </section>
+    <x-site.page-hero id="explore-title" photo="explore.hero" :credit="$heroImage && $heroDestination->cover_image_alt ? __('Photo: :place', ['place' => $heroDestination->cover_image_alt]) : null" :own="$heroImage" :own-alt="$heroDestination ? ($heroDestination->cover_image_alt ?: $heroDestination->localized('name')) : ''" :pill="__('For international travellers')" :title="__('Explore Bangladesh')" :lead="__('UNESCO heritage sites, the longest sea beach, tea hills and the Sundarbans mangrove forest. Find places to visit, read the travel essentials, and let our team arrange your hotel, transport, guide and tour.')" :crumbs="[[__('Home'), route('home')]]">
+        <x-slot:actions>
+            <a class="v2-btn v2-btn-red" href="@pagelink('explore.plan-my-trip', '#plan-trip', 'Plan my trip')">{{ __('Plan my trip') }}</a>
+            @if($tripWhatsapp)<a class="v2-btn v2-btn-wa" href="{{ $tripWhatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif
+        </x-slot:actions>
+    </x-site.page-hero>
 
     <section class="v2-section" aria-labelledby="places-title">
         <div class="v2-shell">
@@ -86,7 +78,9 @@
                     @foreach($destinations as $destination)
                         <article class="v2-explore-card">
                             <a class="v2-explore-card-media" href="{{ route('explore-bangladesh.show', $destination->slug) }}" tabindex="-1" aria-hidden="true">
-                                @if($destination->cover_image_path)
+                                @if(! $destination->cover_image_path && ($placePhoto = \App\Services\Content\PagePhotos::place($destination->slug, true)))
+                                    <img src="{{ $placePhoto }}" alt="{{ $destination->localized('name') }}" loading="lazy" decoding="async" width="640" height="420">
+                                @elseif($destination->cover_image_path)
                                     <img src="{{ $storage->url($destination->cover_image_path) }}" alt="{{ $destination->cover_image_alt ?: $destination->localized('name') }}" loading="lazy" decoding="async" width="640" height="420">
                                 @else
                                     <span class="v2-explore-card-placeholder"></span>

@@ -6,16 +6,9 @@
 
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="app-title" photo="mobile-app.hero" :current="__('Mobile App')" :title="__('Eagle Global Hub on your phone')" :lead="__('Follow your study application, documents and notifications from a mobile app. The app uses the same secure account as this website.')" :crumbs="[[__('Home'), route('home')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero">
-            <div>
-                <span class="egho-eyebrow">{{ __('MOBILE APP') }}</span>
-                <h1>{{ __('Eagle Global Hub on your phone') }}</h1>
-                <p>{{ __('Follow your study application, documents and notifications from a mobile app. The app uses the same secure account as this website.') }}</p>
-            </div>
-        </section>
 
-        <nav aria-label="{{ __('Breadcrumb') }}" class="sg-breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <span aria-current="page">{{ __('Mobile App') }}</span></nav>
 
         <x-site.api-notice capability="mobile_app" :enquiry-url="route('student.applications.index')" :enquiry-label="__('Use the web portal now')" />
         <x-site.api-notice capability="push" />

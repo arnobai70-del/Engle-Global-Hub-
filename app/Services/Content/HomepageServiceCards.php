@@ -30,7 +30,7 @@ class HomepageServiceCards
     }
 
     /**
-     * @return list<array{key: ?string, title: string, url: string, icon: string, new_tab: bool, body: string, cta: string}>
+     * @return list<array{key: ?string, title: string, url: string, icon: string, new_tab: bool, body: string, cta: string, photo: ?string, photo_alt: string, photo_default: ?string, has_photo: bool}>
      */
     public function cards(): array
     {
@@ -43,6 +43,8 @@ class HomepageServiceCards
                 'icon' => $tile['icon'] ?? 'globe',
                 'new_tab' => $tile['new_tab'],
                 'description' => $tile['description'] ?? null,
+                'photo' => $tile['photo'] ?? null,
+                'photo_alt' => $tile['photo_alt'] ?? '',
             ], $tiles)
             : $this->defaultTiles();
 
@@ -66,6 +68,7 @@ class HomepageServiceCards
                 'new_tab' => $card['new_tab'],
                 'body' => $card['description'] ?? $builtInBody,
                 'cta' => $cta,
+                ...$this->photo($card['url'], $card['photo'] ?? null, $card['photo_alt'] ?? ''),
             ];
         }
 
@@ -105,6 +108,7 @@ class HomepageServiceCards
                     'new_tab' => false,
                     'body' => __('Course, admission and student visa guidance for :country. Ask us about current requirements.', ['country' => __($country->name)]),
                     'cta' => __('Explore options'),
+                    ...$this->photo($url, null, ''),
                 ];
             }
         } catch (Throwable) {
@@ -112,6 +116,24 @@ class HomepageServiceCards
         }
 
         return $unique;
+    }
+
+    /**
+     * The photo of a card. The approved stylesheet already shows its own photo for the first
+     * five services ("images/polish"); every other photo is printed on the card.
+     *
+     * @return array{photo: ?string, photo_alt: string, photo_default: ?string, has_photo: bool}
+     */
+    private function photo(string $url, ?string $path, string $alt): array
+    {
+        $default = filled($path) ? null : PagePhotos::cardDefault($url);
+        $photo = match (true) {
+            filled($path) => PagePhotos::uploadedUrl((string) $path, true),
+            $default === null || str_starts_with($default, 'images/polish/') => null,
+            default => PagePhotos::address(asset(PagePhotos::small($default))),
+        };
+
+        return ['photo' => $photo, 'photo_alt' => $alt, 'photo_default' => $default, 'has_photo' => $photo !== null];
     }
 
     /**

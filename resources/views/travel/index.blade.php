@@ -6,16 +6,9 @@
 
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="travel-title" photo="travel-services.hero" :title="__('Travel Services')" :lead="__('Visas, air tickets, hotels, tours and transport in one place. Send an enquiry and our team replies with options and a written quote before you pay anything.')" :crumbs="[[__('Home'), route('home')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero">
-            <div>
-                <span class="egho-eyebrow">{{ __('TRAVEL SERVICES') }}</span>
-                <h1>{{ __('Travel Services') }}</h1>
-                <p>{{ __('Visas, air tickets, hotels, tours and transport in one place. Send an enquiry and our team replies with options and a written quote before you pay anything.') }}</p>
-            </div>
-        </section>
 
-        <nav aria-label="{{ __('Breadcrumb') }}" class="sg-breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <span aria-current="page">{{ __('Travel Services') }}</span></nav>
 
         @foreach($groups as $groupTitle => $services)
             @if($services !== [])
@@ -24,7 +17,7 @@
                 <div class="sg-grid sg-grid-4">
                     @foreach($services as $service)
                         <article class="sg-card sg-feature sg-feature-left sg-service" data-service="{{ $service['key'] }}">
-                            <span class="sg-icon {{ $service['state'] === 'enquiry' ? 'sg-icon-navy' : '' }}"><x-site.icon :name="$service['icon']" /></span>
+                            <x-site.photo-tile :photo="\App\Services\Content\PagePhotos::ofService($service['key'])" />
                             <h3>{{ $service['title'] }}</h3>
                             <p>{{ $service['summary'] }}</p>
                             <x-site.provider-badge :state="$service['state']" />

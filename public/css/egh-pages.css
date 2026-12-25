@@ -1,0 +1,84 @@
+/* Eagle Global Hub: the approved homepage look on every other page. Loads after egh-polish.css.
+   The homepage design itself lives in egh-polish.css and is not changed here. */
+
+/* Homepage extras that the dashboard controls: phone photos, the flying plane, and photos that wait until they are near */
+@media (max-width: 760px) {
+    .v2-hero-grid::before { --v2-hero-image: var(--v2-hero-image-mobile); }
+    .v2-services > .v2-service-card { --pl-feature-photo: var(--pl-feature-photo-small); }
+    .v2-home .v2-estimate { --pl-estimate-photo: var(--pl-estimate-photo-small); }
+}
+.no-plane .v2-hero-grid::before { background: var(--v2-hero-image) 50% 78% / 112% auto no-repeat; animation: none; }
+.no-plane .v2-timeline::after { display: none; }
+.pl-lazy [data-lazy-photos]:not(.is-near) :is(.sg-art, .v2-service-card, .v2-estimate, div)::before,
+.pl-lazy [data-lazy-photos]:not(.is-near) div::after,
+.pl-lazy [data-lazy-photos]:not(.is-near) :is(.sg-art, .v2-service-card) { background-image: none !important; }
+
+/* Hero of an inner page: one navy band with the text, the facts and one aircraft window */
+.pl-hero { padding-bottom: 2rem; }
+.pl-hero .v2-crumbs { padding: 1.1rem 0 .6rem; }
+.pl-hero-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.75rem 2.5rem; align-items: center; padding: 2.75rem 2.5rem; border-radius: 24px; color: #DCE4F2; background: linear-gradient(115deg, var(--brand-navy) 30%, #1B3D86 100%); }
+.pl-hero-band.has-aside { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; }
+.pl-hero-copy > * { margin: 0 0 1rem; }
+.pl-hero-copy > :last-child { margin-bottom: 0; }
+.pl-hero-copy h1 { font: 700 2.75rem/1.12 var(--sg-heading); color: #fff; margin: .8rem 0 .9rem; text-wrap: balance; overflow-wrap: anywhere; }
+.pl-hero-copy > h1:first-child { margin-top: 0; }
+.pl-hero-copy p { font-size: 1.08rem; line-height: 1.65; color: #DCE4F2; max-width: 62ch; }
+.pl-hero-copy a:not([class]) { color: #fff; }
+.pl-hero-copy .v2-actions { margin-top: 1.5rem; }
+.pl-hero-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pl-hero-pills a.v2-pill-light:hover { background: rgba(255, 255, 255, .26); }
+.pl-hero .v2-package-price strong { color: #fff; font-size: 1.9rem; }
+.pl-hero .pl-hero-credit { font-size: .82rem; color: #AFC0DE; margin: 1rem 0 0; }
+.pl-hero .v2-btn-ghost-light { background: rgba(255, 255, 255, .1); }
+.pl-hero .pl-window { justify-self: end; }
+.site-body .pl-hero + .egho-shell { width: min(100% - 48px, 1200px); max-width: none; margin-inline: auto; padding: 0 0 3rem; }
+.pl-hero + .v2-section { padding-top: 1.25rem; }
+.sg-auth-body .sg-wa-float { color: #fff; }
+@media (max-width: 760px) { .site-body .pl-hero + .egho-shell { width: min(100% - 32px, 1200px); } }
+@media (max-width: 980px) {
+    /* The window lies on its side below the text, so the buttons stay on the first screen. */
+    .pl-hero { padding-bottom: 1.5rem; }
+    .pl-hero-band, .pl-hero-band.has-aside { grid-template-columns: minmax(0, 1fr); padding: 1.75rem 1.4rem; gap: 1.5rem; }
+    .pl-hero-copy h1 { font-size: 1.9rem; margin: .6rem 0 .7rem; }
+    .pl-hero-copy p { font-size: 1.02rem; line-height: 1.55; }
+    .pl-hero .pl-window { width: min(100%, 420px); aspect-ratio: 340 / 170; justify-self: center; }
+    .pl-hero .pl-window::before { inset: 9px; background-image: var(--pl-window-photo-small); }
+    .pl-hero .pl-window::after { background: none; border: 10px solid #D3DBE9; border-radius: 999px; box-shadow: inset 0 0 0 3px rgba(10, 31, 68, .45); }
+}
+
+/* Photo tile on a card for a service, a country or a place */
+.pl-tile { width: 104px; height: 104px; flex: none; object-fit: cover; border-radius: 22px; box-shadow: 0 8px 20px rgba(10, 31, 68, .2); }
+.v2-related a { justify-content: flex-start; gap: .9rem; }
+.v2-related a > :last-child:not(img) { margin-left: auto; }
+.v2-related .pl-tile { width: 56px; height: 56px; border-radius: 14px; box-shadow: none; }
+
+/* Cards and buttons. "sg-home-body" is the locked homepage. */
+.site-body:not(.sg-home-body) :is(.sg-card, .v2-card, .v2-course, .v2-explore-card, .egho-contact-card, .egh-info-card, .egh-step, .egh-search-panel, .v2-form-card, .v2-contact-card) { border-radius: 22px; }
+.site-body:not(.sg-home-body) :is(.v2-related a, .sg-guide, .v2-guides > *) { border-radius: 18px; }
+.site-body:not(.sg-home-body) .sg-guide img { border-radius: 14px; object-fit: cover; }
+.site-body:not(.sg-home-body) :is(.sg-btn:not(.sg-btn-sm), .egho-btn, .sg-portal-main button[type="submit"]:not(.sg-btn-sm)), .sg-auth-body .egho-btn { border-radius: 14px !important; }
+.site-body:not(.sg-home-body) .sg-btn:not(.sg-btn-sm) { min-height: 50px; }
+.site-body :is(.v2-btn, .sg-btn, .egho-btn, .v2-link, .v2-pill, a, button, summary):focus-visible { outline: 3px solid #F5A524; outline-offset: 3px; }
+
+/* Credits of the Creative Commons photos */
+.sg-footer .sg-photo-credits { margin: 24px 0 0; font-size: 13px; line-height: 1.7; color: #AFC0DE; }
+.sg-footer .sg-photo-credits a { color: inherit; text-decoration: underline; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .site-body:not(.sg-home-body) :is(.sg-service, .v2-course, .v2-explore-card, .sg-institution, .sg-guide, .v2-related a, .v2-contact-card, a.v2-card) { transition: transform .3s var(--pl-ease), box-shadow .3s var(--pl-ease), border-color .2s; }
+    .site-body:not(.sg-home-body) :is(.sg-service, .v2-course, .v2-explore-card, .sg-institution, .sg-guide, .v2-related a, .v2-contact-card, a.v2-card):hover { transform: translateY(-5px); border-color: transparent; box-shadow: 0 24px 48px rgba(10, 31, 68, .16); }
+    .site-body :is(.egho-btn, .sg-btn-outline, .sg-btn-white), .sg-auth-body .egho-btn { transition: transform .25s var(--pl-ease, ease), box-shadow .25s ease, background-color .2s, border-color .2s, color .2s; }
+    .site-body :is(.egho-btn, .sg-btn-outline, .sg-btn-white):not(:disabled):hover, .sg-auth-body .egho-btn:not(:disabled):hover { transform: translateY(-3px); }
+    .pl-tile { transition: transform .4s var(--pl-ease); }
+    :is(.sg-service, .v2-related a):hover .pl-tile { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-body *, .site-body *::before, .site-body *::after, .sg-auth-body * { animation: none !important; transition: none !important; }
+    .site-body :is(.v2-btn, .sg-btn, .egho-btn, .sg-brand-logo, .v2-service-card, .v2-estimate, .v2-service-cta, svg, .sg-footer a):hover { transform: none !important; }
+}
+
+/* Forms and messages stop below the fixed header when a link jumps to them. */
+.site-body :is(.v2-form-card, .v2-errors, .v2-finder-ask) { scroll-margin-top: 130px; }
+@media (max-width: 760px) { .site-body :is(.v2-form-card, .v2-errors, .v2-finder-ask) { scroll-margin-top: 190px; } }
+
+.site-body .egho-contact-card + .sg-stats, .site-body .sg-stats + .egho-contact-card { margin-top: 1rem; }

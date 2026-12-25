@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
 use App\Services\ActivityRecorder;
+use App\Services\Content\FormPhoto;
 use App\Services\Content\HomepageServiceCards;
+use App\Services\Content\PagePhotos;
 use App\Services\Navigation\MenuTargets;
 use App\Services\SettingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -23,7 +26,7 @@ use Spatie\Permission\Models\Role;
  */
 class MenuItemController extends Controller
 {
-    public function __construct(private MenuTargets $targets, private ActivityRecorder $activity) {}
+    public function __construct(private MenuTargets $targets, private ActivityRecorder $activity, private FormPhoto $photos) {}
 
     public function index(Request $request, SettingService $settings, HomepageServiceCards $cards): View
     {
@@ -105,6 +108,9 @@ class MenuItemController extends Controller
         $location = $item->location;
         $this->activity->record($request->user(), 'menu.deleted', $item, ['location' => $location, 'label' => $item->label_en]);
         $item->delete();
+        if ($item->photo_path !== null) {
+            Storage::disk('public')->delete([$item->photo_path, PagePhotos::smallName($item->photo_path)]);
+        }
 
         return redirect()->route('admin.menus.index', ['location' => $location])->with('status', 'Menu item deleted.');
     }
@@ -144,6 +150,9 @@ class MenuItemController extends Controller
             'external_url' => ['nullable', 'required_if:link_type,url', 'string', 'max:290'],
             'fragment' => ['nullable', 'regex:/^[A-Za-z0-9_-]{1,60}$/'],
             'icon' => ['nullable', Rule::in(MenuItem::ICONS)],
+            ...($location === 'home_tiles' ? FormPhoto::rules('photo') : []),
+            'photo_alt_en' => ['nullable', 'string', 'max:200'],
+            'photo_alt_bn' => ['nullable', 'string', 'max:200'],
             'feature' => ['nullable', Rule::in(array_keys(array_filter(config('features'), 'is_array')))],
             'visibility' => ['required', Rule::in(array_keys(MenuItem::VISIBILITIES))],
             'roles' => ['nullable', 'required_if:visibility,roles', 'array'],
@@ -202,6 +211,7 @@ class MenuItemController extends Controller
             'target' => $target,
             'fragment' => $fragment,
             'icon' => $data['icon'] ?? null,
+            ...($location === 'home_tiles' ? $this->photo($request, $item) : []),
             'feature' => $data['feature'] ?? null,
             'visibility' => $data['visibility'],
             'roles' => $data['visibility'] === 'roles' ? array_values($data['roles'] ?? []) : null,
@@ -211,6 +221,18 @@ class MenuItemController extends Controller
         ];
     }
 
+    /** @return array{photo_path: ?string, photo_alt_en: ?string, photo_alt_bn: ?string} */
+    private function photo(Request $request, MenuItem $item): array
+    {
+        $path = $request->boolean('remove_photo') ? null : ($this->photos->webPath($request, 'photo', 'menus') ?? $item->photo_path);
+        if ($item->photo_path !== null && $path !== $item->photo_path) {
+            Storage::disk('public')->delete([$item->photo_path, PagePhotos::smallName($item->photo_path)]);
+        }
+        $alt = fn (string $field): ?string => trim(strip_tags((string) $request->input($field))) ?: null;
+
+        return ['photo_path' => $path, 'photo_alt_en' => $alt('photo_alt_en'), 'photo_alt_bn' => $alt('photo_alt_bn')];
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -218,6 +240,7 @@ class MenuItemController extends Controller
     {
         return [
             'item' => $item,
+            'photoDefault' => $item->location === 'home_tiles' && $item->target !== null ? PagePhotos::cardDefault((string) $this->targets->url($item->target, $item->fragment)) : null,
             'parents' => in_array($item->location, MenuItem::NESTED_LOCATIONS, true)
                 ? MenuItem::query()->where('location', $item->location)->whereNull('parent_id')->when($item->exists, fn ($query) => $query->whereKeyNot($item->getKey()))->orderBy('sort_order')->get()
                 : collect(),

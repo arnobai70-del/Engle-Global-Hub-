@@ -1,0 +1,219 @@
+/* Photos can be replaced from the admin panel by printing these variables inline, with absolute URLs:
+   --v2-hero-image (hero windows), --pl-card-photo plus class "has-photo" (one service card),
+   --pl-feature-photo (first card background), --pl-estimate-photo, --pl-faq-photo, --pl-window-photo (.pl-window). */
+/* Eagle Global Hub: visual polish. Loads after egh-v2.css and changes looks only.
+   Remove this one file to return to the previous design. */
+:root {
+    --pl-ease: cubic-bezier(.2, .8, .2, 1);
+    --pl-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+    --pl-phone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E");
+    --pl-chat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.3-3.8A8 8 0 1 1 8 19.2z'/%3E%3C/svg%3E");
+    --pl-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6-7-11.500a7 7 0 0 1 14 0C19 15 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E");
+}
+
+/* Header */
+.sg-brand-logo { transition: transform .4s var(--pl-ease); }
+.sg-brand:hover .sg-brand-logo { transform: scale(1.08) rotate(-4deg); }
+.sg-login-btn svg, .sg-topbar-contact svg { transition: transform .3s var(--pl-ease); }
+.sg-login-btn:hover svg { transform: translateY(-2px) scale(1.12); }
+.sg-topbar-contact a:hover svg { transform: rotate(-14deg) scale(1.15); }
+.sg-dd-menu a { transition: padding-left .2s var(--pl-ease), color .15s; }
+.sg-dd-menu a:not(.sg-mega-cta):hover { padding-left: 1.1rem; }
+
+/* Buttons: lift, light sweep, moving icon */
+.site-body .v2-btn, .sg-btn-red { position: relative; overflow: hidden; isolation: isolate; transition: transform .25s var(--pl-ease), box-shadow .25s var(--pl-ease), background-color .2s, border-color .2s, color .2s; }
+.site-body .v2-btn { min-height: 52px; border-radius: 14px; }
+.v2-btn-red, .sg-btn-red { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 16px rgba(215, 24, 42, .24); }
+.site-body .v2-btn:hover, .sg-btn-red:hover { transform: translateY(-3px); }
+.site-body .v2-btn-red:hover, .sg-btn-red:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 14px 28px rgba(215, 24, 42, .38); }
+.site-body .v2-btn:active, .sg-btn-red:active { transform: translateY(0) scale(.97); }
+.site-body .v2-btn-red::before, .sg-btn-red::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .42), transparent); transform: translateX(-130%) skewX(-18deg); }
+.site-body .v2-btn-red:hover::before, .sg-btn-red:hover::before { transform: translateX(330%) skewX(-18deg); transition: transform .7s ease; }
+.site-body .v2-btn-red::after { content: ""; width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: var(--pl-arrow) center / contain no-repeat; mask: var(--pl-arrow) center / contain no-repeat; transition: transform .25s var(--pl-ease); }
+.site-body .v2-btn-red:hover::after { transform: translateX(5px); }
+.v2-hero .v2-btn-ghost-light { background: rgba(255, 255, 255, .1); }
+.v2-hero .v2-btn-ghost-light:hover { background: var(--whatsapp); border-color: var(--whatsapp); box-shadow: 0 14px 28px rgba(9, 60, 30, .4); }
+
+/* Hero: three aircraft windows look out on the hero photo while a plane crosses, and the form is a boarding pass.
+   The photo is still the one chosen in the admin panel (--v2-hero-image). */
+.v2-hero.v2-hero-photo { padding: 40px 0 88px; background: linear-gradient(115deg, var(--brand-navy) 30%, #1B3D86 100%); }
+.v2-hero-grid { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.9rem 3rem; }
+.v2-hero-grid::before, .v2-hero-grid::after { content: ""; grid-column: 2; grid-row: 1; width: 100%; aspect-ratio: 600 / 360; align-self: center; }
+.v2-hero-grid::before { background: url("../images/polish/plane-climb.webp") 93% 24% / 25% auto no-repeat, var(--v2-hero-image) 50% 78% / 112% auto no-repeat; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 360' preserveAspectRatio='none'%3E%3Crect x='16' y='16' width='164' height='328' rx='78'/%3E%3Crect x='218' y='16' width='164' height='328' rx='78'/%3E%3Crect x='420' y='16' width='164' height='328' rx='78'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 360' preserveAspectRatio='none'%3E%3Crect x='16' y='16' width='164' height='328' rx='78'/%3E%3Crect x='218' y='16' width='164' height='328' rx='78'/%3E%3Crect x='420' y='16' width='164' height='328' rx='78'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.v2-hero-grid::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 360' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23a9b8d3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='8' width='180' height='344' rx='86' fill='none' stroke='url(%23g)' stroke-width='14'/%3E%3Crect x='17' y='17' width='162' height='326' rx='77' fill='none' stroke='%230A1F44' stroke-opacity='.5' stroke-width='4'/%3E%3Crect x='210' y='8' width='180' height='344' rx='86' fill='none' stroke='url(%23g)' stroke-width='14'/%3E%3Crect x='219' y='17' width='162' height='326' rx='77' fill='none' stroke='%230A1F44' stroke-opacity='.5' stroke-width='4'/%3E%3Crect x='412' y='8' width='180' height='344' rx='86' fill='none' stroke='url(%23g)' stroke-width='14'/%3E%3Crect x='421' y='17' width='162' height='326' rx='77' fill='none' stroke='%230A1F44' stroke-opacity='.5' stroke-width='4'/%3E%3C/svg%3E") center / 100% 100% no-repeat; pointer-events: none; }
+.v2-hero-copy { grid-column: 1; grid-row: 1; }
+.v2-hero h1 { margin-top: 0; text-wrap: balance; }
+@media (min-width: 981px) { .v2-hero h1 { font-size: 2.9rem; line-height: 1.12; } }
+.v2-hero .v2-form-card { grid-column: 1 / -1; border-radius: 22px; box-shadow: 0 26px 60px rgba(5, 14, 34, .4); }
+@media (min-width: 981px) {
+    .v2-hero .v2-form-card:has(> .v2-form) { padding: 0; box-shadow: none; background: none; filter: drop-shadow(0 22px 30px rgba(5, 14, 34, .35)); }
+    .v2-hero .v2-form { display: grid; grid-template-columns: 210px repeat(4, minmax(0, 1fr)); gap: .9rem 1rem; align-items: start; padding: 1.5rem 1.75rem 1.4rem 0; border-radius: 22px;
+        background: linear-gradient(90deg, var(--brand-red) 224px, #fff 224px);
+        -webkit-mask: radial-gradient(circle 13px at 224px 0, transparent 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 13px at 224px 100%, transparent 97%, #000) 0 100% / 100% 51% no-repeat;
+        mask: radial-gradient(circle 13px at 224px 0, transparent 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 13px at 224px 100%, transparent 97%, #000) 0 100% / 100% 51% no-repeat; position: relative; }
+    .v2-hero .v2-form::before { content: ""; position: absolute; left: 223px; top: 20px; bottom: 20px; border-left: 3px dotted rgba(10, 31, 68, .3); }
+    .v2-hero .v2-form > h2 { grid-column: 1; grid-row: 1; padding-left: 1.6rem; color: #fff; font-size: 1.35rem; }
+    .v2-hero .v2-form > p { grid-column: 1; grid-row: 2; padding-left: 1.6rem; color: #fff; font-size: .95rem; line-height: 1.45; margin: 0; }
+    .v2-hero .v2-form > .v2-field { grid-row: 1; margin-left: 0; }
+    .v2-hero .v2-form > .v2-field[for$="-name"] { grid-column: 2; margin-left: 1.6rem; margin-right: -1rem; }
+    .v2-hero .v2-form > .v2-field[for$="-phone"] { grid-column: 3; margin-left: 1rem; }
+    .v2-hero .v2-form > .v2-row-2 { grid-column: 4 / span 2; grid-row: 1; }
+    .v2-hero .v2-form > .v2-check { grid-column: 2 / span 2; grid-row: 2; align-self: center; margin-left: 1.6rem; }
+    .v2-hero .v2-form > button { grid-column: 4 / span 2; grid-row: 2; }
+}
+@media (max-width: 980px) {
+    .v2-hero-grid::before, .v2-hero-grid::after { grid-column: 1; grid-row: 2; max-width: 620px; justify-self: center; }
+    .v2-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+    .v2-hero .v2-form-card { grid-row: 3; border-top: 8px solid var(--brand-red); }
+}
+.v2-home .v2-field input, .v2-home .v2-field select { transition: border-color .2s, box-shadow .2s; }
+.v2-home .v2-field input:hover, .v2-home .v2-field select:hover { border-color: var(--brand-navy-2); }
+.v2-home .v2-field input:focus, .v2-home .v2-field select:focus { border-color: var(--brand-red); box-shadow: 0 0 0 4px rgba(215, 24, 42, .13); outline: none; }
+
+/* One aircraft window for inner-page heroes: <div class="pl-window" style="--pl-window-photo: url(...)" role="img" aria-label="..."></div> */
+.pl-window { position: relative; width: 190px; aspect-ratio: 196 / 360; }
+.pl-window::before { content: ""; position: absolute; inset: 4.4% 8%; border-radius: 999px; background: var(--pl-window-photo) center / cover no-repeat; }
+.pl-window::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 196 360'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23a9b8d3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='8' width='180' height='344' rx='86' fill='none' stroke='url(%23g)' stroke-width='14'/%3E%3Crect x='17' y='17' width='162' height='326' rx='77' fill='none' stroke='%230A1F44' stroke-opacity='.5' stroke-width='4'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+
+/* Trust points: a raised strip over the hero edge */
+.v2-trust { background: none; border: 0; position: relative; z-index: 2; margin-top: -48px; }
+.v2-trust ul { background: #fff; border-radius: 20px; padding: 1.15rem 1.75rem; box-shadow: 0 18px 44px rgba(10, 31, 68, .14); }
+.v2-trust li { font-weight: 600; color: var(--brand-navy); font-size: 1rem; gap: .8rem; }
+.v2-trust .sg-art { width: 46px; height: 46px; padding: 9px; border-radius: 14px; background: #EEF2FA; transition: transform .35s var(--pl-ease), background-color .2s; }
+.v2-trust li:hover .sg-art { transform: translateY(-4px) rotate(-6deg); background: var(--sg-red-soft); }
+
+/* Headings and links */
+.v2-home .v2-eyebrow { font-size: .95rem; letter-spacing: 0; text-transform: none; }
+.v2-home .v2-link { background: linear-gradient(currentColor, currentColor) 0 calc(50% + 14px) / 0 2px no-repeat; transition: background-size .3s var(--pl-ease); }
+.v2-home .v2-link:hover { text-decoration: none; background-size: 100% 2px; }
+
+/* Service cards */
+.v2-home .v2-service-card { border-radius: 22px; padding: 1.75rem; gap: .65rem; transition: transform .3s var(--pl-ease), box-shadow .3s var(--pl-ease), border-color .2s; }
+.v2-home .v2-service-card:hover { transform: translateY(-6px); border-color: transparent; box-shadow: 0 24px 48px rgba(10, 31, 68, .16); }
+.v2-home .v2-service-card:active { transform: scale(.985); }
+.v2-home .v2-service-top { display: grid; place-content: center; width: 76px; height: 76px; border-radius: 22px; background: #EEF2FA; overflow: hidden; perspective: 300px; transition: background-color .25s; }
+.v2-home .v2-service-top .sg-art { width: 50px; height: 50px; }
+.v2-home .v2-service-card:hover .v2-service-top { background: var(--sg-red-soft); }
+.v2-home .v2-service-no { display: none; }
+.v2-home .v2-services > .v2-service-card .v2-service-cta { align-self: flex-start; padding: .4rem 0 .15rem; letter-spacing: 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .3s var(--pl-ease), transform .3s var(--pl-ease); }
+.v2-home .v2-service-card:hover .v2-service-cta { background-size: 100% 2px; transform: translateX(4px); }
+.v2-services[data-cards="5"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v2-services[data-cards="5"] > :first-child { grid-column: 1 / -1; min-height: 300px; justify-content: flex-end; border: 0; color: #DCE4F2; background: linear-gradient(90deg, rgba(10, 31, 68, .95) 0%, rgba(10, 31, 68, .72) 48%, rgba(10, 31, 68, .08) 100%), var(--pl-feature-photo, url("../images/malaysia/kuala-lumpur-skyline.webp")) 50% 52% / cover no-repeat, var(--brand-navy); }
+.v2-services[data-cards="5"] > :first-child h3 { color: #fff; font-size: 1.75rem; }
+.v2-services[data-cards="5"] > :first-child p { display: block; color: #DCE4F2; max-width: 40ch; font-size: 1.02rem; }
+.v2-services[data-cards="5"] > :first-child .v2-service-top { background: #fff; margin-bottom: auto; }
+.v2-services[data-cards="5"] > :first-child .v2-service-cta { margin-top: .4rem; color: #fff; }
+@media (min-width: 900px) {
+    .v2-services[data-cards="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .v2-services[data-cards="5"] > :first-child { grid-column: span 2; }
+}
+
+/* Real photos in the service tiles. The drawn icon stays in the page and shows again if this block is removed. */
+.v2-home .v2-service-top { width: 104px; height: 104px; }
+.v2-home .v2-service-card[href*="study-in-malaysia"], .v2-home .v2-service-card[href*="student-pass"], .v2-home .v2-service-card[href*="visa"], .v2-home .v2-service-card[href*="hotels"], .v2-home .v2-service-card[href*="air-ticket"] { --pl-photo: var(--pl-card-photo, url("../images/polish/study.webp")); }
+.v2-home .v2-service-card.has-photo { --pl-photo: var(--pl-card-photo); }
+.v2-home .v2-service-card[href*="student-pass"] { --pl-photo: var(--pl-card-photo, url("../images/polish/student-pass.webp")); }
+.v2-home .v2-service-card[href*="visa"] { --pl-photo: var(--pl-card-photo, url("../images/polish/visa.webp")); }
+.v2-home .v2-service-card[href*="hotels"] { --pl-photo: var(--pl-card-photo, url("../images/polish/housing.webp")); }
+.v2-home .v2-service-card[href*="air-ticket"] { --pl-photo: var(--pl-card-photo, url("../images/polish/plane-climb.webp")); }
+.v2-home .v2-service-card:is([href*="study-in-malaysia"], [href*="visa"], [href*="hotels"], [href*="air-ticket"], .has-photo) .v2-service-top { overflow: visible; background: none; }
+.v2-home .v2-service-card:is([href*="study-in-malaysia"], [href*="visa"], [href*="hotels"], [href*="air-ticket"], .has-photo) .sg-art { width: 104px; height: 104px; border-radius: 22px; background: var(--pl-photo) center / cover no-repeat; box-shadow: 0 8px 20px rgba(10, 31, 68, .2); }
+.v2-home .v2-service-card:is([href*="study-in-malaysia"], [href*="visa"], [href*="hotels"], [href*="air-ticket"], .has-photo) .sg-art > * { display: none; }
+.v2-home .v2-service-card[href*="air-ticket"] .v2-service-top { overflow: hidden; background: linear-gradient(160deg, #3F86C4, #A9D0EC); }
+.v2-home .v2-service-card[href*="air-ticket"] .sg-art { width: 92px; height: 92px; border-radius: 0; background-size: contain; box-shadow: none; }
+
+/* How it works: one route with a plane flying along it */
+.v2-timeline { position: relative; }
+.v2-timeline li { background: none; border: 0; padding: 0 .75rem 0 0; position: relative; }
+.v2-timeline .v2-step-no { position: relative; z-index: 2; width: 58px; height: 58px; font-size: 1.35rem; margin-bottom: .6rem; box-shadow: 0 0 0 8px var(--brand-navy); }
+.v2-timeline li:hover .v2-step-no { background: #fff; color: var(--brand-red); }
+.v2-timeline small { justify-self: start; padding: .3rem .7rem; border-radius: 10px; background: rgba(255, 255, 255, .1); color: #fff; }
+.v2-timeline::before { content: ""; position: absolute; }
+@media (min-width: 981px) {
+    .v2-timeline::before { top: 28px; left: 0; right: calc(20% - 40px); height: 2px; background: repeating-linear-gradient(90deg, #6F86B5 0 10px, transparent 10px 20px); }
+    .v2-timeline::after { content: ""; position: absolute; z-index: 1; top: 0; left: 12%; width: 54px; height: 58px; background: url("../images/polish/plane-right.webp") center / contain no-repeat; }
+}
+@media (max-width: 980px) {
+    .v2-timeline { grid-template-columns: 1fr; gap: 1.6rem; max-width: 620px; margin-inline: auto; }
+    .v2-timeline::before { left: 23px; top: 10px; bottom: 60px; width: 2px; background: repeating-linear-gradient(#6F86B5 0 10px, transparent 10px 20px); }
+    .v2-timeline li { grid-template-columns: 48px minmax(0, 1fr); column-gap: 1.1rem; padding: 0; }
+    .v2-timeline li > * { grid-column: 2; }
+    .v2-timeline .v2-step-no { grid-column: 1; grid-row: 1 / span 3; width: 48px; height: 48px; margin: 0; box-shadow: 0 0 0 6px var(--brand-navy); }
+}
+
+/* Estimate: photo on top, tear line, then the offer */
+.v2-home .v2-estimate { padding: 0 2rem 2rem; border: 0; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 24px 56px rgba(10, 31, 68, .16); transition: transform .35s var(--pl-ease), box-shadow .35s var(--pl-ease); }
+.v2-home .v2-estimate:hover { transform: translateY(-5px); box-shadow: 0 32px 64px rgba(10, 31, 68, .2); }
+.v2-home .v2-estimate::before { content: ""; justify-self: stretch; height: 190px; margin: 0 -2rem .75rem; background: radial-gradient(circle at 7px 100%, #fff 5px, transparent 5.5px) 0 100% / 14px 10px repeat-x, var(--pl-estimate-photo, url("../images/malaysia/kuala-lumpur-day.webp")) 50% 45% / cover no-repeat; }
+
+/* Questions */
+.v2-home .sg-faq details { border-radius: 16px; transition: border-color .2s, box-shadow .25s; }
+.v2-home .sg-faq details:hover { border-color: var(--brand-red); box-shadow: 0 10px 24px rgba(10, 31, 68, .08); }
+.v2-home .sg-faq summary::after { transition: transform .35s var(--pl-ease), background-color .2s, color .2s; }
+.v2-home .sg-faq summary:hover::after { transform: rotate(90deg) scale(1.1); background: var(--brand-red); color: #fff; }
+.v2-section-white + .v2-section-white { padding-top: 0; }
+@media (min-width: 900px) {
+    .v2-shell:not(.v2-split) > div:has(> .sg-faq) { display: grid; grid-template-columns: minmax(0, .5fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 3.5rem; }
+    .v2-shell:not(.v2-split) > div:has(> .sg-faq) > .sg-faq { grid-column: 2; grid-row: 1 / span 3; }
+    .v2-shell:not(.v2-split) > div:has(> .sg-faq)::after { content: ""; grid-column: 1; grid-row: 3; min-height: 220px; margin-top: 1rem; border-radius: 22px; background: linear-gradient(rgba(10, 31, 68, .12), rgba(10, 31, 68, .12)), var(--pl-faq-photo, url("../images/malaysia/petronas-towers-night-mobile.webp")) 50% 40% / cover no-repeat; }
+}
+
+/* Contact band */
+.v2-home .v2-contact-band { padding: 3.25rem 3rem; border-radius: 28px; background: url("../images/polish/plane-climb.webp") right 30px top 22px / 190px auto no-repeat, var(--brand-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 240'%3E%3Cpath d='M10 220C120 210 230 170 330 70' fill='none' stroke='white' stroke-opacity='.55' stroke-width='3' stroke-dasharray='2 12' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='220' r='7' fill='white'/%3E%3C/svg%3E") right 60px bottom 24px / auto 78% no-repeat; }
+.v2-home .v2-contact-band .v2-btn::before { content: ""; position: static; width: 20px; height: 20px; flex: none; transform: none; background: currentColor; -webkit-mask: var(--pl-i) center / contain no-repeat; mask: var(--pl-i) center / contain no-repeat; }
+.v2-contact-band .v2-btn-white { --pl-i: var(--pl-phone); }
+.v2-contact-band .v2-btn-navy { --pl-i: var(--pl-chat); }
+.v2-contact-band .v2-btn-ghost-light { --pl-i: var(--pl-pin); }
+.v2-home .v2-contact-band .v2-btn:hover { box-shadow: 0 14px 28px rgba(80, 5, 14, .35); }
+.v2-home .v2-contact-band .v2-btn-navy:hover { background: var(--whatsapp); }
+@media (max-width: 980px) { .v2-home .v2-contact-band { background-image: none; padding: 2rem 1.5rem; } }
+
+/* Footer and WhatsApp button */
+.sg-footer-main ul:not(.sg-footer-contact) a { display: inline-block; transition: transform .25s var(--pl-ease), color .15s; }
+.sg-footer-main ul:not(.sg-footer-contact) a:hover { transform: translateX(6px); color: #fff; }
+.sg-wa-float::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--whatsapp); opacity: 0; }
+
+@media (max-width: 760px) {
+    .v2-hero.v2-hero-photo { padding: 36px 0 76px; }
+    .v2-hero h1 { font-size: 2.1rem; }
+    .v2-trust ul { flex-direction: column; padding: 1.1rem 1.25rem; gap: .7rem; }
+    .v2-trust .sg-art { width: 40px; height: 40px; padding: 8px; }
+    .v2-home .v2-section { padding: 52px 0; }
+    .v2-home .v2-section-white + .v2-section-white { padding-top: 0; }
+    .v2-home .v2-h2 { font-size: 1.7rem; }
+    .v2-services[data-cards="5"] { gap: .9rem; }
+    .v2-home .v2-service-card { padding: 1.15rem; }
+    .v2-services[data-cards="5"] > :first-child { padding: 1.35rem; min-height: 290px; background: linear-gradient(180deg, rgba(10, 31, 68, .1) 0%, rgba(10, 31, 68, .94) 68%), var(--pl-feature-photo, url("../images/malaysia/kuala-lumpur-skyline.webp")) 50% 40% / cover no-repeat; }
+    .v2-services[data-cards="5"] > :first-child h3 { font-size: 1.5rem; }
+}
+
+/* Movement: only for visitors who have not asked for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+    .v2-hero .v2-btn-ghost-light:hover svg, .v2-contact-band .v2-btn-navy:hover::before, .v2-contact-band .v2-btn-white:hover::before { animation: pl-ring .6s ease; }
+    .v2-contact-band .v2-btn-ghost-light:hover::before { animation: pl-hop .6s ease; }
+    .v2-service-card:hover .sg-art { animation: pl-hop .7s var(--pl-ease); }
+    .v2-service-card[href*="student-pass"]:hover .sg-art { animation: pl-flip .8s var(--pl-ease); }
+    .v2-service-card[href*="visa"]:hover .sg-art { animation: pl-stamp .6s ease; }
+    .v2-service-card[href*="air-ticket"]:hover .sg-art { animation: pl-fly .9s ease-in-out; }
+    .v2-service-card[href*="hotels"]:hover .sg-art { animation: pl-settle .7s ease; }
+    .sg-wa-float::before { animation: pl-pulse 2.6s ease-out infinite; }
+    .sg-wa-float:hover svg { animation: pl-ring .6s ease; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .v2-hero-grid::before { animation: pl-window 11s linear infinite; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 981px) {
+    .v2-timeline::after { animation: pl-route 12s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .v2-home *, .v2-home *::before, .v2-home *::after { transition: none !important; }
+}
+@keyframes pl-ring { 20% { transform: rotate(-18deg) scale(1.1); } 40% { transform: rotate(16deg) scale(1.1); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(6deg); } }
+@keyframes pl-hop { 35% { transform: translateY(-9px) rotate(-10deg); } 65% { transform: translateY(2px) rotate(3deg); } }
+@keyframes pl-flip { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+@keyframes pl-stamp { 35% { transform: scale(1.22) rotate(-9deg); } 60% { transform: scale(.9); } }
+@keyframes pl-fly { 45% { transform: translate(104px, -104px); } 46% { transform: translate(-104px, 104px); } }
+@keyframes pl-settle { 30% { transform: translateY(-8px); } 55% { transform: translateY(3px) scaleY(.9); } 80% { transform: translateY(-2px); } }
+@keyframes pl-pulse { 0% { opacity: .7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.55); } }
+@keyframes pl-route { from { left: 0; } to { left: 80%; } }
+@keyframes pl-window { from { background-position: -40% 78%, 50% 78%; } to { background-position: 140% 0%, 50% 78%; } }

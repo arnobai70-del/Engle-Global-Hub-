@@ -50,6 +50,7 @@ class PageController extends Controller
             'defaults' => $this->defaults(),
             'blocks' => array_replace(array_intersect_key(array_flip($payload['order']), $blocks), $blocks),
             'images' => $this->catalog->images($page),
+            'options' => $this->catalog->options($page),
             'links' => $this->catalog->links($page),
             'editors' => $this->catalog->editors($page),
             'catalog' => $this->catalog,
@@ -113,8 +114,12 @@ class PageController extends Controller
             'order' => ['nullable', 'array'],
             'order.*' => ['nullable', 'integer', 'min:0', 'max:999'],
             'shown' => ['nullable', 'array'],
+            'options' => ['nullable', 'array'],
+            'alts' => ['nullable', 'array'],
+            'alts.*' => ['array'],
+            'alts.*.*' => ['nullable', 'string', 'max:200'],
             ...array_merge(...array_map(fn (string $image): array => FormPhoto::rules('photo_'.$image), $images), ...[[]]),
-        ]);
+        ], [], collect($this->catalog->images($page))->mapWithKeys(fn (array $image, string $key): array => ['photo_'.$key => __($image['label'])])->all());
 
         $errors = [];
         $texts = $this->texts($request, $page, $current['texts'], $errors);
@@ -133,8 +138,20 @@ class PageController extends Controller
 
         $paths = [];
         foreach ($images as $image) {
-            $paths[$image] = $request->boolean('remove_photo_'.$image) ? '' : ($this->photos->path($request, 'photo_'.$image, 'pages') ?? $current['images'][$image] ?? '');
+            $paths[$image] = $request->boolean('remove_photo_'.$image) ? '' : ($this->photos->webPath($request, 'photo_'.$image, 'pages') ?? $current['images'][$image] ?? '');
         }
+
+        $alts = $current['alts'] ?? [];
+        foreach ($images as $image) {
+            foreach (array_keys((array) config('localization.supported')) as $locale) {
+                if ($request->has('alts.'.$image.'.'.$locale)) {
+                    $alts[$image][$locale] = trim(strip_tags((string) $request->input('alts.'.$image.'.'.$locale)));
+                }
+            }
+        }
+        $off = $request->has('options')
+            ? array_values(array_filter(array_keys($this->catalog->options($page)), fn (string $option): bool => ! $request->boolean('options.'.$option)))
+            : $current['off'] ?? [];
 
         $order = $current['order'];
         $hidden = $current['hidden'];
@@ -144,7 +161,7 @@ class PageController extends Controller
             $hidden = array_values(array_filter($blocks, fn (string $block): bool => ! $request->boolean('shown.'.$block)));
         }
 
-        return ['texts' => $texts, 'hidden' => $hidden, 'order' => $order, 'images' => $paths, 'links' => $urls];
+        return ['texts' => $texts, 'hidden' => $hidden, 'order' => $order, 'images' => $paths, 'alts' => $alts, 'links' => $urls, 'off' => $off];
     }
 
     /**

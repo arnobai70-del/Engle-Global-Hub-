@@ -10,9 +10,10 @@ use App\Services\Travel\TravelPageContent;
 use Illuminate\Support\Facades\Route;
 
 /**
- * The public pages that Admin › Website pages can edit. Texts, sections, photos and button
+ * The public pages that Admin › Website pages can edit. Texts, sections and button
  * links are read from the page's own Blade files, so a new text in a page can be edited
- * without a change here. Longer content has its own editor; "links" points to it.
+ * without a change here. The photos are listed in PagePhotos.
+ * Longer content has its own editor; "links" points to it.
  */
 class PageCatalog
 {
@@ -67,6 +68,7 @@ class PageCatalog
         'rewards' => ['Rewards', 'Main pages', 'rewards.index', ['rewards/index.blade.php'], ['rewards', 'seo']],
         'forums' => ['Forums', 'Main pages', 'forums.index', ['forums/index.blade.php', 'forums/category.blade.php', 'forums/thread.blade.php', 'app/Http/Controllers/ForumController.php'], ['forums', 'seo']],
         'articles' => ['Articles, stories and restaurants', 'Main pages', 'success-stories.index', ['content/index.blade.php', 'content/show.blade.php', 'app/Http/Controllers/ContentPageController.php'], ['articles', 'seo']],
+        'sign-in' => ['Sign in and register', 'Main pages', 'login', ['auth/login.blade.php', 'auth/register.blade.php'], []],
         'search' => ['Search', 'Main pages', 'search', ['search/index.blade.php', 'app/Http/Controllers/SearchController.php'], []],
         'map' => ['Map', 'Main pages', 'map', ['features/map.blade.php'], ['articles', 'seo']],
         'mobile-app' => ['Mobile app', 'Main pages', 'mobile-app', ['features/mobile-app.blade.php'], ['homepage', 'seo']],
@@ -76,10 +78,9 @@ class PageCatalog
         'study-destination' => ['Other study countries (shared headings)', 'Study pages', 'study-destinations.show', ['consultancy/destination.blade.php', 'consultancy/partials/source.blade.php'], ['countries', 'guides']],
         'guides' => ['Study guides', 'Study pages', 'consultancy.malaysia.guides.index', ['consultancy/guides.blade.php', 'app/Http/Controllers/Consultancy/SingaporeGuideIndexController.php'], ['guides', 'seo']],
         'institutions' => ['Institutions', 'Study pages', 'consultancy.malaysia.institutions.index', ['consultancy/institutions.blade.php'], ['institutions', 'seo']],
-        'courses' => ['Course finder', 'Study pages', 'consultancy.malaysia.courses', ['consultancy/courses.blade.php', 'app/Http/Controllers/Consultancy/CourseFinderController.php'], ['courses', 'seo']],
-        'eligibility' => ['Eligibility check', 'Study pages', 'consultancy.malaysia.eligibility', ['consultancy/eligibility.blade.php'], ['rules', 'seo']],
-        'cost-calculator' => ['Cost calculator', 'Study pages', 'consultancy.malaysia.cost-calculator', ['consultancy/cost-calculator.blade.php'], ['facts', 'seo']],
-        'study-tools' => ['Top photo of the study tools', 'Study pages', 'consultancy.malaysia.eligibility', ['partials/tools/hero.blade.php'], []],
+        'courses' => ['Course finder', 'Study pages', 'consultancy.malaysia.courses', ['consultancy/courses.blade.php', 'partials/tools/hero.blade.php', 'app/Http/Controllers/Consultancy/CourseFinderController.php'], ['courses', 'seo']],
+        'eligibility' => ['Eligibility check', 'Study pages', 'consultancy.malaysia.eligibility', ['consultancy/eligibility.blade.php', 'partials/tools/hero.blade.php'], ['rules', 'seo']],
+        'cost-calculator' => ['Cost calculator', 'Study pages', 'consultancy.malaysia.cost-calculator', ['consultancy/cost-calculator.blade.php', 'partials/tools/hero.blade.php'], ['facts', 'seo']],
         'book-appointment' => ['Book an appointment', 'Study pages', 'appointments.book', ['consultancy/book-appointment.blade.php'], ['hours', 'seo']],
 
         'travel-services' => ['All travel services', 'Travel and service pages', 'travel-services.index', ['travel/index.blade.php', 'app/Http/Controllers/TravelServicesController.php'], ['seo']],
@@ -98,12 +99,15 @@ class PageCatalog
     /** Pages for one service with their own online search, shown while a provider is live. */
     private const SEARCH_VIEWS = ['hotels' => ['hotels/index.blade.php'], 'tours' => ['tours/index.blade.php'], 'visa' => ['visa/index.blade.php']];
 
+    /** Extras that can be switched off: page => key => name. */
+    private const OPTIONS = ['home' => ['plane' => 'Flying plane']];
+
     private const SEARCH_LABEL = 'Online search page (shown while a provider is connected)';
 
     /** @var array<string, array<string, mixed>>|null */
     private ?array $pages = null;
 
-    /** @var array<string, array{groups: list<array{label: string, texts: list<string>}>, blocks: array<string, string>, images: array<string, array{label: string, default: string}>, links: array<string, string>}> */
+    /** @var array<string, array{groups: list<array{label: string, texts: list<string>}>, blocks: array<string, string>, links: array<string, string>}> */
     private array $read = [];
 
     public function __construct(private ServicePageData $services, private TravelPageContent $travel) {}
@@ -177,10 +181,16 @@ class PageCatalog
         return $this->read($page)['blocks'];
     }
 
-    /** @return array<string, array{label: string, default: string}> */
+    /** @return array<string, array{label: string, default: string, alt: string}> */
     public function images(string $page): array
     {
-        return $this->read($page)['images'];
+        return PagePhotos::forPage($page);
+    }
+
+    /** @return array<string, string> key => name */
+    public function options(string $page): array
+    {
+        return self::OPTIONS[$page] ?? [];
     }
 
     /** @return array<string, string> key => text of the button */
@@ -216,14 +226,14 @@ class PageCatalog
         return ($uses[$source] ?? 1) - 1;
     }
 
-    /** @return array{groups: list<array{label: string, texts: list<string>}>, blocks: array<string, string>, images: array<string, array{label: string, default: string}>, links: array<string, string>} */
+    /** @return array{groups: list<array{label: string, texts: list<string>}>, blocks: array<string, string>, links: array<string, string>} */
     private function read(string $page): array
     {
         if (isset($this->read[$page])) {
             return $this->read[$page];
         }
         $entry = $this->find($page) ?? ['files' => [], 'service' => null];
-        $found = ['groups' => [], 'blocks' => [], 'images' => [], 'links' => []];
+        $found = ['groups' => [], 'blocks' => [], 'links' => []];
         $groups = $entry['service'] === null ? [] : $this->services->sources($entry['service']);
         if (isset(self::SEARCH_VIEWS[$entry['service']])) {
             $groups[self::SEARCH_LABEL] = array_values($this->travel->defaults()[$entry['service']] ?? []);
@@ -286,20 +296,18 @@ class PageCatalog
         }
 
         $text = "'((?:[^'\\\\]|\\\\.)*)'";
-        preg_match_all("/@pageblock\(\s*'[\w-]+\.([\w-]+)',\s*{$text}\)|(@endpageblock)|@pageimage\(\s*'[\w-]+\.([\w-]+)',\s*{$text},\s*{$text}\)|@pagelink\(\s*'[\w-]+\.([\w-]+)'.*?,\s*{$text}\)\"|\b(?:__|trans_choice)\(\s*{$text}/s", $code, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
+        preg_match_all("/@pageblock\(\s*'[\w-]+\.([\w-]+)',\s*{$text}\)|(@endpageblock)|@pagelink\(\s*'[\w-]+\.([\w-]+)'.*?,\s*{$text}\)\"|\b(?:__|trans_choice)\(\s*{$text}/s", $code, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
         $current = $label;
         foreach ($matches as $match) {
-            $match = array_pad($match, 10, null);
+            $match = array_pad($match, 7, null);
             if ($match[1] !== null) {
                 $current = $found['blocks'][$match[1]] = $this->plain($match[2]);
             } elseif ($match[3] !== null) {
                 $current = $label;
             } elseif ($match[4] !== null) {
-                $found['images'][$match[4]] ??= ['label' => $this->plain($match[6]), 'default' => $match[5]];
-            } elseif ($match[7] !== null) {
-                $found['links'][$match[7]] = $this->plain($match[8]);
-            } elseif ($match[9] !== null) {
-                $groups[$current][] = $this->plain($match[9]);
+                $found['links'][$match[4]] = $this->plain($match[5]);
+            } elseif ($match[6] !== null) {
+                $groups[$current][] = $this->plain($match[6]);
             }
         }
     }

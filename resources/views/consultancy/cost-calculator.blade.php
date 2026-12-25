@@ -11,7 +11,7 @@
 
 @section('content')
 <main>
-    @include('partials.tools.hero', ['id' => 'cost-title', 'title' => __('Cost calculator'), 'lead' => __('See the yearly cost of studying in Malaysia in Ringgit and in Taka. Change any amount to match your own plan.')])
+    @include('partials.tools.hero', ['photo' => 'cost-calculator.hero', 'id' => 'cost-title', 'title' => __('Cost calculator'), 'lead' => __('See the yearly cost of studying in Malaysia in Ringgit and in Taka. Change any amount to match your own plan.')])
 
     <section class="v2-section" aria-label="{{ __('Cost calculator') }}">
         <div class="v2-shell v2-tool-grid v2-cost">

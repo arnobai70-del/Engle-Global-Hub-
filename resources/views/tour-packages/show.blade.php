@@ -25,7 +25,6 @@
 
 @unless($preview)
 @push('head')
-    @if($cover)<link rel="preload" as="image" href="{{ $cover }}" fetchpriority="high">@endif
     <script type="application/ld+json">{!! json_encode([
         '@context' => 'https://schema.org',
         '@graph' => [
@@ -57,19 +56,14 @@
 @section('content')
 <main>
     @if($preview)<p class="v2-notice" role="status">{{ __('Preview for staff. Visitors see this page only when the package is published.') }}</p>@endif
-    <section class="v2-explore-hero {{ $cover ? 'has-photo' : '' }}" @if($cover) style="--explore-hero: url('{{ $cover }}')" @endif aria-labelledby="package-title">
-        <div class="v2-shell">
-            <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <a href="{{ route('tour-packages.index') }}">{{ __('Tour packages') }}</a> › <span aria-current="page">{{ $title }}</span></nav>
-            <div class="v2-explore-card-meta"><span class="v2-pill v2-pill-light">{{ $package->lengthLabel() }}</span><span class="v2-pill v2-pill-light">{{ $place }}</span></div>
-            <h1 id="package-title">{{ $title }}</h1>
-            @if($summary)<p>{{ $summary }}</p>@endif
-            @if($priceAdult)<p class="v2-package-price is-large"><strong>{{ $priceAdult }}</strong> <small>{{ __('per adult') }}</small></p>@endif
-            <div class="v2-actions">
-                <a class="v2-btn v2-btn-red" href="#book">{{ __('Book or enquire') }}</a>
-                @if($whatsapp)<a class="v2-btn v2-btn-ghost-light" href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif
-            </div>
-        </div>
-    </section>
+    <x-site.page-hero id="package-title" photo="tour-package.hero" :own="$cover" :own-alt="$place" :title="$title" :lead="$summary" :crumbs="[[__('Home'), route('home')], [__('Tour packages'), route('tour-packages.index')]]">
+        <x-slot:pills><span class="v2-pill v2-pill-light">{{ $package->lengthLabel() }}</span><span class="v2-pill v2-pill-light">{{ $place }}</span></x-slot:pills>
+        @if($priceAdult)<p class="v2-package-price is-large"><strong>{{ $priceAdult }}</strong> <small>{{ __('per adult') }}</small></p>@endif
+        <x-slot:actions>
+            <a class="v2-btn v2-btn-red" href="#book">{{ __('Book or enquire') }}</a>
+            @if($whatsapp)<a class="v2-btn v2-btn-wa" href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif
+        </x-slot:actions>
+    </x-site.page-hero>
 
     <section class="v2-section" aria-label="{{ __('About this package') }}">
         <div class="v2-shell v2-explore-detail">

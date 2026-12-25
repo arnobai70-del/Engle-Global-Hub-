@@ -4,8 +4,8 @@
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="reviews-title" photo="reviews.hero" :title="__('Customer reviews')" :lead="__('Written by signed-in customers and published after our team checks them. We do not edit review wording.')" :crumbs="[[__('Home'), route('home')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero"><div><span class="egho-eyebrow">{{ __('REVIEWS') }}</span><h1>{{ __('Customer reviews') }}</h1><p>{{ __('Written by signed-in customers and published after our team checks them. We do not edit review wording.') }}</p></div></section>
         @if(session('status'))<div class="egho-result-summary" role="status"><strong>{{ session('status') }}</strong></div>@endif
         <div class="egho-contact-grid">
             <section class="egho-contact-card" aria-labelledby="published-reviews">

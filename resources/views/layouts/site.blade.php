@@ -37,6 +37,8 @@
     <link rel="preload" href="{{ asset('fonts/poppins-700-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ $themeCss('css/egh-sg.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-v2.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss('css/egh-polish.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss('css/egh-pages.css') }}">
     @include('partials.analytics.meta-pixel-head')
     {{-- Travelpayouts Drive: provider-supplied tag, production only (config services.travelpayouts.drive_script).
          Added after the page has loaded and isolated, so a failure in it can never break the site's own scripts. --}}
@@ -213,6 +215,7 @@
             </ul></div>
             @endif
         </div>
+        <p class="sg-photo-credits">{!! __('Photos (cropped or edited, :licence):', ['licence' => '<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer license">CC BY 2.0</a>']) !!} @foreach(\App\Services\Content\PagePhotos::credits() as $credit)<a href="{{ $credit['url'] }}" target="_blank" rel="noopener noreferrer">{{ $credit['text'] }}</a>{{ $loop->last ? '.' : ', ' }}@endforeach</p>
         @php($credentials = $facts->credentials())
         <div class="sg-footer-bottom"><small>&copy; {{ now()->year }} {{ $siteName }}@if($credentials['trade_licence']) · {{ __('Trade licence :number', ['number' => $credentials['trade_licence']]) }}@endif @if($credentials['registration']) · {{ __('Registration :number', ['number' => $credentials['registration']]) }}@endif @if($credentials['maps_url']) · <a href="{{ $credentials['maps_url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Find us on Google Maps') }}</a>@endif @if($credentials['reviews_url']) · <a href="{{ $credentials['reviews_url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Google reviews') }}</a>@endif</small><small>@if(\Illuminate\Support\Facades\Route::has('search'))<a href="{{ route('search') }}">{{ __('Search') }}</a> · @endif<a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a> · <a href="{{ route('terms') }}">{{ __('Terms & Conditions') }}</a></small></div>
     </div>

@@ -24,6 +24,9 @@
     // Hero numbers ("Our numbers", Admin › Business facts): shown only when the owner has entered them.
     $stats = $facts->numbers();
 
+    // The flying plane can be switched off in Admin › Website pages › Homepage.
+    $plane = app(\App\Services\Content\PageState::class)->isOn('home.plane');
+
     $trust = array_values(array_filter([
         $facts->get('trade_licence_no') ? ['icon' => 'shield', 'text' => __('Registered company · Trade licence :number', ['number' => $facts->get('trade_licence_no')])] : null,
         filled(data_get($siteContact, 'address')) ? ['icon' => 'pin', 'text' => __('Walk-in office in Gulshan, Dhaka')] : null,
@@ -75,18 +78,21 @@
 @endphp
 
 @push('head')
-    <link rel="preload" as="image" href="@pageimage('home.hero', 'images/malaysia/petronas-towers-night-mobile.webp', 'Large photo at the top')" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
-    <link rel="preload" as="image" href="@pageimage('home.hero', 'images/malaysia/petronas-towers-night.webp', 'Large photo at the top')" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
+    <link rel="preload" as="image" href="@pageimage('home.hero', true)" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
+    <link rel="preload" as="image" href="@pageimage('home.hero')" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
     {!! $schema->script([$schema->localBusiness($schemaContact), $schema->faqPage($faqs)]) !!}
 @endpush
 
 @section('content')
-<main class="v2-home">
-    <section class="v2-hero v2-hero-photo @if($newsTicker) has-news-ticker @endif" style="--v2-hero-image: url('@pageimage('home.hero', 'images/malaysia/petronas-towers-night.webp', 'Large photo at the top')'); --v2-hero-image-mobile: url('@pageimage('home.hero', 'images/malaysia/petronas-towers-night-mobile.webp', 'Large photo at the top')')" aria-labelledby="hero-title">
+{{-- Photos below the first screen load when the visitor comes near them (js/egh-sg-nav.js). Without scripts they load at once. --}}
+<script>document.documentElement.classList.add('pl-lazy')</script>
+<main class="v2-home" style="--pl-feature-photo: url('@pageimage('home.feature')'); --pl-feature-photo-small: url('@pageimage('home.feature', true)'); --pl-estimate-photo: url('@pageimage('home.estimate')'); --pl-estimate-photo-small: url('@pageimage('home.estimate', true)'); --pl-faq-photo: url('@pageimage('home.faq')')">
+    <section class="v2-hero v2-hero-photo @if($newsTicker) has-news-ticker @endif @if(! $plane) no-plane @endif" style="--v2-hero-image: url('@pageimage('home.hero')'); --v2-hero-image-mobile: url('@pageimage('home.hero', true)')" aria-labelledby="hero-title">
         @if($newsTicker)
             @include('partials.news-ticker', ['ticker' => $newsTicker])
         @endif
         <div class="v2-shell v2-hero-grid">
+            <x-site.photo-alt photo="home.hero" />
             <div class="v2-hero-copy">
                 <h1 id="hero-title">{{ __('Study in Malaysia, with a team that walks every step with you.') }}</h1>
                 <p>{{ __('University and college choice, admission documents, your EMGS Student Pass, air ticket and housing — one office in Gulshan, one consultant from start to arrival. Singapore too.') }}</p>
@@ -116,8 +122,9 @@
 
     @if(! in_array(strtolower(trim((string) data_get($settings, 'show_services', '1'))), ['0', 'false', 'off', 'no'], true))
     @pageblock('home.services', 'Study abroad, visas and travel from one team')
-    <section class="v2-section" aria-labelledby="services-title">
+    <section class="v2-section" aria-labelledby="services-title" data-lazy-photos>
         <div class="v2-shell">
+            <x-site.photo-alt photo="home.feature" />
             <div class="v2-head">
                 <div><span class="v2-eyebrow">{{ __('What we do') }}</span><h2 id="services-title" class="v2-h2">{{ __('Study abroad, visas and travel from one team') }}</h2></div>
                 <a class="v2-link" href="@pagelink('home.all-services', route('travel-services.index'), 'All services')">{{ __('All services') }} →</a>
@@ -126,8 +133,9 @@
             <div class="v2-services v2-services-{{ $serviceColumns }}" data-cards="{{ count($services) }}">
                 @foreach($services as $service)
                     @php([$serviceBody, $serviceCta] = [$service['body'], $service['cta']])
-                    <a class="v2-service-card" href="{{ $service['url'] }}" @if($service['new_tab']) target="_blank" rel="noopener noreferrer" @endif>
+                    <a @class(['v2-service-card', 'has-photo' => $service['has_photo']]) @if($service['has_photo']) style="--pl-card-photo: url('{{ $service['photo'] }}')" @endif href="{{ $service['url'] }}" @if($service['new_tab']) target="_blank" rel="noopener noreferrer" @endif>
                         <span class="v2-service-top"><x-site.art :name="$service['icon']" /><span class="v2-service-no" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span></span>
+                        @if($service['photo_alt'] !== '')<span class="sg-visually-hidden" role="img" aria-label="{{ $service['photo_alt'] }}"></span>@endif
                         <h3>{{ $service['title'] }}</h3>
                         @if($serviceBody !== '')<p>{{ $serviceBody }}</p>@endif
                         <span class="v2-service-cta">{{ $serviceCta }} →</span>
@@ -140,7 +148,7 @@
     @endif
 
     @pageblock('home.how-it-works', 'From first call to landing in Malaysia')
-    <section class="v2-section v2-section-navy" id="how-it-works" aria-labelledby="how-title">
+    <section @class(['v2-section', 'v2-section-navy', 'no-plane' => ! $plane]) id="how-it-works" aria-labelledby="how-title">
         <div class="v2-shell">
             <div class="v2-head-center"><span class="v2-eyebrow">{{ __('How it works') }}</span><h2 id="how-title" class="v2-h2">{{ __('From first call to landing in Malaysia') }}</h2></div>
             <ol class="v2-timeline">
@@ -154,7 +162,7 @@
     @endpageblock
 
     @pageblock('home.costs', 'Know the budget before you start')
-    <section class="v2-section v2-section-white" aria-labelledby="costs-title">
+    <section class="v2-section v2-section-white" aria-labelledby="costs-title" data-lazy-photos>
         <div class="v2-shell v2-split">
             <div>
                 <span class="v2-eyebrow">{{ __('Clear costs') }}</span>
@@ -172,6 +180,7 @@
             </table>
             @else
             <div class="v2-estimate">
+                <x-site.photo-alt photo="home.estimate" />
                 <strong>{{ __('Tuition · Housing · Living costs · Student Pass · Our fee') }}</strong>
                 <p>{{ __('All five in one written estimate for your course, free and before you decide.') }}</p>
                 <a class="v2-btn v2-btn-red" href="@pagelink('home.ask-for-my-estimate', '#consultation-form', 'Ask for my estimate')">{{ __('Ask for my estimate') }}</a>
@@ -198,7 +207,7 @@
 
     @if($team->isNotEmpty() || $faqs->isNotEmpty())
     @pageblock('home.team-faq', 'Team and questions')
-    <section class="v2-section v2-section-white" aria-label="{{ __('Team and questions') }}">
+    <section class="v2-section v2-section-white" aria-label="{{ __('Team and questions') }}" data-lazy-photos>
         <div class="v2-shell {{ $team->isNotEmpty() && $faqs->isNotEmpty() ? 'v2-split v2-split-top' : '' }}">
             @if($team->isNotEmpty())
             <div>
@@ -216,6 +225,7 @@
             @endif
             @if($faqs->isNotEmpty())
             <div>
+                <x-site.photo-alt photo="home.faq" />
                 <span class="v2-eyebrow">{{ __('FAQ') }}</span>
                 <h2 class="v2-h2">{{ __('Common questions') }}</h2>
                 <div class="sg-faq">

@@ -116,7 +116,7 @@ class PageEditor
      * One shape for every payload, so two states can be compared.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{texts: array<string, array<string, string>>, hidden: list<string>, order: list<string>, images: array<string, string>, links: array<string, string>}
+     * @return array{texts: array<string, array<string, string>>, hidden: list<string>, order: list<string>, images: array<string, string>, alts: array<string, array<string, string>>, links: array<string, string>, off: list<string>}
      */
     private function clean(array $payload): array
     {
@@ -127,10 +127,12 @@ class PageEditor
         }
         $images = array_filter($payload['images'] ?? []);
         $links = array_filter($payload['links'] ?? []);
+        $alts = array_filter(array_map(array_filter(...), $payload['alts'] ?? []));
         ksort($images);
+        ksort($alts);
         ksort($links);
 
-        return ['texts' => $texts, 'hidden' => array_values($payload['hidden'] ?? []), 'order' => array_values($payload['order'] ?? []), 'images' => $images, 'links' => $links];
+        return ['texts' => $texts, 'hidden' => array_values($payload['hidden'] ?? []), 'order' => array_values($payload['order'] ?? []), 'images' => $images, 'alts' => $alts, 'links' => $links, 'off' => array_values($payload['off'] ?? [])];
     }
 
     /** @return list<string> */

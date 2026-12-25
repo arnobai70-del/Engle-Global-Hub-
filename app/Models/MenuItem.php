@@ -33,6 +33,7 @@ class MenuItem extends Model
     /** @var list<string> */
     protected $fillable = [
         'location', 'parent_id', 'key', 'label_en', 'label_bn', 'description_en', 'description_bn', 'target', 'fragment', 'icon',
+        'photo_path', 'photo_alt_en', 'photo_alt_bn',
         'feature', 'visibility', 'roles', 'open_in_new_tab', 'is_active', 'sort_order',
     ];
 
@@ -70,5 +71,11 @@ class MenuItem extends Model
         $text = app()->getLocale() === 'bn' && filled($this->description_bn) ? $this->description_bn : $this->description_en;
 
         return filled($text) ? trim((string) $text) : null;
+    }
+
+    /** What the chosen photo shows, in the visitor's language. */
+    public function photoAlt(): string
+    {
+        return (string) (app()->getLocale() === 'bn' && filled($this->photo_alt_bn) ? $this->photo_alt_bn : $this->photo_alt_en);
     }
 }

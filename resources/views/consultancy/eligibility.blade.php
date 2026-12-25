@@ -9,7 +9,7 @@
 
 @section('content')
 <main>
-    @include('partials.tools.hero', ['id' => 'eligibility-title', 'title' => __('Eligibility checker'), 'lead' => __('Four quick questions. We show the course levels in Malaysia that may fit your results, using the entry rules our consultants work with.')])
+    @include('partials.tools.hero', ['photo' => 'eligibility.hero', 'id' => 'eligibility-title', 'title' => __('Eligibility checker'), 'lead' => __('Four quick questions. We show the course levels in Malaysia that may fit your results, using the entry rules our consultants work with.')])
 
     <section class="v2-section" aria-label="{{ __('Your answers') }}">
         <div class="v2-shell v2-tool-grid">

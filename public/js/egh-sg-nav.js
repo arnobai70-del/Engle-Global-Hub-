@@ -360,3 +360,23 @@
     // Web fonts (including the Bangla font) change the text width once they load.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
 })();
+
+/* Homepage photos below the first screen: loaded when the visitor comes near them. */
+(function () {
+    var parts = document.querySelectorAll('[data-lazy-photos]');
+    var show = function (part) { part.classList.add('is-near'); };
+    if (!('IntersectionObserver' in window)) { parts.forEach(show); return; }
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) { show(entry.target); observer.unobserve(entry.target); }
+        });
+    }, { rootMargin: '250px 0px' });
+    parts.forEach(function (part) { observer.observe(part); });
+    window.addEventListener('beforeprint', function () { parts.forEach(show); });
+})();
+
+/* After a form comes back with a problem, show the message instead of the top of the page. */
+(function () {
+    var message = document.querySelector('.v2-errors');
+    if (message) message.scrollIntoView({ block: 'center' });
+})();

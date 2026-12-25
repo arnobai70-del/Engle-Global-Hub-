@@ -25,13 +25,7 @@
 
 @section('content')
 <main>
-    <section class="v2-explore-hero" aria-labelledby="packages-title">
-        <div class="v2-shell">
-            <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <span aria-current="page">{{ __('Tour packages') }}</span></nav>
-            <h1 id="packages-title">{{ __('Tour packages') }}</h1>
-            <p>{{ __('See the price per person, what is included and the plan for every day. Ask for a package; our team checks the dates and confirms with you.') }}</p>
-        </div>
-    </section>
+    <x-site.page-hero id="packages-title" photo="tour-packages.hero" :title="__('Tour packages')" :lead="__('See the price per person, what is included and the plan for every day. Ask for a package; our team checks the dates and confirms with you.')" :crumbs="[[__('Home'), route('home')]]" />
 
     <section class="v2-section" aria-label="{{ __('Tour packages') }}">
         <div class="v2-shell">

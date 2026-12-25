@@ -29,21 +29,13 @@
 
 @section('content')
 <main class="v2-sg">
-    <section class="v2-sg-hero" aria-labelledby="sg-title">
-        <div class="v2-shell v2-sg-hero-grid">
-            <div>
-                <nav class="v2-crumbs v2-crumbs-light" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> / <span aria-current="page">{{ __('Study in Singapore') }}</span></nav>
-                <h1 id="sg-title">{{ __('Study in Singapore from Bangladesh') }}</h1>
-                <p>{{ __('Diplomas, bachelor\'s and master\'s programmes at polytechnics, private institutions and universities. We handle the paperwork with you, from shortlist to Student\'s Pass.') }}</p>
-                <ul class="v2-chips">
-                    @if($intakes)<li>{{ __('Intakes: :intakes', ['intakes' => $intakes]) }}</li>@endif
-                    <li>{{ __('IELTS alternatives accepted at some institutions') }}</li>
-                </ul>
-                <div class="v2-actions"><a class="v2-btn v2-btn-red" href="@pagelink('singapore.book-a-free-consultation', '#apply', 'Book a free consultation')">{{ __('Book a free consultation') }}</a></div>
-            </div>
-            <img class="v2-sg-photo" src="@pageimage('singapore.hero', 'images/singapore/marina-bay.webp', 'Photo at the top')" alt="{{ __('Marina Bay, Singapore') }}" width="1200" height="1500" loading="eager" decoding="async">
-        </div>
-    </section>
+    <x-site.page-hero id="sg-title" photo="singapore.hero" :current="__('Study in Singapore')" :title="__('Study in Singapore from Bangladesh')" :lead="__('Diplomas, bachelor\'s and master\'s programmes at polytechnics, private institutions and universities. We handle the paperwork with you, from shortlist to Student\'s Pass.')" :crumbs="[[__('Home'), route('home')]]">
+        <ul class="v2-chips">
+            @if($intakes)<li>{{ __('Intakes: :intakes', ['intakes' => $intakes]) }}</li>@endif
+            <li>{{ __('IELTS alternatives accepted at some institutions') }}</li>
+        </ul>
+        <x-slot:actions><a class="v2-btn v2-btn-red" href="@pagelink('singapore.book-a-free-consultation', '#apply', 'Book a free consultation')">{{ __('Book a free consultation') }}</a></x-slot:actions>
+    </x-site.page-hero>
 
     <nav class="v2-tabs" aria-label="{{ __('On this page') }}">
         <div class="v2-shell">@foreach($tabs as $anchor => $label)<a href="#{{ $anchor }}">{{ $label }}</a>@endforeach</div>

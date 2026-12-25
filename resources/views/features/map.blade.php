@@ -6,16 +6,9 @@
 
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="map-title" photo="map.hero" :title="__('Map')" :lead="__('Places from our guides and listings. Each place opens on OpenStreetMap; an interactive map on this page needs a map provider.')" :crumbs="[[__('Home'), route('home')], [__('Explore Bangladesh'), route('explore-bangladesh.index')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero">
-            <div>
-                <span class="egho-eyebrow">{{ __('EXPLORE BANGLADESH') }}</span>
-                <h1>{{ __('Map') }}</h1>
-                <p>{{ __('Places from our guides and listings. Each place opens on OpenStreetMap; an interactive map on this page needs a map provider.') }}</p>
-            </div>
-        </section>
 
-        <nav aria-label="{{ __('Breadcrumb') }}" class="sg-breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <a href="{{ route('explore-bangladesh.index') }}">{{ __('Explore Bangladesh') }}</a> › <span aria-current="page">{{ __('Map') }}</span></nav>
 
         <x-site.api-notice capability="maps" />
 
