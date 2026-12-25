@@ -1,6 +1,6 @@
 # Business upgrade: progress
 
-Branch `feature/business-upgrade` (local only, not pushed, not deployed). Continue from this file if the work is interrupted.
+Branch `feature/business-upgrade` (pull request into `main`, not deployed). Continue from this file if the work is interrupted.
 
 | # | Feature | Status |
 |---|---|---|
@@ -401,3 +401,70 @@ Found and fixed on the way:
 - The headings of the article lists, the cards on Travel services, the "Where to stay" headings and the lower footer links were missing in the page editor.
 - The editor now says when a page has nothing published yet and visitors are sent to the homepage.
 - The invoice form says that a phone number or an email is needed. The photo picker opens in the middle.
+
+# Prompt 3: check of the whole website (25 December 2026)
+
+Everything ran on a separate MariaDB test database with test data. SMS and payment providers were local fakes and emails went to a log file. **Nothing was tested with a real provider or on the live server.**
+
+## Bugs found and fixed
+
+| How serious | Bug | Cause | Fix | Test |
+|---|---|---|---|---|
+| High | Published security warnings: 155 in 20 PHP packages, 3 in npm | Old versions | Updated inside the same major versions; all install on PHP 8.3. Both audits report 0 | Complete suite |
+| High | Saving any feature in Feature control switched it off, and it could not be switched on again | The form sends `1`/`0`, the code accepted only true/false; the old tests sent true/false | Form values are converted | `test_the_dashboard_form_switches_a_feature_off_and_on_again` |
+| High | Appointments, follow-ups and "today" lists were up to 6 hours wrong | Times typed in Dhaka time were compared with the server's UTC clock | The office clock is used everywhere | `test_appointments_follow_the_office_clock_not_the_server_clock` |
+| High | No team email for partner referrals, `/enquiries/{service}`, the older Singapore form and flight enquiries | Only some forms sent `NewLeadReceived` | Every lead form sends it | Lead and agent portal tests |
+| Medium | Tries on one form blocked other forms ("Too many attempts") | Laravel counts all plain `throttle` routes of a visitor together | `ThrottleEachRoute` counts per route | `FormLimitsTest` |
+| Medium | "Forgot password" showed which emails have an account | Different answers | Same answer for every address | `WhyUsAndAccountTypesTest` |
+| Medium | No limit by IP address on sign-up and password reset | Missing limiter | 6 per minute | `WhyUsAndAccountTypesTest` |
+| Medium | `DatabaseSeeder` could create `test@example.com` on a live server | No environment check | Creates it only on a local computer | `test_the_full_seeder_adds_no_account_on_a_live_server` |
+| Medium | An edited search title could close the script tag on the hotels, tours and visa pages (script injection by staff) | JSON without tag escaping | Tags are escaped | `test_a_search_title_cannot_close_the_script_tag_of_the_structured_data` |
+| Medium | The Payments switch did not stop online payment of invoices | Only flight payments checked it | No new payment can start; started ones are still confirmed | `test_switching_payments_off_in_feature_control_stops_new_online_payments` |
+| Medium | Partners were promised an approval email that was never sent; the team was not told about applications | Never built | `PartnerApplicationUpdate` | `AgentPortalTest` |
+| Medium | Malaysia students read that Singapore's ICA decides their pass | One fixed text | Text follows the country | `test_the_student_reads_who_really_decides_in_the_chosen_country` |
+| Medium | A past appointment could not be marked completed or no-show | "Must be in the future" was checked on every save | Checked only when the time changes | Same test as the office clock |
+| Medium | Times were shown in UTC in 28 places | Database time printed directly | `OfficeDate::time()` | Admin and student tests |
+| Medium | Homepage search title could be set in two places and one was ignored | Two settings | Saving the homepage form clears the other one | `test_the_last_saved_search_text_wins_wherever_it_was_saved` |
+| Medium | A refused role form showed no message | Error had no place on the page | Errors that no field shows appear at the top of the page | `test_a_typed_role_name_is_tidied_and_a_refused_one_says_why` |
+| Medium | Edit and Delete were cut off in the settings list at 1366 px | Wide table | The last column stays visible | Checked in the browser |
+| Low | Pages still linked to features that were switched off | Links without a check | Links follow Feature control | `test_pages_do_not_link_to_features_that_are_switched_off` |
+| Low | Search did not find services by their Bengali name | Only English names were searched | Both languages | `test_search_finds_a_service_by_its_bengali_name` |
+| Low | "Support hours" on the homepage form did nothing while Business facts had office hours | Two settings | The form says so | Translation coverage |
+| Low | Leads of signed-in customers were saved without their account email | Not filled in | Filled in unless another address was typed | `test_a_signed_in_customer_does_not_have_to_type_the_account_email` |
+| Low | After a paid refund the invoice looked due again without explanation | No hint | A note and a link on the refund page | `DuesAndRefundsTest` |
+| Low | The same setting was read about 20 times for a page | No memory within one request | `Cache::memo()`: homepage 82 to 59 queries | `test_a_setting_is_looked_up_only_once_in_a_request` |
+| Low | `admin/access-test` and `admin/role-test` were left over; unused homepage views; settings that changed nothing | Old development code | Removed or hidden | Route and settings tests |
+| Low | Wrong or English texts: Malaysia guides called Singapore guides, "Reference" shown as "Licence number", messages and labels in English in Bengali mode | Copied or missing translations | Corrected | `TranslationCoverageTest` and page tests |
+| Low | The status of a waiting partner was hidden under "More options" | Wrong group | Shown at once | Agent admin test |
+
+## What was checked
+
+- **Browser (1366 and 390 px, English and Bengali):** 61 public pages, search, every enquiry form, eligibility, cost calculator, course finder, appointment booking; sign-up for three account types, email check, password reset, sign-in limit; quotation to invoice, part payment, cash payment, refund with a second person, receipt; student application, documents, messages; partner sign-up to referral; tour package to invoice; menus, homepage, media, reviews, forum.
+- **Roles:** 9 roles on 137 pages and records. No server error, and forbidden pages answer 403. Another customer's bill, PDF and receipt answer 404.
+- **Feature switches:** all 11 were switched off and on. The page closes, no link to it was left on the pages checked, and it opens again.
+- **Wrong input:** empty and too large values, files with a false type, script text, a double click on submit (one record only), forged payment messages.
+- **Scheduled tasks:** each was run once. Backup and restore were tested in prompt 1.
+- **Secrets:** none found in the code or the Git history.
+
+## Still open
+
+- Not tested live: SSLCommerz, bKash, SMS, WhatsApp, off-server backup storage, outgoing email, real phones.
+- The migrations have not been run on a copy of the live data. Staging comes first (`docs/DEPLOYMENT.md`, section 3).
+- Some long descriptions in older admin pages are English only.
+- An admission consultant cannot verify documents. Only an admin or the visa officer of that application can. The owner should confirm this rule.
+- `docs/DEPLOYMENT.md` in this public repository names the server address and says that Webmin is open to the internet. Restrict Webmin first; the owner should then decide whether these details stay public.
+
+## Final checks of prompt 3
+
+| Check | Result |
+|---|---|
+| Complete test suite (PHP 8.3, SQLite) | 1272 passed, 0 failed, 10,624 assertions |
+| `npm run build` | Passed |
+| Pint | Every PHP file changed in this branch passes. About 110 older files that this branch does not touch (mostly the Duffel flight code) do not follow the style; they were left alone |
+| `composer audit`, `npm audit` | 0 known problems |
+| Migrations on MariaDB 10.11 | 79 forwards, all back, 79 forwards again |
+| `ProductionSeeder` twice on MariaDB | Same 603 rows and the same checksum after both runs; 0 accounts created |
+| Config, route, view and event cache | All built; five pages answered 200 with the caches on; caches cleared again |
+| `php artisan app:production-readiness` on the local computer | 6 FAIL, 1 WARN, 16 PASS |
+
+The six FAIL lines are expected on a local computer, because its `.env` is for development: environment is not production, debug is on, the address has no HTTPS, the log level is debug, cookies do not require HTTPS, and no email service is set. The WARN is the missing `public/storage` link. On the live server every one of them must pass.
