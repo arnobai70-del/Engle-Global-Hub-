@@ -4,8 +4,8 @@
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="offers-title" photo="offers.hero" :title="__('Special offers')" :lead="__('Current promotions from Eagle Global Hub LTD. Conditions apply as stated on each offer.')" :crumbs="[[__('Home'), route('home')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero"><div><span class="egho-eyebrow">{{ __('SPECIAL OFFERS') }}</span><h1>{{ __('Special offers') }}</h1><p>{{ __('Current promotions from Eagle Global Hub LTD. Conditions apply as stated on each offer.') }}</p></div></section>
         @if($offers->isEmpty())
             <section class="egho-contact-card"><p>{{ __('There are no active offers right now. Please check back soon or') }} <a href="{{ route('support') }}">{{ __('contact our team') }}</a>.</p></section>
         @else

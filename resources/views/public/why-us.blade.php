@@ -22,21 +22,15 @@
     ];
 @endphp
 
-@push('head')<link rel="preload" as="image" href="@pageimage('why-us.hero', 'images/malaysia/kuala-lumpur-day.webp', 'Large photo at the top')" type="image/webp" fetchpriority="high">@endpush
 
 @section('content')
 <main>
-    <section class="sg-page-hero" style="--sg-page-hero: url('@pageimage('why-us.hero', 'images/malaysia/kuala-lumpur-day.webp', 'Large photo at the top')')" aria-labelledby="why-title">
-        <div class="sg-shell">
-            <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <span aria-current="page">{{ __('Why Us') }}</span></nav>
-            <h1 id="why-title">{{ __('Why choose Eagle Global Hub') }}</h1>
-            <p>{{ __('Studying abroad or planning a trip is a big decision. Here is how we work, what you can expect from us, and what we will never do.') }}</p>
-            <div class="sg-hero-actions">
-                <a class="sg-btn sg-btn-red" href="{{ $consultationUrl }}">{{ __('Book a free consultation') }}</a>
-                <a class="sg-btn sg-btn-white" href="@pagelink('why-us.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a>
-            </div>
-        </div>
-    </section>
+    <x-site.page-hero id="why-title" photo="why-us.hero" :current="__('Why Us')" :title="__('Why choose Eagle Global Hub')" :lead="__('Studying abroad or planning a trip is a big decision. Here is how we work, what you can expect from us, and what we will never do.')" :crumbs="[[__('Home'), route('home')]]">
+        <x-slot:actions>
+            <a class="v2-btn v2-btn-red" href="{{ $consultationUrl }}">{{ __('Book a free consultation') }}</a>
+            <a class="v2-btn v2-btn-ghost-light" href="@pagelink('why-us.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a>
+        </x-slot:actions>
+    </x-site.page-hero>
 
     @pageblock('why-us.reasons', 'What you can expect from us')
     <section class="sg-section sg-section-white" aria-labelledby="why-reasons-title">

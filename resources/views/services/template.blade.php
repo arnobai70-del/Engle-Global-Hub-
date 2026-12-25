@@ -12,27 +12,23 @@
 
 @section('content')
 <main class="v2-service">
-    <div class="v2-shell">
-        <nav class="v2-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ $parent['url'] }}">{{ $parent['label'] }}</a> / <span aria-current="page">{{ $page['title'] }}</span></nav>
-
-        <section class="v2-service-hero" aria-labelledby="service-title">
-            <div>
-                <span class="v2-pill v2-pill-light">{{ ($liveSearchUrl ?? null) ? __('Book online or ask us') : __('Enquiry service') }}</span>
-                <h1 id="service-title">{{ $page['headline'] }}</h1>
-                @if($page['intro'] !== '')<p>{{ $page['intro'] }}</p>@endif
-                <div class="v2-actions">
-                    <a class="v2-btn v2-btn-red" href="@pagelink('service.send-an-enquiry', '#quote-form', 'Send an enquiry')">{{ __('Send an enquiry') }}</a>
-                    @if($whatsappUrl)<a class="v2-btn v2-btn-wa" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">{{ __('WhatsApp us') }}</a>@endif
-                    @if($liveSearchUrl ?? null)<a class="v2-btn v2-btn-ghost-light" href="{{ $liveSearchUrl }}">{{ __('Search online') }}</a>@endif
-                </div>
-            </div>
+    <x-site.page-hero id="service-title" :photo="\App\Services\Content\PagePhotos::ofService($page['slug'])" :pill="($liveSearchUrl ?? null) ? __('Book online or ask us') : __('Enquiry service')" :current="$page['title']" :title="$page['headline']" :lead="$page['intro']" :crumbs="[[__('Home'), route('home')], [$parent['label'], $parent['url']]]">
+        <x-slot:actions>
+            <a class="v2-btn v2-btn-red" href="@pagelink('service.send-an-enquiry', '#quote-form', 'Send an enquiry')">{{ __('Send an enquiry') }}</a>
+            @if($whatsappUrl)<a class="v2-btn v2-btn-wa" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">{{ __('WhatsApp us') }}</a>@endif
+            @if($liveSearchUrl ?? null)<a class="v2-btn v2-btn-ghost-light" href="{{ $liveSearchUrl }}">{{ __('Search online') }}</a>@endif
+        </x-slot:actions>
+        @if($page['facts'] !== [])
+        <x-slot:aside>
             <dl class="v2-fact-tiles">
                 @foreach($page['facts'] as $fact)
                     <div><dt>{{ $fact['label'] }}</dt><dd>{{ $fact['value'] }}</dd></div>
                 @endforeach
             </dl>
-        </section>
-
+        </x-slot:aside>
+        @endif
+    </x-site.page-hero>
+    <div class="v2-shell">
         <div class="v2-service-grid">
             <div class="v2-service-main">
                 @if($page['included'] !== [])
@@ -98,7 +94,7 @@
                 <section aria-labelledby="related-title">
                     <h2 id="related-title" class="v2-related-title">{{ __('Related services') }}</h2>
                     <div class="v2-related">
-                        @foreach($page['related'] as $related)<a href="{{ $related['url'] }}">{{ $related['title'] }} <span aria-hidden="true">→</span></a>@endforeach
+                        @foreach($page['related'] as $related)<a href="{{ $related['url'] }}"><x-site.photo-tile :photo="\App\Services\Content\PagePhotos::ofService($related['slug'])" /><span>{{ $related['title'] }}</span> <span aria-hidden="true">→</span></a>@endforeach
                     </div>
                 </section>
                 @endif

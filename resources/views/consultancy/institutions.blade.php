@@ -30,16 +30,9 @@
 @section('content')
 @php($levels = \App\Models\StudentEnquiry::STUDY_LEVELS)
 <main class="egho-page">
+    <x-site.page-hero id="institutions-heading" photo="institutions.hero" :title="__('Institutions')" :lead="__('Polytechnics, universities and colleges whose details our team has checked against the institution\'s official website, with their active courses and open intakes.')" :crumbs="[[__('Home'), route('home')], [$text['study'], route($study['page'], $study['params'] ?? [])]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero">
-            <div>
-                <span class="egho-eyebrow">{{ $text['eyebrow'] }}</span>
-                <h1>{{ __('Institutions') }}</h1>
-                <p>{{ __('Polytechnics, universities and colleges whose details our team has checked against the institution\'s official website, with their active courses and open intakes.') }}</p>
-            </div>
-        </section>
 
-        <nav aria-label="{{ __('Breadcrumb') }}" class="sg-breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <a href="{{ route($study['page'], $study['params'] ?? []) }}">{{ $text['study'] }}</a> › <span aria-current="page">{{ __('Institutions') }}</span></nav>
 
         <p class="sg-card sg-notice" role="note">{{ $text['notice'] }}</p>
 

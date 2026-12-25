@@ -51,17 +51,9 @@
 @endpush
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="entry-title" photo="articles.hero" :own="$entry->cover?->url()" :own-alt="(string) $entry->cover?->alt_text" :title="$title" :lead="$entry->localized('summary')" :crumbs="[[__('Home'), route('home')], [__($type->label()), route($parentRoute)]]" />
     <div class="egho-shell">
         @if($preview)<div class="egho-result-summary" role="status"><strong>{{ __('Preview') }}:</strong> {{ ucfirst($entry->status) }} — {{ __('not visible to the public unless published.') }}</div>@endif
-        <nav aria-label="Breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <a href="{{ route($parentRoute) }}">{{ __($type->label()) }}</a> › <span aria-current="page">{{ $title }}</span></nav>
-        <section class="egho-contact-hero">
-            <div>
-                <span class="egho-eyebrow">{{ mb_strtoupper(__($type->label())) }}</span>
-                <h1>{{ $title }}</h1>
-                <p>{{ $entry->localized('summary') }}</p>
-            </div>
-            @if($entry->cover)<div class="egho-contact-hero-media"><img src="{{ $entry->cover->url() }}" alt="{{ $entry->cover->alt_text }}" @if($entry->cover->width) width="{{ $entry->cover->width }}" height="{{ $entry->cover->height }}" @endif style="height:auto"></div>@endif
-        </section>
         <div class="egho-contact-grid">
             <section class="egho-contact-card">
                 <x-content-body :text="$entry->localized('body')" />

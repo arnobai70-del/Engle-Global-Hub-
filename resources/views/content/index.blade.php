@@ -4,8 +4,8 @@
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="list-title" photo="articles.hero" :title="$heading" :lead="$intro" :crumbs="[[__('Home'), route('home')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero"><div><span class="egho-eyebrow">{{ mb_strtoupper($heading) }}</span><h1>{{ $heading }}</h1><p>{{ $intro }}</p></div></section>
         @if($entries->isEmpty())
             <section class="egho-contact-card"><p>{{ __('Nothing has been published here yet. Please check back soon or contact our team.') }}</p></section>
         @else

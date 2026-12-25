@@ -23,7 +23,6 @@
 @endif
 
 @push('head')
-    @if($cover)<link rel="preload" as="image" href="{{ $cover }}" fetchpriority="high">@endif
     <script type="application/ld+json">{!! json_encode([
         '@context' => 'https://schema.org',
         '@graph' => [
@@ -51,22 +50,16 @@
 
 @section('content')
 <main>
-    <section class="v2-explore-hero {{ $cover ? 'has-photo' : '' }}" @if($cover) style="--explore-hero: url('{{ $cover }}')" @endif aria-labelledby="destination-title">
-        <div class="v2-shell">
-            <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <a href="{{ route('explore-bangladesh.index') }}">{{ __('Explore Bangladesh') }}</a> › <span aria-current="page">{{ $name }}</span></nav>
-            <div class="v2-explore-card-meta">
-                @if($destination->categoryLabel())<a class="v2-pill v2-pill-light" href="{{ route('explore-bangladesh.index', ['category' => $destination->category]) }}">{{ $destination->categoryLabel() }}</a>@endif
-                @if($destination->region)<span class="v2-pill v2-pill-light">{{ __($destination->region) }}</span>@endif
-            </div>
-            <h1 id="destination-title">{{ $name }}</h1>
-            @if($summary)<p>{{ $summary }}</p>@endif
-            <div class="v2-actions">
-                <a class="v2-btn v2-btn-red" href="#plan-trip">{{ __('Plan a trip to :place', ['place' => $name]) }}</a>
-                @if($tripWhatsapp)<a class="v2-btn v2-btn-ghost-light" href="{{ $tripWhatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif
-            </div>
-            @if($cover && $destination->cover_image_alt)<p class="v2-explore-credit">{{ $destination->cover_image_alt }}</p>@endif
-        </div>
-    </section>
+    <x-site.page-hero id="destination-title" photo="explore-place.hero" :credit="$cover ? $destination->cover_image_alt : null" :own="$cover ?? \App\Services\Content\PagePhotos::place($destination->slug)" :own-alt="$destination->cover_image_alt ?: $name" :title="$name" :lead="$summary" :crumbs="[[__('Home'), route('home')], [__('Explore Bangladesh'), route('explore-bangladesh.index')]]">
+        <x-slot:pills>
+            @if($destination->categoryLabel())<a class="v2-pill v2-pill-light" href="{{ route('explore-bangladesh.index', ['category' => $destination->category]) }}">{{ $destination->categoryLabel() }}</a>@endif
+            @if($destination->region)<span class="v2-pill v2-pill-light">{{ __($destination->region) }}</span>@endif
+        </x-slot:pills>
+        <x-slot:actions>
+            <a class="v2-btn v2-btn-red" href="#plan-trip">{{ __('Plan a trip to :place', ['place' => $name]) }}</a>
+            @if($tripWhatsapp)<a class="v2-btn v2-btn-wa" href="{{ $tripWhatsapp }}" target="_blank" rel="noopener noreferrer">{{ __('Chat on WhatsApp') }}</a>@endif
+        </x-slot:actions>
+    </x-site.page-hero>
 
     @pageblock('explore-place.photos', 'Photos')
     <section class="v2-section" aria-label="{{ __('About this place') }}">

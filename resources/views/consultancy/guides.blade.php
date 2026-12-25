@@ -43,18 +43,11 @@
 
 @section('content')
 @php($img = static fn (string $file): string => asset('images/'.$file))
-@php($guideImages = $isMalaysia ? ['malaysia/kuala-lumpur-skyline.webp', 'malaysia/kuala-lumpur-day.webp', 'malaysia/petronas-towers-night.webp'] : ['singapore/marina-bay.webp'])
+@php($guideImages = $isMalaysia ? ['malaysia/kuala-lumpur-skyline-mobile.webp', 'malaysia/kuala-lumpur-day-mobile.webp', 'malaysia/petronas-towers-night-mobile.webp'] : [($study['code'] ?? 'SG') === 'SG' ? 'singapore/marina-bay-mobile.webp' : 'pages/graduation-mobile.webp'])
 <main class="egho-page">
+    <x-site.page-hero id="guides-title" photo="guides.hero" :current="$text['short']" :title="$text['title']" :lead="$text['lead']" :crumbs="[[__('Home'), route('home')], [$text['study'], route($study['page'], $study['params'] ?? [])]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero">
-            <div>
-                <span class="egho-eyebrow">{{ $text['eyebrow'] }}</span>
-                <h1>{{ $text['title'] }}</h1>
-                <p>{{ $text['lead'] }}</p>
-            </div>
-        </section>
 
-        <nav aria-label="{{ __('Breadcrumb') }}" class="sg-breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <a href="{{ route($study['page'], $study['params'] ?? []) }}">{{ $text['study'] }}</a> › <span aria-current="page">{{ $text['short'] }}</span></nav>
 
         @if($total > 0)
         <form method="GET" action="{{ route($study['guides'], $study['params'] ?? []) }}" class="sg-card sg-filter" role="search">
@@ -86,7 +79,7 @@
                 <div class="sg-guide-list">
                     @foreach($results as $item)
                         <a class="sg-card sg-guide" href="{{ $item['entry']->publicUrl() }}">
-                            <img src="{{ $img($guideImages[$loop->index % count($guideImages)]) }}" alt="" width="96" height="68" loading="lazy" decoding="async">
+                            <img src="{{ $item['entry']->cover?->url() ?? $img($guideImages[$loop->index % count($guideImages)]) }}" alt="" width="96" height="68" loading="lazy" decoding="async">
                             <span><small class="sg-guide-topic">{{ $item['topic']['label'] }}</small><strong>{{ $item['entry']->localized('title') }}</strong><span>{{ \Illuminate\Support\Str::limit((string) $item['entry']->localized('summary'), 140) }}</span></span>
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </a>

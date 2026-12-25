@@ -4,8 +4,8 @@
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="rewards-title" photo="rewards.hero" :title="__('Rewards')" :crumbs="[[__('Home'), route('home')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero"><div><span class="egho-eyebrow">{{ mb_strtoupper(__('Rewards')) }}</span><h1>{{ __('Rewards') }}</h1></div></section>
         @forelse($programs as $program)
             <section class="egho-contact-card">
                 <h2>{{ $program->name }}</h2>

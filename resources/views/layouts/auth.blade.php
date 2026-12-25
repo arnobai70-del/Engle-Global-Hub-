@@ -48,6 +48,7 @@
     <link rel="preload" href="{{ asset('fonts/poppins-700-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ $themeCss('css/egh-sg.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-v2.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss('css/egh-pages.css') }}">
     <style>
         .egho-auth-brand{display:inline-flex!important;align-items:center!important;gap:10px!important;text-decoration:none!important;min-width:0;max-width:100%}
         .egho-auth-brand-logo{display:block!important;width:auto!important;height:68px!important;max-width:150px!important;object-fit:contain!important;object-position:left center!important;flex:none!important}
@@ -77,7 +78,8 @@
 
     <main class="egho-auth">
 
-        <section class="egho-auth-visual">
+        <section class="egho-auth-visual" style="--egh-auth-photo: url('@pageimage('sign-in.side')')">
+            <x-site.photo-alt photo="sign-in.side" />
 
             <div class="egho-auth-visual-top">
 

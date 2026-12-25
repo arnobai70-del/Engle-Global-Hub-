@@ -16,13 +16,7 @@
 
 @section('content')
 <main class="egh-travel-page">
-    <section class="egh-travel-hero">
-        <div class="egho-shell">
-            <span class="egho-eyebrow">{{ $pageContent['hero_eyebrow'] }}</span>
-            <h1>{{ $pageContent['hero_title'] }}</h1>
-            <p>{{ $pageContent['hero_subtitle'] }}</p>
-        </div>
-    </section>
+    <x-site.page-hero id="hotels-title" photo="service-hotels.hero" :pill="$pageContent['hero_eyebrow']" :title="$pageContent['hero_title']" :lead="$pageContent['hero_subtitle']" :crumbs="[[__('Home'), route('home')], [__('Travel Services'), route('travel-services.index')]]" />
 
     <div class="egho-shell">
         <section class="egh-search-panel" aria-label="{{ __('Hotel search') }}">

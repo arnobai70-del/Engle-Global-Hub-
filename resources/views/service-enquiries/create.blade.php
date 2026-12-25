@@ -4,15 +4,10 @@
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
 @php($slug = \App\Models\ServiceEnquiry::slugFor($service))
+@php($heroPhoto = \App\Services\Content\PagePhotos::ofService($slug))
 <main class="egho-page">
+    <x-site.page-hero id="enquiry-title" :photo="$heroPhoto" :title="__(':service enquiry', ['service' => __($service->label())])" :lead="__('Tell us what you need and our team will contact you with options and prices. Submitting this form does not book, reserve or charge anything.')" :crumbs="[[__('Home'), route('home')], [__('Travel Services'), route('travel-services.index')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero">
-            <div>
-                <span class="egho-eyebrow">{{ mb_strtoupper(__($service->label())) }}</span>
-                <h1>{{ __(':service enquiry', ['service' => __($service->label())]) }}</h1>
-                <p>{{ __('Tell us what you need and our team will contact you with options and prices. Submitting this form does not book, reserve or charge anything.') }}</p>
-            </div>
-        </section>
         <div class="egho-contact-grid">
             <section class="egho-contact-card" aria-labelledby="enquiry-form">
                 <h2 id="enquiry-form">{{ __('Your details') }}</h2>

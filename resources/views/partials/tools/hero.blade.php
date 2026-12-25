@@ -1,14 +1,8 @@
 {{--
-    Hero for the Study in Malaysia planning tools (eligibility, course finder, cost calculator, booking).
+    Hero for the Study in Malaysia planning tools (eligibility, course finder, cost calculator).
     @var string $title
     @var string $lead
     @var string $id  heading id
+    @var string $photo  the page's own photo, for example "courses.hero"
 --}}
-@push('head')<link rel="preload" as="image" href="@pageimage('study-tools.hero', 'images/malaysia/kuala-lumpur-day.webp', 'Large photo at the top')" type="image/webp" fetchpriority="high">@endpush
-<section class="sg-page-hero v2-tool-hero" style="--sg-page-hero: url('@pageimage('study-tools.hero', 'images/malaysia/kuala-lumpur-day.webp', 'Large photo at the top')')" aria-labelledby="{{ $id }}">
-    <div class="sg-shell">
-        <nav class="sg-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> › <a href="{{ route('consultancy.malaysia') }}">{{ __('Study in Malaysia') }}</a> › <span aria-current="page">{{ $title }}</span></nav>
-        <h1 id="{{ $id }}">{{ $title }}</h1>
-        <p>{{ $lead }}</p>
-    </div>
-</section>
+<x-site.page-hero :id="$id" :photo="$photo" :title="$title" :lead="$lead" :crumbs="[[__('Home'), route('home')], [__('Study in Malaysia'), route('consultancy.malaysia')]]" />

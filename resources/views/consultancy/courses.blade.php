@@ -9,7 +9,7 @@
 
 @section('content')
 <main>
-    @include('partials.tools.hero', ['id' => 'courses-title', 'title' => __('Course finder'), 'lead' => __('Courses at Malaysian universities and colleges we work with. Filter by level, subject, budget and intake, then ask us about any course.')])
+    @include('partials.tools.hero', ['photo' => 'courses.hero', 'id' => 'courses-title', 'title' => __('Course finder'), 'lead' => __('Courses at Malaysian universities and colleges we work with. Filter by level, subject, budget and intake, then ask us about any course.')])
 
     <section class="v2-section" aria-label="{{ __('Courses') }}">
         <div class="v2-shell">

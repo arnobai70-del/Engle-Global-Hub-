@@ -4,8 +4,8 @@
 @section('body_class', 'public-page-body egho-page-body')
 @section('content')
 <main class="egho-page">
+    <x-site.page-hero id="b2b-title" photo="b2b.hero" pill="EGABE B2B" :title="__('Become a business partner')" :lead="__('Travel agencies, education partners and companies can refer customers and follow their progress. Applications are reviewed by our team before access is given.')" :crumbs="[[__('Home'), route('home')], [__('B2B partners'), route('b2b.info')]]" />
     <div class="egho-shell">
-        <section class="egho-contact-hero"><div><span class="egho-eyebrow">EGABE B2B</span><h1>{{ __('Become a business partner') }}</h1><p>{{ __('Travel agencies, education partners and companies can refer customers and follow their progress. Applications are reviewed by our team before access is given.') }}</p></div></section>
         <section class="egho-contact-card">
             @if(session('status'))<div class="egho-result-summary" role="status"><strong>{{ session('status') }}</strong></div>@endif
             @if($errors->any())<div class="egho-result-summary" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif

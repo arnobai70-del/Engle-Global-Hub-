@@ -28,23 +28,18 @@
 
 @section('content')
 <main class="v2-about">
-    <section class="v2-about-hero" aria-labelledby="about-title">
-        <div class="v2-shell {{ $teamPhoto ? 'v2-split' : 'v2-about-single' }}">
-            <div>
-                <span class="v2-eyebrow">{{ __('About us') }}</span>
-                <h1 id="about-title">{{ $founded ? __('A Dhaka team helping students and travellers since :year', ['year' => $founded]) : __('A Dhaka team helping students and travellers') }}</h1>
-                @if($intro = $pageContent->section('about-intro'))
-                    <div class="v2-lead"><x-content-body :text="$intro->localized('body')" heading-tag="h3" /></div>
-                @elseif($story)
-                    <p class="v2-lead">{{ $story }}</p>
-                @else
-                    <p class="v2-lead">{{ __('Eagle Global Hub LTD is a study consultancy and travel agency in Gulshan, Dhaka. Our main focus is helping Bangladeshi students study in Malaysia, and in Singapore, with visa and travel support from the same team.') }}</p>
-                @endif
-                <div class="v2-actions"><a class="v2-btn v2-btn-red" href="@pagelink('about.book-a-free-consultation', route('consultancy.malaysia').'#apply', 'Book a free consultation')">{{ __('Book a free consultation') }}</a><a class="v2-btn v2-btn-outline" href="@pagelink('about.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a></div>
-            </div>
-            @if($teamPhoto)<img class="v2-about-photo" src="{{ $teamPhoto }}" alt="{{ __('Our team in the office') }}" loading="eager" decoding="async">@endif
-        </div>
-    </section>
+    {{-- The owner's own team photo comes before the built-in photo of the city, never the other way round. --}}
+    @php($ownTeamPhoto = app(\App\Services\Content\PageState::class)->hasOwnImage('about.hero') ? null : $teamPhoto)
+    <x-site.page-hero id="about-title" photo="about.hero" :own="$ownTeamPhoto" :own-alt="__('Our team in the office')" :current="__('About us')" :title="$founded ? __('A Dhaka team helping students and travellers since :year', ['year' => $founded]) : __('A Dhaka team helping students and travellers')" :crumbs="[[__('Home'), route('home')]]">
+        @if($intro = $pageContent->section('about-intro'))
+            <x-content-body :text="$intro->localized('body')" heading-tag="h3" />
+        @elseif($story)
+            <p>{{ $story }}</p>
+        @else
+            <p>{{ __('Eagle Global Hub LTD is a study consultancy and travel agency in Gulshan, Dhaka. Our main focus is helping Bangladeshi students study in Malaysia, and in Singapore, with visa and travel support from the same team.') }}</p>
+        @endif
+        <x-slot:actions><a class="v2-btn v2-btn-red" href="@pagelink('about.book-a-free-consultation', route('consultancy.malaysia').'#apply', 'Book a free consultation')">{{ __('Book a free consultation') }}</a><a class="v2-btn v2-btn-ghost-light" href="@pagelink('about.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a></x-slot:actions>
+    </x-site.page-hero>
 
     @pageblock('about.company-facts', 'Company facts')
     <section class="v2-section-tight v2-section-white" aria-label="{{ __('Company facts') }}">

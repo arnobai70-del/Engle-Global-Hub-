@@ -62,23 +62,14 @@
 
 @section('content')
 <main class="v2-sg" data-study-destination="{{ $destination->slug }}">
-    <section class="v2-sg-hero" aria-labelledby="destination-title">
-        <div class="v2-shell v2-sg-hero-grid">
-            <div>
-                <nav class="v2-crumbs v2-crumbs-light" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> / <span aria-current="page">{{ __('Study in :country', $names) }}</span></nav>
-                <h1 id="destination-title">{{ $title }}</h1>
-                <x-content-body :text="$intro" />
-                <ul class="v2-chips">
-                    @if($intakes)<li>{{ __('Intakes: :intakes', ['intakes' => $intakes]) }}</li>@endif
-                    @if($visaName)<li>{{ $visaName }}@if($authority) · {{ $authority }}@endif</li>@endif
-                </ul>
-                <div class="v2-actions"><a class="v2-btn v2-btn-red" href="#apply">{{ __('Book a free consultation') }}</a></div>
-            </div>
-            @if($hero)
-                <img class="v2-sg-photo" src="{{ $hero->url() }}" alt="{{ $destination->localized('hero_alt') }}" @if($hero->width && $hero->height) width="{{ $hero->width }}" height="{{ $hero->height }}" @endif loading="eager" decoding="async">
-            @endif
-        </div>
-    </section>
+    <x-site.page-hero id="destination-title" photo="study-destination.hero" :own="$hero?->url()" :own-alt="(string) $destination->localized('hero_alt')" :current="__('Study in :country', $names)" :title="$title" :crumbs="[[__('Home'), route('home')]]">
+        <x-content-body :text="$intro" />
+        <ul class="v2-chips">
+            @if($intakes)<li>{{ __('Intakes: :intakes', ['intakes' => $intakes]) }}</li>@endif
+            @if($visaName)<li>{{ $visaName }}@if($authority) · {{ $authority }}@endif</li>@endif
+        </ul>
+        <x-slot:actions><a class="v2-btn v2-btn-red" href="#apply">{{ __('Book a free consultation') }}</a></x-slot:actions>
+    </x-site.page-hero>
 
     <nav class="v2-tabs" aria-label="{{ __('On this page') }}">
         <div class="v2-shell">@foreach($tabs as $anchor => $label)<a href="#{{ $anchor }}">{{ $label }}</a>@endforeach</div>

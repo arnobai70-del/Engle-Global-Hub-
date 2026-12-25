@@ -456,7 +456,7 @@ a.sg-feature:hover { transform: translateY(-3px); box-shadow: var(--sg-shadow-lg
 .sg-auth-body h1, .sg-auth-body h2 { font-family: var(--sg-heading); }
 .sg-auth-body .egho-auth-visual {
     position: relative; isolation: isolate; color: #fff;
-    background: var(--sg-navy) url("../images/malaysia/petronas-towers-night.webp") center / cover no-repeat !important;
+    background: var(--sg-navy) var(--egh-auth-photo, url("../images/malaysia/petronas-towers-night.webp")) center / cover no-repeat !important;
 }
 .sg-auth-body .egho-auth-visual::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(160deg, rgba(8, 22, 58, .95) 0%, rgba(11, 31, 75, .82) 55%, rgba(11, 31, 75, .55) 100%); }
 .sg-auth-body .egho-auth-visual h1, .sg-auth-body .egho-auth-visual strong { color: #fff; }

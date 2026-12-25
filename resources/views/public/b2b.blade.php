@@ -17,22 +17,12 @@
 
 @section('content')
 <main>
-    <section class="v2-service-hero-wrap">
-        <div class="v2-shell">
-            <nav class="v2-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> / <span aria-current="page">{{ __('B2B partners') }}</span></nav>
-            <div class="v2-service-hero">
-                <div>
-                    <span class="v2-pill v2-pill-light">{{ __('Partner programme') }}</span>
-                    <h1>{{ __('Become a B2B partner') }}</h1>
-                    <p>{{ __('Agents and travel businesses can refer students and travel clients to Eagle Global Hub. Our team handles the consultation, documents and follow-up, and you can track every referral online.') }}</p>
-                    <div class="v2-actions">
-                        <a class="v2-btn v2-btn-red" href="{{ $applyUrl }}">{{ __('Register as partner') }}</a>
-                        @if($whatsappUrl)<a class="v2-btn v2-btn-wa" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">{{ __('Ask on WhatsApp') }}</a>@endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <x-site.page-hero id="b2b-title" photo="b2b.hero" :pill="__('Partner programme')" :current="__('B2B partners')" :title="__('Become a B2B partner')" :lead="__('Agents and travel businesses can refer students and travel clients to Eagle Global Hub. Our team handles the consultation, documents and follow-up, and you can track every referral online.')" :crumbs="[[__('Home'), route('home')]]">
+        <x-slot:actions>
+            <a class="v2-btn v2-btn-red" href="{{ $applyUrl }}">{{ __('Register as partner') }}</a>
+            @if($whatsappUrl)<a class="v2-btn v2-btn-wa" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">{{ __('Ask on WhatsApp') }}</a>@endif
+        </x-slot:actions>
+    </x-site.page-hero>
     @pageblock('b2b.who', 'Who it is for')
     <section class="v2-section v2-section-white" aria-labelledby="b2b-who-title">
         <div class="v2-shell v2-split v2-split-top">
