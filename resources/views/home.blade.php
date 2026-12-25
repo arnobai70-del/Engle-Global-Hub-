@@ -78,8 +78,8 @@
 @endphp
 
 @push('head')
-    <link rel="preload" as="image" href="@pageimage('home.hero', true)" media="(max-width: 760px)" fetchpriority="high">
-    <link rel="preload" as="image" href="@pageimage('home.hero')" media="(min-width: 761px)" fetchpriority="high">
+    <link rel="preload" as="image" href="@pageimage('home.hero', true)" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
+    <link rel="preload" as="image" href="@pageimage('home.hero')" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
     {!! $schema->script([$schema->localBusiness($schemaContact), $schema->faqPage($faqs)]) !!}
 @endpush
 

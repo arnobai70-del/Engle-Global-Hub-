@@ -80,3 +80,5 @@
 /* Forms and messages stop below the fixed header when a link jumps to them. */
 .site-body :is(.v2-form-card, .v2-errors, .v2-finder-ask) { scroll-margin-top: 130px; }
 @media (max-width: 760px) { .site-body :is(.v2-form-card, .v2-errors, .v2-finder-ask) { scroll-margin-top: 190px; } }
+
+.site-body .egho-contact-card + .sg-stats, .site-body .sg-stats + .egho-contact-card { margin-top: 1rem; }

@@ -370,7 +370,7 @@
         entries.forEach(function (entry) {
             if (entry.isIntersecting) { show(entry.target); observer.unobserve(entry.target); }
         });
-    }, { rootMargin: '500px 0px' });
+    }, { rootMargin: '250px 0px' });
     parts.forEach(function (part) { observer.observe(part); });
     window.addEventListener('beforeprint', function () { parts.forEach(show); });
 })();

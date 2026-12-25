@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class WebPhoto
 {
-    public const WIDTH = 1920;
+    public const WIDTH = 1600;
 
     public const PHONE_WIDTH = 828;
 
