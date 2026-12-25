@@ -17,17 +17,8 @@ use Illuminate\Support\Str;
 
 class HomepageContentController extends Controller
 {
-    private const SECTIONS = [
-        'assurance' => 'Trust / assurance strip',
-        'promotion' => 'Promotion banners',
-        'service' => 'Our Services cards',
-        'destination' => 'Popular destinations',
-        'service_panel' => 'Visa / Work Visa / Holiday panels',
-        'benefit' => 'Why choose us',
-        'testimonial' => 'Testimonials',
-        'app_feature' => 'Mobile app feature chips',
-        'footer_link' => 'Additional footer links',
-    ];
+    /** The blocks the website shows. Blocks of the earlier homepage design stay in the database, unused. */
+    private const SECTIONS = ['footer_link' => 'Additional footer links'];
 
     /** Form field => setting key, per settings group. */
     private const FIELDS = [
@@ -54,7 +45,7 @@ class HomepageContentController extends Controller
     {
         return view('admin.homepage.index', [
             'sections' => self::SECTIONS,
-            'blocks' => HomepageBlock::query()->orderBy('section')->orderBy('sort_order')->orderBy('id')->get()->groupBy('section'),
+            'blocks' => HomepageBlock::query()->whereIn('section', array_keys(self::SECTIONS))->orderBy('section')->orderBy('sort_order')->orderBy('id')->get()->groupBy('section'),
             'general' => $this->settings->group('general'),
             'contact' => $this->settings->group('contact'),
             'social' => $this->settings->group('social'),
@@ -77,6 +68,12 @@ class HomepageContentController extends Controller
                 if (array_key_exists($field, $data)) {
                     $this->settings->set($group, $key, $data[$field] === null ? null : (string) $data[$field], 'string', true);
                 }
+            }
+        }
+        // The same two texts can be set under SEO & redirects, which would hide the ones saved here.
+        foreach (['seo_title' => 'home.title', 'seo_description' => 'home.description'] as $field => $override) {
+            if (array_key_exists($field, $data)) {
+                $this->settings->set('seo', $override, '', 'string', true);
             }
         }
         foreach (['hero', 'flight_search', 'assurances', 'promotions', 'services', 'destinations', 'service_panels', 'benefits', 'testimonials', 'app', 'newsletter'] as $section) {

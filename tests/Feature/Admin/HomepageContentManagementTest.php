@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\HomepageBlock;
 use App\Models\User;
+use App\Services\SettingService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -85,6 +86,28 @@ class HomepageContentManagementTest extends TestCase
             ->assertDontSee('You can view this page but not change it')
             ->assertDontSee('<fieldset class="admin-lock" disabled', false)
             ->assertSee('Save this section');
+    }
+
+    public function test_the_last_saved_search_text_wins_wherever_it_was_saved(): void
+    {
+        $user = $this->superAdmin();
+        $this->actingAs($user)->patch(route('admin.seo.pages.update'), ['route' => 'home', 'title' => 'Title from SEO', 'description' => 'Description from SEO'])->assertSessionHasNoErrors();
+        $this->get(route('home'))->assertSee('<title>Title from SEO</title>', false);
+        $this->get(route('admin.homepage.index'))->assertSee('value="Title from SEO"', false);
+
+        $this->actingAs($user)->patch(route('admin.homepage.settings.update'), ['seo_title' => 'Title from Homepage', 'seo_description' => 'Description from Homepage'])->assertSessionHasNoErrors();
+        $this->get(route('home'))->assertSee('<title>Title from Homepage</title>', false)->assertSee('Description from Homepage')->assertDontSee('from SEO');
+    }
+
+    public function test_the_settings_page_leaves_out_values_that_nothing_reads(): void
+    {
+        $user = $this->superAdmin();
+        app(SettingService::class)->set('localization', 'timezone', 'UTC');
+        app(SettingService::class)->set('homepage', 'journey_title', 'Unused text');
+
+        $this->actingAs($user)->get(route('admin.settings.manage', ['group' => 'homepage']))->assertOk()
+            ->assertDontSee('journey_title')->assertDontSee('group=localization', false);
+        $this->assertDatabaseHas('settings', ['group' => 'homepage', 'key' => 'journey_title']);
     }
 
     public function test_bengali_login_keeps_the_translated_default_name(): void

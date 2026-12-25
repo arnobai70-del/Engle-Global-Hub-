@@ -53,6 +53,14 @@ class LoginAccountSeederTest extends TestCase
         $this->assertSame(0, User::query()->count());
     }
 
+    public function test_the_full_seeder_adds_no_account_on_a_live_server(): void
+    {
+        $this->app['env'] = 'production';
+        $this->artisan('db:seed', ['--force' => true])->assertSuccessful();
+
+        $this->assertSame(0, User::query()->count());
+    }
+
     public function test_launch_checklist_warns_while_a_starter_password_is_still_in_use(): void
     {
         $this->seed([RolePermissionSeeder::class, LoginAccountSeeder::class]);

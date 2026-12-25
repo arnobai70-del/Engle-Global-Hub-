@@ -70,24 +70,6 @@ class SettingsSeeder extends Seeder
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
-            [
-                'group' => 'localization',
-                'key' => 'locale',
-                'value' => config('app.locale', 'en'),
-                'type' => 'string',
-                'is_public' => true,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'group' => 'localization',
-                'key' => 'timezone',
-                'value' => config('app.timezone', 'UTC'),
-                'type' => 'string',
-                'is_public' => false,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
         ]);
     }
 }

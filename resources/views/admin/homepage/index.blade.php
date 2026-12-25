@@ -27,6 +27,7 @@
         <x-admin.form.field name="hours" label="Support hours" :value="$contact['hours'] ?? null" maxlength="120" />
         <x-admin.form.field name="site_tagline" label="Tagline" :value="$general['site_tagline'] ?? null" maxlength="180" />
         <x-admin.form.field name="footer_description" label="Footer description" :value="$general['footer_description'] ?? null" rows="3" maxlength="1000" full />
+        <x-admin.form.check name="show_services" label="Show the service cards on the homepage" :checked="$isShown('show_services')" />
     </x-admin.form.group>
     <x-admin.form.actions save="Save this section" />
 </fieldset></x-admin.form></div>
@@ -44,8 +45,8 @@
 <details class="egh-card admin-group" id="seo" @if($sent === 'seo') open @endif><summary><strong>{{ __('Search engines and sharing') }}</strong> <span>{{ __('How the homepage looks on Google and Facebook') }}</span></summary><div class="admin-group-body">
 <x-admin.form :action="$settingsAction" method="PATCH" part="seo" class="is-plain"><fieldset class="admin-lock" @disabled(! $canManage)>
     <div class="stu-form-grid">
-        <x-admin.form.field name="seo_title" label="Search title (at most 70 letters)" :value="$seo['home_meta_title'] ?? $seoDefaults['title']" maxlength="70" required full />
-        <x-admin.form.field name="seo_description" label="Search description (at most 180 letters)" :value="$seo['home_meta_description'] ?? $seoDefaults['description']" rows="2" maxlength="180" required full />
+        <x-admin.form.field name="seo_title" label="Search title (at most 70 letters)" :value="$seoDefaults['title']" maxlength="70" required full />
+        <x-admin.form.field name="seo_description" label="Search description (at most 180 letters)" :value="$seoDefaults['description']" rows="2" maxlength="180" required full />
         <x-admin.form.photo name="og_image" label="Sharing photo" :current="$photo($seo['home_og_image'] ?? null)" />
     </div>
     <x-admin.form.group title="More options" :fields="['og_title', 'og_description', 'canonical_url', 'robots', 'twitter_card']">
@@ -76,9 +77,9 @@
 </ul></div>
 
 <details class="egh-card admin-group" id="homepage-blocks" @if($sent === 'new-block' || str_starts_with((string) $sent, 'block-')) open @endif>
-<summary><strong>{{ __('Content blocks') }}</strong> <span>{{ __('Extra footer links, and the blocks of the earlier homepage design') }}</span><i>{{ $blocks->flatten(1)->count() }}</i></summary><div class="admin-group-body">
+<summary><strong>{{ __('Additional footer links') }}</strong><i>{{ $blocks->flatten(1)->count() }}</i></summary><div class="admin-group-body">
 @if($canManage)
-<details class="admin-group" @if($sent === 'new-block') open @endif><summary><strong>{{ __('Add a content block') }}</strong></summary><div class="admin-group-body">
+<details class="admin-group" @if($sent === 'new-block') open @endif><summary><strong>{{ __('Add a footer link') }}</strong></summary><div class="admin-group-body">
 <x-admin.form :action="route('admin.homepage.blocks.store')" part="new-block" class="is-plain">@include('admin.homepage.partials.block-form', ['block' => null])</x-admin.form></div></details>
 @endif
 @foreach($sections as $sectionKey => $sectionLabel)
@@ -92,32 +93,6 @@
 @endforeach
 @endforeach
 </div></details>
-
-<details class="egh-card admin-group" id="earlier-design" @if($sent === 'earlier') open @endif><summary><strong>{{ __('Texts of the earlier homepage design') }}</strong> <span>{{ __('Kept for reference; not shown on the website now') }}</span></summary><div class="admin-group-body">
-<x-admin.form :action="$settingsAction" method="PATCH" part="earlier" class="is-plain"><fieldset class="admin-lock" @disabled(! $canManage)>
-    <div class="stu-form-grid">
-        <x-admin.form.field name="hero_eyebrow" label="Hero eyebrow" :value="$homepage['hero_eyebrow'] ?? null" maxlength="160" />
-        <x-admin.form.field name="hero_title" label="Hero title" :value="$homepage['hero_title'] ?? 'Travel the World with'" maxlength="180" required />
-        <x-admin.form.field name="hero_accent" label="Hero accent" :value="$homepage['hero_accent'] ?? 'Eagle Global Hub'" maxlength="120" />
-        <x-admin.form.field name="hero_side_text" label="Hero side text" :value="$homepage['hero_side_text'] ?? null" rows="2" maxlength="255" />
-        <x-admin.form.field name="hero_subtitle" label="Hero subtitle" :value="$homepage['hero_subtitle'] ?? null" rows="2" maxlength="500" full />
-        @foreach(['services' => 'Services', 'destinations' => 'Destinations', 'benefits' => 'Why Choose', 'testimonials' => 'Testimonials', 'newsletter' => 'Newsletter'] as $key => $label)
-        <x-admin.form.field :name="$key.'_title'" :label="$label.' title'" :value="$homepage[$key.'_title'] ?? null" maxlength="160" />
-        <x-admin.form.field :name="$key.'_subtitle'" :label="$label.' subtitle'" :value="$homepage[$key.'_subtitle'] ?? null" maxlength="500" />
-        @endforeach
-        <x-admin.form.field name="app_title" label="App title" :value="$appSettings['app_title'] ?? null" maxlength="160" />
-        <x-admin.form.field name="app_subtitle" label="App subtitle" :value="$appSettings['app_subtitle'] ?? null" maxlength="500" />
-        <x-admin.form.field name="journey_title" label="Journey title" :value="$homepage['journey_title'] ?? null" maxlength="180" />
-        <x-admin.form.field name="destination_autoplay_interval" type="number" min="1000" max="15000" step="100" label="Destination slider interval (milliseconds)" :value="$homepage['destination_autoplay_interval'] ?? '2200'" />
-        <x-admin.form.field name="journey_copy" label="Journey text" :value="$homepage['journey_copy'] ?? null" rows="2" maxlength="600" full />
-        <x-admin.form.photo name="hero_image" label="Hero photo" :current="$photo($homepage['hero_image'] ?? null)" />
-        <x-admin.form.photo name="journey_background" label="Journey background" :current="$photo($homepage['journey_background'] ?? null)" />
-        @foreach(['promotions' => 'Offers & Promotions card', 'services' => 'Our Complete Services', 'benefits' => 'How it works (steps)', 'service_panels' => 'Visa & Travel Services', 'destinations' => 'Explore Bangladesh', 'newsletter' => 'Newsletter'] as $key => $label)
-        <x-admin.form.check :name="'show_'.$key" :label="$label" :checked="$isShown('show_'.$key)" />
-        @endforeach
-    </div>
-    <x-admin.form.actions save="Save this section" />
-</fieldset></x-admin.form></div></details>
 
 <details class="egh-card admin-group" id="homepage-newsletter"><summary><strong>{{ __('Newsletter subscribers') }}</strong><i>{{ number_format($newsletterCount) }}</i></summary><div class="admin-group-body">
 <ul>@forelse($recentSubscribers as $subscriber)<li>{{ $subscriber->email }}</li>@empty<li>{{ __('No subscribers yet.') }}</li>@endforelse</ul></div></details>

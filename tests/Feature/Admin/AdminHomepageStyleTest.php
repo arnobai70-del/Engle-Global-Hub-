@@ -23,7 +23,7 @@ class AdminHomepageStyleTest extends TestCase
         $response
             ->assertOk()
             ->assertSeeText('Company and contact')
-            ->assertSeeText('Content blocks')
+            ->assertSeeText('Additional footer links')
             ->assertSee('name="_form" value="seo"', false)
             ->assertSee('css/egh-sg-admin.css', false);
     }

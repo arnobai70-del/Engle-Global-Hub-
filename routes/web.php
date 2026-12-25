@@ -269,25 +269,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             /**
              * |--------------------------------------------------------------------------
-             * | Authorization Test Routes
-             * |--------------------------------------------------------------------------
-             */
-            Route::get('/role-test', function () {
-                return response()->json([
-                    'message' => 'Admin role authorized',
-                ]);
-            })->name('role-test');
-
-            Route::get('/access-test', function () {
-                return response()->json([
-                    'message' => 'Authorized',
-                ]);
-            })
-                ->middleware('can:users.manage')
-                ->name('access-test');
-
-            /**
-             * |--------------------------------------------------------------------------
              * | Settings JSON Endpoints
              * |--------------------------------------------------------------------------
              */

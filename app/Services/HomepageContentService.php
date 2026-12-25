@@ -56,6 +56,10 @@ class HomepageContentService
         $app = array_merge($this->defaultAppSettings(), $this->settings->group('app'));
         $seo = array_merge($this->defaultSeo(), $this->settings->group('seo'));
 
+        // SEO & redirects wins over the homepage form, on the website and in the form itself.
+        $seo['home_meta_title'] = filled($seo['home.title'] ?? null) ? $seo['home.title'] : $seo['home_meta_title'];
+        $seo['home_meta_description'] = filled($seo['home.description'] ?? null) ? $seo['home.description'] : $seo['home_meta_description'];
+
         $homepage['hero_image'] = $this->mediaUrl(
             $homepage['hero_image'] ?? null,
             $this->defaultSettings()['hero_image'],
