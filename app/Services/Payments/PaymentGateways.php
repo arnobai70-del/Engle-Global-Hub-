@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Contracts\Payments\OnlinePaymentGateway;
+use App\Services\Feature\FeatureManager;
 use Brick\Math\BigDecimal;
 use Illuminate\Contracts\Foundation\Application;
 
@@ -39,12 +40,17 @@ class PaymentGateways
     }
 
     /**
-     * Gateways a customer can use now.
+     * Gateways a customer can use now: none while Payments is switched off in Feature
+     * control. Payments already started are still confirmed.
      *
      * @return array<string, OnlinePaymentGateway>
      */
     public function offered(?BigDecimal $amount = null, string $currency = 'BDT'): array
     {
+        if (! $this->app->make(FeatureManager::class)->isEnabled('payments')) {
+            return [];
+        }
+
         return array_filter($this->all(), fn (OnlinePaymentGateway $gateway): bool => $this->isOffered($gateway) && ($amount === null || $gateway->accepts($amount, $currency)));
     }
 }

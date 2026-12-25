@@ -47,7 +47,7 @@
             var script = document.createElement('script');
             script.async = true;
             script.setAttribute('data-cmp-ab', '2');
-            script.src = @json($travelpayoutsScript, JSON_UNESCAPED_SLASHES);
+            script.src = @json($travelpayoutsScript, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
             script.onerror = function () {};
             document.head.appendChild(script);
         } catch (error) {}
@@ -62,7 +62,7 @@
     $facts = app(\App\Services\SiteFacts::class);
     $pageAvailable = static fn (string $route): bool => app(\App\Services\Content\PublicPageAvailability::class)->isAvailable($route);
     $officeHours = $facts->get('office_hours') ?? data_get($siteContact, 'hours');
-    $consultationUrl = route('consultancy.malaysia').'#apply';
+    $consultationUrl = $facts->consultationUrl();
     $whatsappUrl = $facts->whatsappUrl(__('Hello Eagle Global Hub, I would like a free consultation.'));
     $navActive = static fn (array $prefixes): bool => collect($prefixes)->contains(fn (string $prefix): bool => str_starts_with($routeName, $prefix));
 @endphp
@@ -137,9 +137,9 @@
                         <details class="sg-dd sg-dd-account">
                             <summary><span class="sg-avatar">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span><span class="sg-account-name">{{ __('My Account') }}</span></summary>
                             <div class="sg-dd-menu sg-dd-menu-end">
-                                <a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a>
+                                @feature('dashboard')<a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a>@endfeature
                                 @feature('account')<a href="{{ route('account.overview') }}">{{ __('My Account') }}</a>@endfeature
-                                <a href="{{ route('student.applications.index') }}">{{ __('My Applications') }}</a>
+                                @feature('student-consultancy')<a href="{{ route('student.applications.index') }}">{{ __('My Applications') }}</a>@endfeature
                                 <a href="{{ route('service-enquiries.mine') }}">{{ __('My Enquiries') }}</a>
                                 <a href="{{ route('notifications.index') }}">{{ __('Notifications') }}</a>
                                 <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Logout') }}</button></form>

@@ -5,7 +5,7 @@
 @section('body_class', 'sg-body-v2')
 @php
     $whatsappUrl = app(\App\Services\SiteFacts::class)->whatsappUrl(__('Hello, I would like help with :service.', ['service' => $page['title']]));
-    $parent = in_array($page['group'], ['study'], true)
+    $parent = in_array($page['group'], ['study'], true) && app(\App\Services\Feature\FeatureManager::class)->isVisibleTo('student-consultancy', auth()->user())
         ? ['label' => __('Study in Malaysia'), 'url' => route('consultancy.malaysia')]
         : ['label' => __('Visa & Travel'), 'url' => route('travel-services.index')];
 @endphp

@@ -72,6 +72,22 @@ class ApiAndPaymentReadinessTest extends TestCase
         $this->getJson(route('api.v1.me'), $headers)->assertUnauthorized();
     }
 
+    public function test_the_app_reads_and_clears_only_its_own_notifications(): void
+    {
+        [$user] = $this->student('api@example.com');
+        [$other] = $this->student('other@example.com');
+        foreach ([$user, $other] as $owner) {
+            $owner->notifications()->create(['id' => fake()->uuid(), 'type' => 'test', 'data' => ['title' => 'For '.$owner->email, 'body' => 'Text', 'url' => 'https://example.com']]);
+        }
+        $this->getJson(route('api.v1.notifications.index'))->assertUnauthorized();
+
+        $headers = ['Authorization' => 'Bearer '.$this->token('api@example.com')];
+        $this->getJson(route('api.v1.notifications.index'), $headers)->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.title', 'For api@example.com')->assertJsonPath('data.0.read', false);
+        $this->postJson(route('api.v1.notifications.read'), [], $headers)->assertNoContent();
+        $this->assertSame([0, 1], [$user->unreadNotifications()->count(), $other->unreadNotifications()->count()]);
+    }
+
     public function test_unverified_and_expired_tokens_are_rejected_and_login_is_rate_limited(): void
     {
         $unverified = User::factory()->create(['email' => 'new@example.com', 'password' => 'Secret-pass-123', 'email_verified_at' => null]);

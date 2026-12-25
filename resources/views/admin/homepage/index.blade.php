@@ -24,7 +24,7 @@
         <x-admin.form.photo name="logo" label="Logo" :current="$photo($general['logo_path'] ?? null)" />
     </div>
     <x-admin.form.group title="More options" :fields="['hours', 'site_tagline', 'footer_description']">
-        <x-admin.form.field name="hours" label="Support hours" :value="$contact['hours'] ?? null" maxlength="120" />
+        <x-admin.form.field name="hours" label="Support hours" :value="$contact['hours'] ?? null" maxlength="120" hint="Used only while Office hours in Business facts is empty." />
         <x-admin.form.field name="site_tagline" label="Tagline" :value="$general['site_tagline'] ?? null" maxlength="180" />
         <x-admin.form.field name="footer_description" label="Footer description" :value="$general['footer_description'] ?? null" rows="3" maxlength="1000" full />
         <x-admin.form.check name="show_services" label="Show the service cards on the homepage" :checked="$isShown('show_services')" />

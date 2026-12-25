@@ -19,18 +19,20 @@
             ['key' => 'agent-referral', 'label' => __('Refer a student'), 'href' => route('agent.referrals.create'), 'icon' => 'referrals'],
             ['key' => 'agent-service-referral', 'label' => __('Refer an Enquiry'), 'href' => route('agent.service-referrals.create'), 'icon' => 'enquiries'],
             ['key' => 'notifications', 'label' => __('Notifications'), 'href' => route('notifications.index'), 'icon' => 'notifications'],
-            ['key' => 'account', 'label' => __('My Account'), 'href' => route('account.overview'), 'icon' => 'profile'],
+            ['key' => 'account', 'feature' => 'account', 'label' => __('My Account'), 'href' => route('account.overview'), 'icon' => 'profile'],
         ]
         : array_values(array_filter([
-            ['key' => 'dashboard', 'label' => __('Dashboard'), 'href' => route('dashboard'), 'icon' => 'dashboard'],
-            ['key' => 'applications', 'label' => __('My Applications'), 'href' => route('student.applications.index'), 'icon' => 'applications'],
+            ['key' => 'dashboard', 'feature' => 'dashboard', 'label' => __('Dashboard'), 'href' => route('dashboard'), 'icon' => 'dashboard'],
+            ['key' => 'applications', 'feature' => 'student-consultancy', 'label' => __('My Applications'), 'href' => route('student.applications.index'), 'icon' => 'applications'],
             ['key' => 'enquiries', 'label' => __('My Enquiries'), 'href' => route('service-enquiries.mine'), 'icon' => 'enquiries'],
             ['key' => 'billing', 'label' => __('My bills'), 'href' => route('billing.index'), 'icon' => 'billing'],
-            $user?->can('flights.book') ? ['key' => 'bookings', 'label' => __('Manage Booking'), 'href' => route('bookings.index'), 'icon' => 'bookings'] : null,
+            $user?->can('flights.book') ? ['key' => 'bookings', 'feature' => 'bookings', 'label' => __('Manage Booking'), 'href' => route('bookings.index'), 'icon' => 'bookings'] : null,
             ['key' => 'notifications', 'label' => __('Notifications'), 'href' => route('notifications.index'), 'icon' => 'notifications'],
-            ['key' => 'account', 'label' => __('My Account'), 'href' => route('account.overview'), 'icon' => 'profile'],
-            ['key' => 'study', 'label' => __('Study in Malaysia'), 'href' => route('consultancy.malaysia'), 'icon' => 'study'],
+            ['key' => 'account', 'feature' => 'account', 'label' => __('My Account'), 'href' => route('account.overview'), 'icon' => 'profile'],
+            ['key' => 'study', 'feature' => 'student-consultancy', 'label' => __('Study in Malaysia'), 'href' => route('consultancy.malaysia'), 'icon' => 'study'],
         ]));
+    $visibleFeature = app(\App\Services\Feature\FeatureManager::class);
+    $links = array_filter($links, static fn (array $link): bool => ! isset($link['feature']) || $visibleFeature->isVisibleTo($link['feature'], $user));
     $title = match ($kind) {
         'agent' => __('Agent Portal'),
         'tourist' => __('Tourist Portal'),

@@ -11,7 +11,7 @@
 @push('head')
 <link rel="stylesheet" href="{{ asset('css/egh-hotels.css') }}">
 <link rel="stylesheet" href="{{ asset('css/egh-travel-pages.css') }}">
-<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'WebPage','name'=>$pageContent['meta_title'],'description'=>$pageContent['meta_description'],'url'=>route('hotels.index')], JSON_UNESCAPED_SLASHES) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'WebPage','name'=>$pageContent['meta_title'],'description'=>$pageContent['meta_description'],'url'=>route('hotels.index')], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')

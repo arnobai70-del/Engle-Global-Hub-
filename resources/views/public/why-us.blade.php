@@ -11,7 +11,7 @@
     $promises = $whyUs->promises();
     $steps = $whyUs->steps();
     $faqs = app(\App\Services\Content\PageContent::class)->published(\App\Enums\ContentType::Faq)->take(6);
-    $consultationUrl = route('consultancy.malaysia').'#apply';
+    $consultationUrl = app(\App\Services\SiteFacts::class)->consultationUrl();
     $services = [
         ['url' => route('consultancy.malaysia'), 'icon' => 'cap', 'title' => __('Study in Malaysia')],
         ['url' => route('consultancy.singapore'), 'icon' => 'globe', 'title' => __('Study in Singapore')],

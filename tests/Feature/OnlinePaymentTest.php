@@ -10,6 +10,7 @@ use App\Models\PaymentRefund;
 use App\Models\User;
 use App\Models\WebhookEvent;
 use App\Services\Billing\RefundDesk;
+use App\Services\Feature\FeatureManager;
 use App\Services\Integrations\IntegrationRegistry;
 use App\Services\Payments\OnlinePaymentDesk;
 use App\Services\Payments\PaymentGateways;
@@ -301,6 +302,19 @@ class OnlinePaymentTest extends TestCase
         $this->assertSame(IntegrationRegistry::STATUS_NOT_CONFIGURED, $items['bkash']['status']);
         $this->assertContains('BKASH_LIVE_BASE_URL', $items['bkash']['missing']);
         $this->get(OnlinePaymentDesk::payUrl($this->invoice))->assertOk()->assertSee('Online payment is not available');
+    }
+
+    public function test_switching_payments_off_in_feature_control_stops_new_online_payments(): void
+    {
+        $this->assertTrue(app(OnlinePaymentDesk::class)->canPay($this->invoice));
+        $page = (string) $this->get(OnlinePaymentDesk::payUrl($this->invoice))->getContent();
+        preg_match('/action="([^"]*pay\/invoice[^"]*)"/', $page, $match);
+
+        app(FeatureManager::class)->update('payments', ['enabled' => false, 'public_visible' => false, 'authenticated_visible' => true, 'admin_visible' => true]);
+
+        $this->get(OnlinePaymentDesk::payUrl($this->invoice))->assertOk()->assertSee('Online payment is not available');
+        $this->post(html_entity_decode($match[1]), ['gateway' => 'bkash', 'amount' => 'full'])->assertSessionHasErrors('gateway');
+        $this->assertDatabaseCount('online_payments', 0);
     }
 
     public function test_only_taka_invoices_inside_the_limits_can_be_paid_online(): void

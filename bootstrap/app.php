@@ -9,6 +9,7 @@ use App\Http\Middleware\EnsureFeatureIsVisible;
 use App\Http\Middleware\RedirectWhenPageIsEmpty;
 use App\Http\Middleware\RequireTwoFactorSetup;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ThrottleEachRoute;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -63,6 +64,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'feature' => EnsureFeatureIsVisible::class,
             'has-content' => RedirectWhenPageIsEmpty::class,
+            'throttle' => ThrottleEachRoute::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

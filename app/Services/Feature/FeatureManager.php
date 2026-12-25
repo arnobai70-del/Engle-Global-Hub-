@@ -129,6 +129,11 @@ final class FeatureManager
             );
         }
 
+        // A browser form sends "1" and "0"; only real booleans count as a stored state.
+        foreach ($this->booleanKeys() as $booleanKey) {
+            $attributes[$booleanKey] = filter_var($attributes[$booleanKey] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        }
+
         $state = $this->normalizePersistedState($attributes);
 
         $this->settings->set(

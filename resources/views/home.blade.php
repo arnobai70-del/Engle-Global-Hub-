@@ -15,7 +15,6 @@
     $facts = app(\App\Services\SiteFacts::class);
     $pageContent = app(\App\Services\Content\PageContent::class);
     $siteContact = $siteContact ?? [];
-    $studyUrl = route('consultancy.malaysia');
     $whatsappUrl = $facts->whatsappUrl(__('Hello Eagle Global Hub, I would like a free consultation.'));
 
     // News ticker (Admin › News ticker): null unless it is switched on and a headline is showing now.

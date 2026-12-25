@@ -3286,5 +3286,6 @@
     "Your application file has been opened.": "আপনার আবেদনের ফাইল খোলা হয়েছে।",
     "Eagle Global Hub": "ঈগল গ্লোবাল হাব",
     "File (PDF, JPG or PNG, max :size MB)": "ফাইল (PDF, JPG বা PNG, সর্বোচ্চ :size MB)",
-    "Remove this document?": "এই কাগজটি সরিয়ে ফেলবেন?"
+    "Remove this document?": "এই কাগজটি সরিয়ে ফেলবেন?",
+    "Used only while Office hours in Business facts is empty.": "ব্যবসার তথ্যে অফিস সময় খালি থাকলেই কেবল এটি ব্যবহার হয়।"
 }

@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\BusinessService;
 use App\Enums\ContentType;
 use App\Models\ContentEntry;
+use App\Models\ServiceEnquiry;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SingaporeGuideSeeder;
@@ -93,6 +95,15 @@ class ContentModuleTest extends TestCase
         $this->get(route('sitemap'))->assertSee(route('consultancy.guides.show', 'students-pass-guidance'), false)
             ->assertDontSee(route('consultancy.guides.show', 'tuition-fees'), false);
         $this->get(route('search', ['q' => 'Pass Guidance']))->assertSee(route('consultancy.guides.show', 'students-pass-guidance'), false);
+    }
+
+    public function test_search_finds_a_service_by_its_bengali_name(): void
+    {
+        $name = __(BusinessService::TouristVisa->label(), locale: 'bn');
+        $this->assertNotSame(BusinessService::TouristVisa->label(), $name);
+
+        $this->get(route('search', ['q' => $name, 'lang' => 'bn']))->assertOk()
+            ->assertSee(route('service-enquiries.create', ServiceEnquiry::slugFor(BusinessService::TouristVisa)), false);
     }
 
     public function test_success_story_needs_recorded_consent(): void

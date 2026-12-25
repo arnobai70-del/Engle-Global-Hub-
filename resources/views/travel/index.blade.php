@@ -37,7 +37,7 @@
         @endforeach
         <section class="sg-card sg-cta-row">
             <div><h2>{{ __('Not sure which service you need?') }}</h2><p>{{ __('Visa decisions are made by the relevant authority and fares by the airline or supplier. We help you prepare and keep you informed.') }}</p></div>
-            <div class="sg-cta-actions">@if($visaInfoVisible)<a class="sg-btn sg-btn-outline" href="@pagelink('travel-services.visa-information', route('visa.index'), 'Visa information')">{{ __('Visa information') }}</a>@endif<a class="sg-btn sg-btn-red" href="@pagelink('travel-services.send-an-enquiry', route('support').'#contact-form', 'Send an enquiry')">{{ __('Send an enquiry') }}</a></div>
+            <div class="sg-cta-actions">@if($visaInfoVisible)<a class="sg-btn sg-btn-outline" href="@pagelink('travel-services.visa-information', route('visa.index'), 'Visa information')">{{ __('Visa information') }}</a>@endif @if($contactVisible)<a class="sg-btn sg-btn-red" href="@pagelink('travel-services.send-an-enquiry', route('support').'#contact-form', 'Send an enquiry')">{{ __('Send an enquiry') }}</a>@endif</div>
         </section>
     </div>
 </main>

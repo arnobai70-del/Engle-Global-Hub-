@@ -52,7 +52,7 @@ class SearchController extends Controller
 
         $services = collect(ServiceEnquiry::SERVICES)
             ->map(fn (string $value) => BusinessService::from($value))
-            ->filter(fn ($service): bool => $matches($service->label(), 'enquiry booking travel'))
+            ->filter(fn ($service): bool => $matches($service->label(), __($service->label()), 'enquiry booking travel'))
             ->map(fn ($service): array => [
                 'title' => __($service->label()).' — '.__('enquiry'),
                 'summary' => __('Send an enquiry; our team replies with options and prices.'),
