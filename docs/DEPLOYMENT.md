@@ -132,7 +132,7 @@ Also tell us:
 
 The same server, the same Apache, and the same database and storage as today. The release **upgrades the live application in place**. It does not replace it with a separate system.
 
-- **Database:** the live database is kept. The 30 new migrations only add tables and nullable or defaulted columns (section 6), so existing records are untouched.
+- **Database:** the live database is kept. The new migrations only add tables and nullable or defaulted columns (section 6), so existing records are untouched.
 - **Files:** the live `storage/` (uploads, private folders) and `.env` (including the existing **APP_KEY**, which must never be regenerated) are kept.
 - **Code layout:** recommended for zero-downtime releases and one-command rollback:
   ```
@@ -166,9 +166,9 @@ Staging runs on the same VPS, but only on `127.0.0.1`. You reach it through an S
 ## 4. Server requirements (to confirm with the audit)
 
 - PHP **8.3** (`composer.json` requires `^8.3`) with OPcache.
-- PHP extensions: ctype, curl, dom, fileinfo, filter, hash, iconv, json, libxml, mbstring, openssl, pcre, pdo_mysql (or the live database's driver), session, tokenizer, xml. Check with `composer check-platform-reqs --no-dev` on the server.
+- PHP extensions: ctype, curl, dom, fileinfo, filter, hash, iconv, json, libxml, mbstring, openssl, pcre, pdo_mysql (or the live database's driver), session, simplexml, tokenizer, xml, zlib. New in this release: **gd** (PDF bills) and **zip** built with encryption (backups). Check with `composer check-platform-reqs --no-dev` on the server.
 - Composer 2. Node is **not** needed on the server if the release is built elsewhere (recommended: build `public/build` in CI or locally from the reviewed commit).
-- MySQL 8 or MariaDB 10.6+. The test suite runs on SQLite; the migrations have **not yet been run on MySQL**, so the staging run in section 3 is mandatory.
+- MySQL 8 or MariaDB 10.6+. The test suite runs on SQLite. All migrations also ran forwards, back and forwards again on MariaDB 10.11 with test data (25 Dec 2026), and GitHub runs them on MariaDB 10.6. They have **not** been run on a copy of the live data, so the staging run in section 3 is still mandatory.
 - Supervisor (`apt install supervisor`) for the queue. Installing it is a server change and needs **owner approval**.
 - Disk: release size (vendor + build) is about 100–150 MB per release. Keep 3 releases, plus backups if stored locally before upload.
 - PHP limits: `upload_max_filesize` and `post_max_size` at least **12M** (student documents up to 10 MB, homepage images up to 8 MB, other images 2–5 MB); `memory_limit` 256M.
@@ -225,19 +225,39 @@ php artisan app:production-readiness
 - `ProductionSeeder` creates no login. On a new server, create the first super admin with `php artisan app:create-super-admin`; it asks for the password.
 - Staff who handle payments, refunds or users can only open the two-factor setup page until they have set it up. If somebody loses both phone and recovery codes, a super admin resets it on the user's page. If nobody can sign in, run `php artisan app:reset-two-factor person@example.com` on the server.
 - If a starter account from an older release still exists, the Launch Checklist shows a red "Starter accounts" row. Change that password straight away: it is public.
-- Never run `DatabaseSeeder` (it creates `test@example.com`), `HomepageContentSeeder` (it overwrites the live homepage), `CountrySeeder` or `CitySeeder` (they overwrite live edits).
+- Never run `DatabaseSeeder` (it is for development; since this release it adds no account outside a local computer), `HomepageContentSeeder` (it overwrites the live homepage), `CountrySeeder` or `CitySeeder` (they overwrite live edits).
+
+### 5c. New settings in the server `.env`
+
+Add these names before `php artisan config:cache`. Everything is off until its `_ENABLED` value is `true`. Values are entered on the server only, never in this repository. `.env.production.example` lists them with comments.
+
+| Names | For |
+|---|---|
+| `SSLCOMMERZ_ENABLED`, `SSLCOMMERZ_MODE`, `SSLCOMMERZ_NAGAD_ENABLED`, `SSLCOMMERZ_SANDBOX_*`, `SSLCOMMERZ_LIVE_*` | Card, bank and wallet payments of invoices |
+| `BKASH_ENABLED`, `BKASH_MODE`, `BKASH_AUTHORIZATION_PREFIX`, `BKASH_SANDBOX_*`, `BKASH_LIVE_*` | bKash payments |
+| `PAYMENT_LINK_DAYS` | How long a payment link works |
+| `BACKUP_ENABLED`, `BACKUP_ARCHIVE_PASSWORD`, `BACKUP_ALERT_EMAIL`, `BACKUP_S3_*`, `BACKUP_KEEP_LOCAL_COPY`, `DB_DUMP_BINARY_PATH` | Daily encrypted backup |
+| `BACKUP_RESTORE_DB_DATABASE`, `BACKUP_RESTORE_DB_USERNAME`, `BACKUP_RESTORE_DB_PASSWORD` | Restore test into a separate, empty database |
+| `SMS_*`, `WHATSAPP_*`, `MESSAGING_DUE_DAYS` | Customer messages |
+
+Test payments in `sandbox` mode on staging, with a full payment and refund: a sandbox gateway is never offered when `APP_ENV=production`. On the live server set the mode to `live` with the live keys. The SSLCommerz IPN address to register is `https://eagleglobalhub.com/api/webhooks/payments/sslcommerz`. SMS and WhatsApp settings are explained in `config/messaging.php`.
+
+**Backup setup:** follow `docs/BACKUP_RESTORE.md`, run `php artisan app:backup` once by hand, then `php artisan app:backup-restore-test`. Keep a copy of the archive password outside the server: a backup cannot be opened without it.
+
+**Rollback:** follow `docs/ROLLBACK_PLAN.md`. In short: switch the code back, rebuild the caches, reload Apache, run `queue:restart`, and leave the database as it is.
 
 ## 6. Database migration risk review
 
-- **30 new migrations, all additive.** They create new tables, and on existing tables they add nullable or defaulted columns:
+- **All new migrations are additive.** This release adds eight to `main` (two-factor login, billing, refunds, online payments, backup log, customer messages, tour packages, page history). The live site runs an older release, so more are pending there: `php artisan migrate:status` shows the exact list. They create new tables, and on existing tables they add nullable or defaulted columns:
   - `students.user_id` (nullable, unique)
   - `agents.partner_type` (default `agent`) and `agents.website_url` (nullable)
-  - nullable columns on tables that are new in this release
+  - `users.two_factor_*` (nullable)
+  - nullable columns on `service_enquiries` (tour package details) and on tables that are new in this release
 - **No** drop, rename, `change()`, truncate or data update. No committed migration was edited.
 - The live site's own migration `2026_11_07_000000_create_flight_enquiries_table` may also still be pending. It is additive.
 - **Old code works with the new schema:** the previous release ignores new tables, and new columns are nullable or defaulted. A code rollback therefore does not require a database rollback.
 - **Risks:**
-  - MySQL has not been tested yet (run on staging first).
+  - Tested on MariaDB with test data only, not on a copy of the live data (run on staging first).
   - `students.user_id` gets a unique index on an empty new column, so it is safe.
   - Long-running `ALTER TABLE` statements are not expected at this data size; confirm with the audit's table counts.
 
@@ -279,9 +299,17 @@ The `www-data` crontab (`sudo crontab -u www-data -e`, which needs owner approva
 ```
 
 Tasks (`php artisan schedule:list`):
-- daily: purge expired API tokens
-- daily: clear expired password resets
-- weekly: prune old failed jobs
+
+| Task | When (Dhaka time unless noted) | Without it |
+|---|---|---|
+| `app:expire-quotations` | 00:10 daily | Old quotations stay open |
+| `app:backup` (only when `BACKUP_ENABLED=true`) | 02:30 daily | No backup |
+| `backup:monitor` (same condition) | 09:00 daily | Nobody is warned about a missing backup |
+| `app:send-due-reminders` | 10:30 daily | No payment reminders |
+| `app:recheck-online-payments` | every 5 minutes | A payment stays "pending" when the gateway's message is lost |
+| purge expired API tokens, old message log, expired password resets | daily, 00:00 UTC | Old personal data is kept |
+| `queue:prune-failed` | weekly, 00:00 UTC | Old failed jobs pile up |
+| heartbeat | every minute | The launch checklist warns that the scheduler has stopped |
 
 ## 9. Email
 

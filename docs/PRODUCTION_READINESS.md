@@ -12,7 +12,7 @@ Production host: **Contabo Cloud VPS 4** (4 vCPU, 8 GB RAM, 100 GB; Webmin-LAMP 
 | Authorization / API / SEO groups | 12 / 9 / 4 tests, all pass |
 | Documents, receipts, private files, sitemap, search, drafts (filtered) | 123 tests, all pass |
 | Production build (`npm run build`) | Passes |
-| Migrations | 50 applied, 0 pending (SQLite). **Not yet run on MySQL** |
+| Migrations | 79 run forwards, back and forwards again on MariaDB 10.11 with test data (25 Dec 2026). **Not yet run on a copy of the live data** |
 | Routes | 303 registered |
 | Responsive smoke (8 public pages × 6 widths, 320–1440 px) | 48 checks: no horizontal overflow, no unlabelled controls |
 | `php artisan app:production-readiness` (local `.env`) | 16 PASS, 6 FAIL, 1 WARN. The FAILs are expected with local settings: `APP_ENV`, `APP_DEBUG`, HTTPS URL, `LOG_LEVEL`, secure cookie, mail. The WARN is the missing storage link |

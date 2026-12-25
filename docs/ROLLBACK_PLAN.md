@@ -12,7 +12,7 @@ Roll back **code** if, after release, any of these happens and cannot be fixed w
 - `app:production-readiness` shows a FAIL
 - private documents become reachable
 
-Roll back the **database** only if data is corrupted. This is not expected, because all 30 new migrations are additive.
+Roll back the **database** only if data is corrupted. This is not expected, because all new migrations are additive.
 
 ## 1. Code rollback (minutes, no data loss)
 
@@ -41,6 +41,8 @@ sudo systemctl reload apache2 && php artisan queue:restart && php artisan up
 ```
 
 Notes:
+- Switch online payments off first (`SSLCOMMERZ_ENABLED=false`, `BKASH_ENABLED=false`, then `php artisan config:cache`). Older code has no payment callback pages, so a customer who pays during the rollback would not be recorded. Compare the gateway's own list with Admin › Payments after the re-release.
+- Older code does not ask for the two-factor code. Staff sign in with only a password until the re-release; the stored two-factor setup is kept.
 - Queued jobs created by the new release may fail on old code. They go to `failed_jobs` and can be retried after re-release. Do not delete them.
 - Records created in new tables during the failed release are kept and become visible again on re-release.
 
