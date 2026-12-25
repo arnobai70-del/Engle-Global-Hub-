@@ -12,7 +12,7 @@ final class SiteImagesTest extends TestCase
     public function test_every_site_photo_is_webp_under_300kb_and_credited(): void
     {
         $credits = (string) file_get_contents(base_path('docs/IMAGE_CREDITS.md'));
-        $files = [...glob(public_path('images/malaysia/*')), ...glob(public_path('images/singapore/*'))];
+        $files = glob(public_path('images/{malaysia,singapore,pages,polish}/*'), GLOB_BRACE);
 
         $this->assertNotEmpty($files);
         foreach ($files as $file) {
