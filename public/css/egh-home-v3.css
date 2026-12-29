@@ -24,6 +24,8 @@
 html[lang="bn"] .eh-body .eh-hero h1 { font-size: 48px; line-height: 1.28; letter-spacing: 0; }
 .eh-hero-lead { max-width: 440px; margin-bottom: 28px !important; color: var(--eh-text); font-size: 20px; }
 .eh-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.eh-hero-actions .eh-btn { padding-inline: 14px; font-size: 15.5px; }
+@media (min-width: 1440px) { .eh-hero-actions { width: max-content; max-width: 600px; } }
 .eh-hero-points { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-top: 40px !important; }
 .eh-hero-points li { display: flex; align-items: center; gap: 10px; max-width: 128px; font-size: 14.5px; font-weight: 650; line-height: 1.35; text-wrap: balance; }
 .eh-hero-points svg { color: var(--eh-red); }
@@ -211,7 +213,6 @@ html[lang="bn"] .eh-body .eh-hero-form h2 { line-height: 1.3; }
     .eh-hero-stage { grid-template-columns: minmax(0, 40%) minmax(0, 1fr) 330px; padding: 0 20px; }
     .eh-body .eh-hero h1 { font-size: clamp(42px, 3.8vw, 55px); }
     html[lang="bn"] .eh-body .eh-hero h1 { font-size: clamp(36px, 3.3vw, 48px); }
-    .eh-hero-actions .eh-btn { padding-inline: 18px; font-size: 15px; }
     .eh-hero-points { gap: 14px 20px; }
     .eh-hero-person { bottom: 0; left: 42%; width: 380px; }
     .eh-hero-plane { left: 39%; }
@@ -285,7 +286,7 @@ html[lang="bn"] .eh-body .eh-hero-form h2 { line-height: 1.3; }
     .eh-business { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-    .eh-hero-actions { flex-direction: column; align-items: flex-start; }
+    .eh-hero-actions .eh-btn { gap: 8px; padding-inline: 13px; font-size: 15px; }
     .eh-want ul, .eh-cards { grid-template-columns: 1fr 1fr; }
     .eh-want a { font-size: 15px; }
     .eh-cards { gap: 12px; }

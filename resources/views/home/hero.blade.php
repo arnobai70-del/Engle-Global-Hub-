@@ -16,6 +16,7 @@
             <div class="eh-hero-actions">
                 <a class="eh-btn" href="@pagelink('home.book-a-free-consultation', '#consultation-form', 'Book Free Consultation')">{{ __('Book Free Consultation') }}<x-site.line-icon name="arrow-right" size="19" /></a>
                 <a class="eh-btn eh-btn-outline" href="@pagelink('home.explore-countries', $countriesUrl, 'Explore Countries')">{{ __('Explore Countries') }}</a>
+                @if($whatsappUrl)<a class="eh-btn eh-btn-chat" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"><x-site.line-icon name="message-circle" size="20" />{{ __('WhatsApp Us') }}</a>@endif
             </div>
             <ul class="eh-hero-points">
                 <li><x-site.line-icon name="receipt" size="30" />{{ __('Written fee quote') }}</li>

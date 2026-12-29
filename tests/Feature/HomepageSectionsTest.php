@@ -51,6 +51,18 @@ final class HomepageSectionsTest extends TestCase
             ->assertSee('3 countries');
     }
 
+    public function test_the_hero_has_a_whatsapp_button_only_with_a_usable_number(): void
+    {
+        $settings = app(SettingService::class);
+        $settings->set('contact', 'phone', '+880 1700-000000');
+        $button = '/eh-btn-chat" href="https:\/\/wa\.me\/8801700000000[^"]*" target="_blank" rel="noopener noreferrer"/';
+
+        $this->assertMatchesRegularExpression($button, $this->get(route('home'))->assertSee('WhatsApp Us')->getContent());
+
+        $settings->set('contact', 'phone', 'call us');
+        $this->get(route('home'))->assertOk()->assertDontSee('eh-btn-chat', false);
+    }
+
     public function test_only_published_places_with_a_photo_are_shown(): void
     {
         $this->get(route('home'))->assertDontSee('id="explore-title"', false);

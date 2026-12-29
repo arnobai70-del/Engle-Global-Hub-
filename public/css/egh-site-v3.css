@@ -53,6 +53,8 @@ html[lang="bn"] .eh-body :is(h1, h2, h3) { line-height: 1.3; letter-spacing: 0; 
 .eh-btn:hover, .eh-body .sg-nav-actions .sg-btn:hover { border-color: var(--eh-red-dark); background: var(--eh-red-dark); color: #fff; transform: none; }
 .eh-btn-outline { background: #fff; color: var(--eh-red); }
 .eh-btn-outline:hover { border-color: var(--eh-red); background: #FDF0F1; color: var(--eh-red-dark); }
+.eh-btn-chat { border-color: #1F7A45; background: #fff; color: #186338; }
+.eh-btn-chat:hover { border-color: #186338; background: #EAF6EF; color: #124E2B; }
 .eh-btn-navy { border-color: var(--eh-navy); background: var(--eh-navy); }
 .eh-btn-navy:hover { border-color: #16386F; background: #16386F; }
 .eh-btn-white { border-color: #fff; background: #fff; color: var(--eh-red); }
