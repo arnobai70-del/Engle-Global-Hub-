@@ -1,0 +1,183 @@
+/*
+ * Eagle Global Hub: the approved white and navy look (homepage design, version 3).
+ * Shared parts: colours, type, header, footer, buttons, headings and panels.
+ * Loaded after egh-sg.css and egh-v2.css, only on pages whose body has the class "eh-body".
+ */
+
+/* The same variable font file, now also in the heavy weights that the headings use. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fonts/inter-latin.woff2") format("woff2"); }
+
+/* ---------- Colours and type ---------- */
+.eh-body {
+    --eh-navy: #0A2145;
+    --eh-red: #C4202E;
+    --eh-red-dark: #A51824;
+    --eh-text: #33435E;
+    --eh-muted: #44546F;
+    --eh-light: #F2F6FB;
+    --eh-band: #EAF1FA;
+    --eh-line: #DBE3EE;
+    --eh-field: #C9D3E0;
+    --eh-shadow: 0 5px 20px rgba(10, 33, 69, .12);
+    --eh-topbar: 46px;
+
+    --brand-navy: var(--eh-navy);
+    --brand-red: var(--eh-red);
+    --brand-red-700: var(--eh-red-dark);
+    --muted: var(--eh-muted);
+    --sg-navy: var(--eh-navy);
+    --sg-red: var(--eh-red);
+    --sg-red-dark: var(--eh-red-dark);
+    --sg-ink: var(--eh-navy);
+    --sg-text: var(--eh-text);
+    --sg-muted: var(--eh-muted);
+    --sg-line: var(--eh-line);
+    --sg-heading: "Inter", "Hind Siliguri", system-ui, sans-serif;
+    --sg-body: "Inter", "Hind Siliguri", system-ui, sans-serif;
+
+}
+body.eh-body { background: #fff; color: var(--eh-navy); font-family: var(--sg-body); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.eh-body :is(h1, h2, h3) { color: inherit; font-family: var(--sg-heading); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+html[lang="bn"] .eh-body :is(h1, h2, h3) { line-height: 1.3; letter-spacing: 0; }
+.eh-accent { color: var(--eh-red); }
+.eh-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.eh-shell { width: min(1310px, 100% - 40px); margin-inline: auto; }
+
+/* ---------- Buttons ---------- */
+.eh-btn, .eh-body .sg-nav-actions .sg-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 6px 24px;
+    border: 1.5px solid var(--eh-red); border-radius: 7px; background: var(--eh-red); color: #fff;
+    font: 650 16px/1.25 var(--sg-body); text-align: center; text-decoration: none; box-shadow: none;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.eh-btn:hover, .eh-body .sg-nav-actions .sg-btn:hover { border-color: var(--eh-red-dark); background: var(--eh-red-dark); color: #fff; transform: none; }
+.eh-btn-outline { background: #fff; color: var(--eh-red); }
+.eh-btn-outline:hover { border-color: var(--eh-red); background: #FDF0F1; color: var(--eh-red-dark); }
+.eh-btn-navy { border-color: var(--eh-navy); background: var(--eh-navy); }
+.eh-btn-navy:hover { border-color: #16386F; background: #16386F; }
+.eh-btn-white { border-color: #fff; background: #fff; color: var(--eh-red); }
+.eh-btn-white:hover { border-color: #FDE8EA; background: #FDE8EA; color: var(--eh-red-dark); }
+.eh-btn-clear { border-color: #fff; background: transparent; color: #fff; }
+.eh-btn-clear:hover { border-color: #fff; background: rgba(255, 255, 255, .14); color: #fff; }
+.eh-body :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid #F5A524; outline-offset: 3px; }
+
+/* ---------- Top bar ---------- */
+.eh-body .sg-site-header { top: calc(-1 * var(--eh-topbar)); box-shadow: 0 1px 0 var(--eh-line); }
+.eh-body .sg-site-header.is-scrolled { box-shadow: 0 1px 0 var(--eh-line), 0 10px 26px rgba(10, 33, 69, .1); }
+.eh-body .sg-site-header .sg-shell, .eh-body .sg-footer .sg-shell { width: min(1310px, 100% - 40px); }
+.eh-body .sg-topbar { border: 0; background: var(--eh-navy); color: #fff; font-size: 14.5px; }
+.eh-body .sg-topbar-inner { gap: 6px 20px; min-height: var(--eh-topbar); }
+.eh-body :is(.sg-topbar-links, .sg-topbar-contact) { display: contents; }
+.eh-body .sg-topbar :is(a, span) { color: #fff; }
+.eh-body .sg-topbar :is(.sg-topbar-office, .sg-topbar-hours, .sg-topbar-phone, .sg-topbar-mail) { display: inline-flex; align-items: center; gap: 9px; font-weight: 450; white-space: nowrap; }
+.eh-body .sg-topbar svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.75; }
+.eh-body .sg-topbar a:hover { color: #fff; text-decoration: underline; }
+.eh-body .sg-locale .egho-switch[aria-current] { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.eh-body .sg-locale .egho-switch { color: #D5DEEB; font-weight: 450; }
+
+/* ---------- Main menu ---------- */
+.eh-body .sg-header { background: #fff; }
+.eh-body .sg-header-inner { gap: 25px; min-height: 104px; }
+.eh-body .sg-header .sg-brand { gap: 14px; }
+.eh-body .sg-header .sg-brand-logo { height: 60px; max-width: 170px; }
+.eh-body .sg-brand-copy strong { color: var(--eh-navy); font: 800 21px/1.1 var(--sg-heading); letter-spacing: -.02em; }
+.eh-body .sg-brand-copy small { margin-top: 4px; color: var(--eh-muted); font-size: 14px; font-weight: 500; }
+.eh-body :is(.sg-nav-link, .sg-dd > summary) { font: 600 15.5px/1.3 var(--sg-body); color: var(--eh-navy); }
+.eh-body .sg-dd-menu a, .eh-body .sg-dd-menu button { font-size: 15px; }
+.eh-body .sg-dd-menu { border-radius: 11px; }
+.eh-body .sg-nav-link[aria-current], .eh-body .sg-dd[data-active] > summary { color: var(--eh-red); }
+@media (min-width: 1180px) {
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav { align-self: stretch; align-items: stretch; gap: 25px; }
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav > :is(.sg-nav-link, .sg-dd) { display: flex; align-items: stretch; }
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav > .sg-nav-link,
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav > .sg-dd > summary { align-items: center; min-height: 100%; padding: 0; border-radius: 0; font-size: 15.5px; }
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav > .sg-nav-link::before,
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav > .sg-dd > summary::before { right: 0; bottom: 0; left: 0; height: 3px; border-radius: 0; background: var(--eh-red); }
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav > .sg-overflowed, .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav > .sg-dd[hidden] { display: none; }
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav > .sg-dd > .sg-dd-menu:not(.sg-mega) { top: 100%; }
+    .eh-body .sg-header:not(.sg-nav-collapsed) .sg-nav-actions { gap: 10px; margin: 0; }
+    .eh-body .sg-header.sg-nav-tight:not(.sg-nav-collapsed) .sg-nav { gap: 13px; }
+    .eh-body .sg-header.sg-nav-tight .sg-header-inner { gap: 14px; }
+    .eh-body .sg-header.sg-nav-tight:not(.sg-nav-collapsed) .sg-nav > .sg-nav-link,
+    .eh-body .sg-header.sg-nav-tight:not(.sg-nav-collapsed) .sg-nav > .sg-dd > summary { padding: 0; font-size: 14px; }
+    .eh-body .sg-header.sg-nav-tight .sg-brand-copy strong { font-size: 18px; }
+    .eh-body .sg-header.sg-nav-tight .sg-nav-actions .sg-btn { padding-inline: 16px; font-size: 14px; }
+}
+@media (max-width: 1179px) {
+    .eh-body .sg-topbar :is(.sg-topbar-office, .sg-topbar-hours) { display: none; }
+    .eh-body .sg-header-inner { min-height: 76px; }
+    .eh-body .sg-header .sg-brand { gap: 10px; min-width: 0; flex: 0 1 auto; }
+    .eh-body .sg-header .sg-brand-logo { height: 46px; max-width: 110px; }
+    .eh-body .sg-brand-copy strong { font-size: 18px; }
+    .eh-body .sg-brand-copy small { font-size: 13px; }
+    .eh-body .sg-burger { border: 0; color: var(--eh-navy); }
+    .eh-body .sg-burger svg { width: 30px; height: 30px; }
+}
+@media (max-width: 600px) {
+    .eh-body .sg-topbar .sg-topbar-mail { display: none; }
+    .eh-body .sg-brand-copy small { display: none; }
+}
+
+/* ---------- Section headings ---------- */
+.eh-section { flex: 0 0 100%; min-width: 0; padding-top: 54px; }
+.eh-body .eh-heading { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 0 0 30px; font-size: 36px; font-weight: 800; text-align: center; }
+.eh-heading::before, .eh-heading::after {
+    content: ""; flex: none; width: 49px; height: 8px;
+    background: radial-gradient(circle at 45px 4px, var(--eh-red) 3.6px, transparent 4.2px), linear-gradient(var(--eh-red), var(--eh-red)) 0 3px / 46px 2px no-repeat;
+}
+.eh-heading::after { transform: scaleX(-1); }
+
+/* ---------- Photo tile with a title at the bottom ---------- */
+.eh-tile { position: relative; display: flex; align-items: flex-end; overflow: hidden; border-radius: 11px; background: var(--eh-navy); color: #fff; text-decoration: none; }
+.eh-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.eh-tile::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(10, 33, 69, .88)); }
+.eh-body .eh-tile h3 { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0 18px 15px; font-size: 18.5px; font-weight: 700; line-height: 1.2; }
+
+/* ---------- Panels ---------- */
+.eh-panel { position: relative; flex: 1 1 320px; min-width: 0; min-height: 330px; margin-top: 62px; padding: 28px; border-radius: 15px; }
+.eh-body .eh-panel h2 { margin: 0; font-size: 25px; font-weight: 800; }
+
+/* ---------- Footer ---------- */
+.eh-body .sg-footer { margin-top: 60px; padding-top: 50px; background: var(--eh-navy); color: #D5DEEB; font-size: 15px; line-height: 1.55; }
+.eh-body .sg-footer a { color: #D5DEEB; }
+.eh-body .sg-footer a:hover { color: #fff; text-decoration: underline; }
+.eh-body .sg-footer-cta { border-radius: 15px; background: var(--eh-red); box-shadow: none; }
+.eh-body .sg-footer-main { grid-template-columns: 1.35fr repeat(var(--footer-columns, 4), minmax(0, 1fr)) 1.6fr; gap: 34px; padding-bottom: 36px; }
+.eh-body .sg-footer-main h3 { margin: 0 0 10px; color: #fff; font-size: 16.5px; font-weight: 700; letter-spacing: 0; }
+.eh-body .sg-footer-main ul { gap: 0; font-size: 15px; }
+.eh-body .sg-footer-main li a { display: inline-block; padding: 3px 0; }
+.eh-body .sg-brand-light { align-items: center; }
+.eh-body .sg-brand-light .sg-brand-copy strong { color: #fff; font-size: 18px; }
+.eh-body .sg-footer-about p { margin: 14px 0; font-size: 15px; }
+.eh-body .sg-footer-contact li { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 7px; overflow-wrap: anywhere; }
+.eh-body .sg-footer-contact li svg { margin-top: 5px; }
+.eh-body .sg-footer-bottom { gap: 8px 24px; padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .19); color: #D5DEEB; font-size: 14px; }
+.eh-body .sg-footer-bottom small { font-size: 14px; }
+@media (max-width: 1100px) {
+    .eh-body .sg-footer-main { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+    .eh-body :is(.sg-footer-about, .sg-footer-reach) { grid-column: 1 / -1; }
+    .eh-body .sg-footer-bottom { flex-direction: column; }
+    .eh-body .sg-footer-contact li { align-items: center; }
+    .eh-body .sg-footer-contact li svg { margin-top: 0; }
+}
+
+/* ---------- Laptop, tablet and phone ---------- */
+@media (max-width: 1100px) {
+    .eh-section { padding-top: 44px; }
+    .eh-body .eh-heading { gap: 12px; margin-bottom: 26px; font-size: clamp(25px, 7vw, 34px); line-height: 1.2; }
+    html[lang="bn"] .eh-body .eh-heading { font-size: clamp(24px, 6.4vw, 34px); line-height: 1.3; }
+    .eh-heading::before, .eh-heading::after { width: 29px; background: radial-gradient(circle at 25px 4px, var(--eh-red) 3.6px, transparent 4.2px), linear-gradient(var(--eh-red), var(--eh-red)) 0 3px / 26px 2px no-repeat; }
+    .eh-panel { flex-basis: 100%; min-height: 0; margin-top: 22px; }
+}
+@media (max-width: 600px) {
+    .eh-panel { padding: 24px 20px; }
+    .eh-body .eh-tile h3 { gap: 8px; padding: 0 10px 12px 12px; font-size: 15.5px; }
+}
+
+/* Forms and messages stop below the fixed header when a link jumps to them. */
+.eh-body :is(.v2-form-card, .v2-errors, .eh-section) { scroll-margin-top: 120px; }
+@media (max-width: 1179px) { .eh-body :is(.v2-form-card, .v2-errors, .eh-section) { scroll-margin-top: 92px; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .eh-body *, .eh-body *::before, .eh-body *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
