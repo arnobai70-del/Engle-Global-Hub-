@@ -605,3 +605,5 @@ The locked design is unchanged while nothing moves. New on screen: a search icon
 - Hold to delete covers forms with `_method=DELETE` and `confirm()`. Refunds, payments, invoices and the two-factor reset keep the confirmation.
 - Saved items stay in the visitor's own browser (`localStorage`, key `egh-saved`); nothing is sent to the server.
 - Lighthouse, phone, homepage, run in turns on the same computer (median of 5): performance 82 before and 84 after, layout shift 0 before and after. Single runs vary by about 10 points on this computer.
+
+Complete suite: 1315 of 1316 passed. The one failure (`CourseFinderTest`, it looks for the exact start of a course card) was fixed in the page, not in the test, and passed on the rerun.
