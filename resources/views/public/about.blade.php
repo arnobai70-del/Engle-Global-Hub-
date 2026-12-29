@@ -38,7 +38,7 @@
         @else
             <p>{{ __('Eagle Global Hub LTD is a study consultancy and travel agency in Gulshan, Dhaka. Our main focus is helping Bangladeshi students study in Malaysia, and in Singapore, with visa and travel support from the same team.') }}</p>
         @endif
-        <x-slot:actions><a class="v2-btn v2-btn-red" href="@pagelink('about.book-a-free-consultation', route('consultancy.malaysia').'#apply', 'Book a free consultation')">{{ __('Book a free consultation') }}</a><a class="v2-btn v2-btn-ghost-light" href="@pagelink('about.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a></x-slot:actions>
+        <x-slot:actions><a class="v2-btn v2-btn-red" href="@pagelink('about.book-a-free-consultation', route('consultancy.malaysia').'#apply', 'Book a free consultation')">{{ __('Book a free consultation') }}</a><a class="v2-btn v2-btn-outline" href="@pagelink('about.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a></x-slot:actions>
     </x-site.page-hero>
 
     @pageblock('about.company-facts', 'Company facts')
@@ -150,7 +150,7 @@
         <div class="v2-shell">
             <div class="v2-cta-band">
                 <div><h2 id="meet-title">{{ __('Meet us at the office') }}</h2>@if($officeLine !== '')<p>{{ $officeLine }}</p>@endif</div>
-                <div class="v2-actions"><a class="v2-btn v2-btn-red" href="@pagelink('about.contact-us-2', route('support'), 'Contact us')">{{ __('Contact us') }}</a><a class="v2-btn v2-btn-white" href="@pagelink('about.free-consultation', route('consultancy.malaysia').'#apply', 'Free consultation')">{{ __('Free consultation') }}</a></div>
+                <div class="v2-actions"><a class="v2-btn v2-btn-red" href="@pagelink('about.contact-us-2', route('support'), 'Contact us')">{{ __('Contact us') }}</a><a class="v2-btn v2-btn-clear" href="@pagelink('about.free-consultation', route('consultancy.malaysia').'#apply', 'Free consultation')">{{ __('Free consultation') }}</a></div>
             </div>
         </div>
     </section>

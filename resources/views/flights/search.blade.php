@@ -737,7 +737,7 @@
                                 class="egho-benefit-icon"
                                 aria-hidden="true"
                             >
-                                {{ $method['available'] ? '\u2713' : '\u2014' }}
+                                {{ $method['available'] ? '✓' : '—' }}
                             </span>
 
                             <span>

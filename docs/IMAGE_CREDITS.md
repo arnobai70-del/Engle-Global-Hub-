@@ -10,7 +10,7 @@ A file named `x-mobile.webp` is a smaller copy of `x.webp` for phones and small 
 
 | File | Photographer | Original photo | Where it is used |
 |---|---|---|---|
-| `public/images/malaysia/petronas-towers-night.webp` (1280×860, 142 KB) | [Esmonde Yong](https://unsplash.com/@esmonde) | [Petronas Towers skyline in Kuala Lumpur](https://unsplash.com/photos/petronas-towers-skyline-in-kuala-lumpur--9B08uduMyY) | Homepage hero background (under a navy overlay), login and sign-up side panel, social sharing image, guide thumbnails |
+| `public/images/malaysia/petronas-towers-night.webp` (1280×860, 142 KB) | [Esmonde Yong](https://unsplash.com/@esmonde) | [Petronas Towers skyline in Kuala Lumpur](https://unsplash.com/photos/petronas-towers-skyline-in-kuala-lumpur--9B08uduMyY) | Login and sign-up side panel, social sharing image, guide thumbnails |
 | `public/images/malaysia/petronas-towers-night-mobile.webp` (828×556, 59 KB) | [Esmonde Yong](https://unsplash.com/@esmonde) | [Petronas Towers skyline in Kuala Lumpur](https://unsplash.com/photos/petronas-towers-skyline-in-kuala-lumpur--9B08uduMyY) | Smaller copy of the homepage hero for phones (only resized) |
 | `public/images/malaysia/kuala-lumpur-skyline.webp` (1200×1500, 199 KB) | [Alim](https://unsplash.com/@apyfz) | [Twin towers illuminated against the night sky](https://unsplash.com/photos/twin-towers-illuminated-against-the-night-sky-TDZKKlsJwCk) | Study in Malaysia page, guide thumbnails |
 | `public/images/malaysia/kuala-lumpur-day.webp` (1600×1124, 272 KB) | [d: :p (@deepbluespaceship)](https://unsplash.com/@deepbluespaceship) | [City skyline under blue sky during daytime](https://unsplash.com/photos/city-skyline-under-blue-sky-during-daytime-bUhyjasVKGw) | Why Us page hero, default banner for inner pages, guide thumbnails |
@@ -63,8 +63,38 @@ requires a visible credit, so the website footer names the ones in use
 
 | File | Photographer | Original photo | Where it is used |
 |---|---|---|---|
-| `public/images/polish/plane-climb.webp`, `public/images/polish/plane-right.webp` | ThiagoPM | [PR-OAU Avianca Brasil](https://www.flickr.com/photos/thpm/16991677945) | Homepage: flying plane, contact band, air ticket card |
-| `public/images/polish/study.webp` | Jay Tamboli | [Art books in the White House library](https://www.flickr.com/photos/jaytamboli/3114225003) | Homepage: Study in Malaysia card |
-| `public/images/polish/student-pass.webp` | Nam-ho Park | [Mom's old 60's era Parker 45 fountain pen lives again with new nib.](https://www.flickr.com/photos/namho/7857993164) | Homepage: Student Pass card |
-| `public/images/polish/visa.webp` | Darren Foreman | [3 passport stamps in one day](https://www.flickr.com/photos/dsf/12692000325) | Homepage: visa card |
-| `public/images/polish/housing.webp` | Megan Robertson | [IMG_4518](https://www.flickr.com/photos/megrobertson/8375509472/) | Homepage: housing card |
+| `public/images/polish/plane-climb.webp` | ThiagoPM | [PR-OAU Avianca Brasil](https://www.flickr.com/photos/thpm/16991677945) | Homepage: flying plane |
+
+## New homepage (December 2026)
+
+These photos are from [Pexels](https://www.pexels.com/license/): free for commercial use, no credit needed. They were
+resized and saved as WebP; two people are cut out. **Never present the people in them as our staff, students or customers.**
+
+| File | Pexels id | Where it is used |
+|---|---|---|
+| `public/images/home/hero-student.webp` | 7616706 | Homepage: person at the top (cut out) |
+| `public/images/home/hero-kuala-lumpur.webp` | video 15665013 | Homepage: city behind the person (one frame of the video) |
+| `public/images/home/hero-singapore.webp` | 34724070 | Homepage: city on the right side |
+| `public/images/home/call-us.webp` | 7681579 | Homepage: person on the red card (cut out) |
+| `public/images/home/visa-student.webp` | 7683897 | Homepage: Student Visa |
+| `public/images/home/visa-tourist.webp` | 4173241 | Homepage: Tourist Visa |
+| `public/images/home/visa-business.webp` | 7653989 | Homepage: Business Visa |
+| `public/images/home/visa-work.webp` | 28196491 | Homepage: Work Visa |
+| `public/images/home/travel-group.webp` | 13016410 | Homepage: Group Tours |
+| `public/images/home/travel-foreigner.webp` | 17087507 | Homepage: Foreigner Support |
+| `public/images/home/business-export.webp` | 20821680 | Homepage: Export & Import |
+| `public/images/home/business-partner.webp` | 4623519 | Homepage: B2B partner |
+| `public/images/study/malaysia.webp` | 13029918 | Homepage: study destinations |
+| `public/images/study/singapore.webp` | 37182556 | Homepage: study destinations |
+| `public/images/study/united-kingdom.webp` | 17646452 | Homepage: study destinations |
+| `public/images/study/japan.webp` | 35600154 | Homepage: study destinations |
+| `public/images/study/south-korea.webp` | 31664628 | Homepage: study destinations |
+| `public/images/study/bulgaria.webp` | 28915257 | Homepage: study destinations |
+| `public/images/study/cyprus.webp` | 30563626 | Homepage: study destinations |
+
+`public/images/home/phone.webp` is the phone in "Follow Your File Online". It is a cut of the photo by personalgraphic.com listed above (`pages/phone.webp`, Unsplash); the
+screen on it is a drawing, not real data.
+
+- Flags in `public/images/flags`: [flag-icons](https://github.com/lipis/flag-icons), MIT licence.
+- Line icons in `resources/views/components/site/line-icon.blade.php`: [Lucide](https://lucide.dev), ISC licence.
+- The flying plane (`public/images/polish/plane-climb.webp`) keeps its CC BY 2.0 credit in the homepage footer while it is shown.

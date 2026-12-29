@@ -15,9 +15,9 @@ final class SeoAndPerformanceTest extends TestCase
     {
         $html = (string) $this->get(route('home'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('href="'.asset('images/malaysia/petronas-towers-night-mobile.webp').'" type="image/webp" media="(max-width: 760px)" fetchpriority="high"', $html);
-        $this->assertStringContainsString('href="'.asset('images/malaysia/petronas-towers-night.webp').'" type="image/webp" media="(min-width: 761px)" fetchpriority="high"', $html);
-        $this->assertLessThan(100 * 1000, filesize(public_path('images/malaysia/petronas-towers-night-mobile.webp')));
+        $this->assertStringContainsString('href="'.asset('images/home/hero-student-mobile.webp').'" type="image/webp" media="(max-width: 760px)" fetchpriority="high"', $html);
+        $this->assertStringContainsString('href="'.asset('images/home/hero-student.webp').'" type="image/webp" media="(min-width: 761px)" fetchpriority="high"', $html);
+        $this->assertLessThan(100 * 1000, filesize(public_path('images/home/hero-student-mobile.webp')));
     }
 
     public function test_homepage_has_organization_local_business_and_faq_schema(): void

@@ -12,7 +12,7 @@
 
         @foreach($groups as $groupTitle => $services)
             @if($services !== [])
-            <section class="sg-section-tight" aria-labelledby="travel-group-{{ $loop->index }}">
+            <section class="sg-section-tight" @if(in_array('trains', array_column($services, 'key'), true)) id="transport" @endif aria-labelledby="travel-group-{{ $loop->index }}">
                 <h2 id="travel-group-{{ $loop->index }}" class="sg-related-title">{{ $groupTitle }}</h2>
                 <div class="sg-grid sg-grid-4">
                     @foreach($services as $service)

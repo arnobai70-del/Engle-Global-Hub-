@@ -45,6 +45,7 @@
     </x-admin.form.group>
     @endif
 
+    @if(str_contains(implode('', $catalog->sources($page)), '*'))<p class="stu-muted">{{ __('Words between two stars (*) are shown in red. Keep the stars around the words that should be red.') }}</p>@endif
     @foreach($groups as $index => $group)
         @php($names = array_map(fn (string $source): string => 'texts.'.md5($source), $group['texts']))
         <x-admin.form.group :title="$group['label']" :fields="$names" :open="$loop->first" :grid="false">
@@ -91,6 +92,16 @@
         <span class="admin-unsaved" data-unsaved-note role="status"></span>
     </div>
 </x-admin.form>
+
+@if(array_filter($retired) !== [])
+<details class="egh-card admin-group"><summary><strong>{{ __('Saved earlier, not shown in the new design') }}</strong> <span>{{ __('Nothing is deleted. Copy what you still need.') }}</span></summary><div class="admin-group-body">
+    <table class="admin-data-table"><thead><tr><th>{{ __('Before') }}</th><th>{{ __('Your text, photo or link') }}</th></tr></thead><tbody>
+    @foreach($retired['texts'] as $text)<tr><td>{{ \Illuminate\Support\Str::limit($text['source'], 90) }} · {{ $text['locale'] === 'en' ? 'English' : 'বাংলা' }}</td><td>{{ $text['value'] }}</td></tr>@endforeach
+    @foreach($retired['photos'] as $photo)<tr><td>{{ __($photo['label']) }}</td><td><a class="stu-link" href="{{ $photo['url'] }}" target="_blank" rel="noopener"><img src="{{ $photo['url'] }}" alt="{{ __($photo['label']) }}" width="120" height="80" loading="lazy" style="object-fit: cover"></a></td></tr>@endforeach
+    @foreach($retired['links'] as $key => $url)<tr><td>{{ __('Button') }}: {{ \Illuminate\Support\Str::headline($key) }}</td><td>{{ $url }}</td></tr>@endforeach
+    </tbody></table>
+</div></details>
+@endif
 
 @if($versions->count() > 1)
 <details class="egh-card admin-group"><summary><strong>{{ __('Earlier versions') }}</strong> <span>{{ __('Go back to an earlier page') }}</span></summary><div class="admin-group-body">

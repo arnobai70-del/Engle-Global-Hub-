@@ -11,7 +11,7 @@
     @unless($item->exists)<input type="hidden" name="location" value="{{ $item->location }}">@endunless
     <div class="stu-form-grid">
         @if($item->location === 'home_tiles')
-        <x-admin.form.photo name="photo" label="Photo on the card" :current="$item->photo_path ? \App\Services\Content\PagePhotos::uploadedUrl($item->photo_path, true) : ($photoDefault ? asset(\App\Services\Content\PagePhotos::small($photoDefault)) : null)" :removable="$item->photo_path !== null" remove-label="Return to the built-in photo" />
+        <x-admin.form.photo name="photo" label="Photo on the card" :current="$item->photo_path ? \App\Services\Content\PagePhotos::uploadedUrl($item->photo_path, true) : null" :removable="$item->photo_path !== null" remove-label="Return to the icon" />
         @endif
         <x-admin.form.field name="label_en" label="Label" :value="$item->label_en" maxlength="80" required />
         <x-admin.form.field name="link_type" label="Link type" :value="$currentType" :options="$linkTypes" required />

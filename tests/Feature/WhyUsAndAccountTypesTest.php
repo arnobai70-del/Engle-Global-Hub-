@@ -55,6 +55,16 @@ final class WhyUsAndAccountTypesTest extends TestCase
         $this->get(route('why-us'))->assertSee('Honest advice');
     }
 
+    public function test_bengali_lists_keep_every_letter(): void
+    {
+        ContentEntry::query()->create(['type' => ContentType::PageSection, 'slug' => 'why-us', 'title' => 'Why us', 'body' => '- Private: Seen by authorised staff.', 'body_bn' => "- গোপন কাগজপত্র: শুধু আপনি ও অনুমোদিত কর্মীরা দেখেন।\n- সহায়তা: ফোনে বা অনলাইনে।"])
+            ->forceFill(['status' => ContentEntry::STATUS_PUBLISHED, 'published_at' => now()])->save();
+
+        $this->get(route('why-us', ['lang' => 'bn']))->assertOk()
+            ->assertSee('শুধু আপনি ও অনুমোদিত কর্মীরা দেখেন।')
+            ->assertSee('ফোনে বা অনলাইনে।');
+    }
+
     public function test_sign_up_requires_an_account_type_and_gives_every_account_the_customer_role(): void
     {
         $this->get(route('register', ['type' => 'agent']))->assertOk()

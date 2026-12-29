@@ -37,7 +37,7 @@ class HomepageNewsTickerTest extends TestCase
         $this->headline(['url' => '/study-in-malaysia', 'cta_label' => 'Intake']);
         $html = (string) $this->get(route('home'))->assertOk()->getContent();
         $this->assertStringContainsString('<section class="egho-news-ticker" aria-label="Latest updates" data-news-ticker data-speed="55"', $html);
-        $this->assertStringContainsString('class="v2-hero v2-hero-photo  has-news-ticker', $html);
+        $this->assertStringContainsString('class="eh-hero has-news-ticker', $html);
         $this->assertStringContainsString('href="/study-in-malaysia"', $html);
         $this->assertStringContainsString('<span class="egho-news-ticker-badge">Intake</span>', $html);
         $this->assertSame(2, substr_count($html, 'class="egho-news-ticker-group"'));

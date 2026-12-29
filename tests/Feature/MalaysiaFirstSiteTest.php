@@ -21,10 +21,11 @@ final class MalaysiaFirstSiteTest extends TestCase
 
         $this->assertStringContainsString('<title>Study in Malaysia from Bangladesh | Eagle Global Hub</title>', $html);
         $this->assertStringContainsString('Your Gateway to Study in Malaysia', $html);
-        $this->assertStringContainsString('Study in Malaysia, with a team that walks every step with you.', $html);
+        $this->assertStringContainsString('Your Journey to <span class="eh-accent">Malaysia</span> Starts Here', $html);
         $this->assertStringNotContainsString('Malaysia student consultancy from Bangladesh', $html);
-        $this->assertStringContainsString('From first call to landing in Malaysia', $html);
-        $this->assertStringContainsString('14 working days (EMGS charter)', $html);
+        $this->assertStringContainsString('EMGS application, tracked', $html);
+        $this->assertStringContainsString('We never promise approval.', $html);
+        $this->assertLessThan(strpos($html, '<h3>Singapore</h3>'), strpos($html, '<h3>Malaysia</h3>'), 'Malaysia leads the study destinations');
         $this->assertStringContainsString('name="destination" value="MY"', $html);
         $this->assertLessThan(strpos($html, '<h3>Student Pass (EMGS)</h3>'), strpos($html, '<h3>Study in Malaysia</h3>'), 'Malaysia leads the homepage services');
         $this->assertStringNotContainsString('<h3>Study in Singapore</h3>', $html, 'Singapore stays in admin and its own route, not the default homepage cards');

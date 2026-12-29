@@ -97,10 +97,34 @@ class PageState
         unset($this->blocks[$page]);
         $layout = $this->layout($page);
 
-        return implode('', array_diff_key(
-            array_replace(array_intersect_key(array_flip($layout['order'] ?? []), $blocks), $blocks),
-            array_flip($layout['hidden'] ?? []),
-        ));
+        return implode('', array_diff_key(self::arrange($blocks, $layout['order'] ?? []), array_flip($layout['hidden'] ?? [])));
+    }
+
+    /**
+     * Sections in the order that staff saved. A section that is newer than the saved order
+     * keeps its built-in place: right after the section that comes before it.
+     *
+     * @template T
+     *
+     * @param  array<string, T>  $blocks  in the built-in order
+     * @param  list<string>  $order
+     * @return array<string, T>
+     */
+    public static function arrange(array $blocks, array $order): array
+    {
+        $keys = array_values(array_intersect($order, array_keys($blocks)));
+        if ($keys === []) {
+            return $blocks;
+        }
+        $before = null;
+        foreach (array_keys($blocks) as $key) {
+            if (! in_array($key, $keys, true)) {
+                array_splice($keys, $before === null ? 0 : (int) array_search($before, $keys, true) + 1, 0, [$key]);
+            }
+            $before = $key;
+        }
+
+        return array_replace(array_flip($keys), $blocks);
     }
 
     public function shows(string $name): bool

@@ -27,7 +27,7 @@
 <main class="v2-contact">
     <x-site.page-hero id="contact-title" photo="support.hero" :current="__('Contact Us')" :title="__('Talk to us')" :crumbs="[[__('Home'), route('home')]]">
         @if($supportIntro)
-            @foreach(preg_split('/\R{2,}/', trim((string) $supportIntro->localized('body'))) as $paragraph)<p>{!! nl2br(e($paragraph)) !!}</p>@endforeach
+            @foreach(preg_split('/\R{2,}/u', trim((string) $supportIntro->localized('body'))) as $paragraph)<p>{!! nl2br(e($paragraph)) !!}</p>@endforeach
         @else
             <p>{{ $whatsappUrl ? __('Fastest reply on WhatsApp. Or call, email, or visit our office in Gulshan, Dhaka.') : __('Call, email, or visit our office in Gulshan, Dhaka.') }}</p>
         @endif
@@ -100,7 +100,7 @@
                         <li>
                             <strong>{{ $line->label }}@if($line->kind === 'ip_24x7') — {{ __('24/7 IP calling') }}@endif</strong>
                             <a href="tel:{{ preg_replace('/[^+0-9]/', '', $line->phone) }}">{{ $line->phone }}</a>
-                            @if($line->contact_name || $line->department)<span>{{ trim($line->contact_name.' '.($line->department ? '· '.$line->department : ''), ' ·') }}</span>@endif
+                            @if($line->contact_name || $line->department)<span>{{ implode(' · ', array_filter([$line->contact_name, $line->department])) }}</span>@endif
                             @if($line->availability)<span>{{ $line->availability }}</span>@endif
                         </li>
                     @endforeach

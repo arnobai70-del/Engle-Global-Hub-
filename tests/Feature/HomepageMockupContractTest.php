@@ -11,8 +11,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * The homepage follows DESIGN_BRIEF.md (Main mockup): hero with consultation form,
- * trust strip, admin-controlled services, how it works, clear costs, stories, FAQ, contact band.
+ * The approved homepage: hero with the free call form, quick links, study destinations,
+ * admin-controlled services, visas, trust band, travel, process, business, budget and contact.
  */
 final class HomepageMockupContractTest extends TestCase
 {
@@ -57,24 +57,24 @@ final class HomepageMockupContractTest extends TestCase
     public function test_homepage_follows_the_design_section_order(): void
     {
         $this->assertOrder([
-            'id="hero-title"', 'id="consultation-form"', 'class="v2-trust"', 'id="services-title"',
-            'id="how-it-works"', 'id="costs-title"', 'id="visit-title"',
+            'id="hero-title"', 'id="consultation-form"', 'id="want-title"', 'id="destinations-title"', 'id="services-title"', 'id="visas-title"',
+            'id="why-title"', 'id="travel-title"', 'id="how-it-works"', 'id="track-title"', 'id="business-title"', 'id="costs-title"', 'id="visit-title"',
         ], $this->home());
     }
 
-    public function test_homepage_lists_five_default_services_with_actions_and_no_singapore_tile(): void
+    public function test_homepage_lists_five_default_services_with_links_and_no_singapore_tile(): void
     {
         $html = $this->home();
 
-        $this->assertSame(5, substr_count($html, 'class="v2-service-card"'));
+        $this->assertSame(5, substr_count($html, 'class="eh-service"'));
         foreach (['Study in Malaysia', 'Student Pass (EMGS)', 'Visa services', 'Air tickets', 'Housing &amp; arrival'] as $service) {
             $this->assertStringContainsString('<h3>'.$service.'</h3>', $html);
         }
         $this->assertStringNotContainsString('<h3>Study in Singapore</h3>', $html);
-        foreach (['Get a fare quote', 'Ask about housing', 'Ask about a visa'] as $action) {
-            $this->assertStringContainsString($action, $html);
+        foreach ([route('consultancy.malaysia'), route('services.show', 'air-ticket')] as $address) {
+            $this->assertStringContainsString('class="eh-service" href="'.$address, $html, 'the whole card is the link');
         }
-        $this->assertSame(5, substr_count($html, 'class="v2-step-no"'), 'how it works has five steps');
+        $this->assertSame(5, substr_count($html, 'class="eh-step-number"'), 'how it works has five steps');
     }
 
     public function test_owner_numbers_appear_only_once_entered_in_admin(): void
@@ -156,6 +156,6 @@ final class HomepageMockupContractTest extends TestCase
             $this->assertStringContainsString('<h3>'.$column.'</h3>', $html);
         }
         $this->assertStringContainsString('href="'.route('privacy').'"', $html);
-        $this->assertStringContainsString('css/egh-v2.css?v=', $html);
+        $this->assertStringContainsString('css/egh-home-v3.css?v=', $html);
     }
 }

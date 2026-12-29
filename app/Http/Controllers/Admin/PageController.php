@@ -8,6 +8,7 @@ use App\Services\Content\FormPhoto;
 use App\Services\Content\PageCatalog;
 use App\Services\Content\PageEditor;
 use App\Services\Content\PageState;
+use App\Services\Content\RetiredPageContent;
 use App\Services\Localization\OverridableTranslationLoader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class PageController extends Controller
 {
     private const MAX_TEXT = 2000;
 
-    public function __construct(private PageCatalog $catalog, private PageEditor $editor, private FormPhoto $photos) {}
+    public function __construct(private PageCatalog $catalog, private PageEditor $editor, private FormPhoto $photos, private RetiredPageContent $retired) {}
 
     public function index(): View
     {
@@ -48,8 +49,9 @@ class PageController extends Controller
             'payload' => $payload,
             'groups' => $this->catalog->groups($page),
             'defaults' => $this->defaults(),
-            'blocks' => array_replace(array_intersect_key(array_flip($payload['order']), $blocks), $blocks),
+            'blocks' => PageState::arrange($blocks, $payload['order']),
             'images' => $this->catalog->images($page),
+            'retired' => $this->retired->of($page, $payload),
             'options' => $this->catalog->options($page),
             'links' => $this->catalog->links($page),
             'editors' => $this->catalog->editors($page),
@@ -124,7 +126,8 @@ class PageController extends Controller
         $errors = [];
         $texts = $this->texts($request, $page, $current['texts'], $errors);
 
-        $urls = [];
+        // Saved links and photos without a place on the page now are kept, so nothing is lost.
+        $urls = array_diff_key($current['links'] ?? [], $links);
         foreach ($links as $key => $label) {
             $url = trim((string) $request->input('links.'.$key, ''));
             if ($url !== '' && ! PageState::isSafeLink($url)) {
@@ -136,7 +139,7 @@ class PageController extends Controller
             throw ValidationException::withMessages($errors);
         }
 
-        $paths = [];
+        $paths = array_diff_key($current['images'] ?? [], array_flip($images));
         foreach ($images as $image) {
             $paths[$image] = $request->boolean('remove_photo_'.$image) ? '' : ($this->photos->webPath($request, 'photo_'.$image, 'pages') ?? $current['images'][$image] ?? '');
         }

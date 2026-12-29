@@ -240,7 +240,6 @@ class MenuItemController extends Controller
     {
         return [
             'item' => $item,
-            'photoDefault' => $item->location === 'home_tiles' && $item->target !== null ? PagePhotos::cardDefault((string) $this->targets->url($item->target, $item->fragment)) : null,
             'parents' => in_array($item->location, MenuItem::NESTED_LOCATIONS, true)
                 ? MenuItem::query()->where('location', $item->location)->whereNull('parent_id')->when($item->exists, fn ($query) => $query->whereKeyNot($item->getKey()))->orderBy('sort_order')->get()
                 : collect(),

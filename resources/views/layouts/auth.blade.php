@@ -45,16 +45,16 @@
     <link rel="stylesheet" href="{{ $themeCss('css/egh-ota.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-final-polish.css') }}">
     <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/poppins-700-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ $themeCss('css/egh-sg.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-v2.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss('css/egh-site-v3.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-pages.css') }}">
     <style>
         .egho-auth-brand{display:inline-flex!important;align-items:center!important;gap:10px!important;text-decoration:none!important;min-width:0;max-width:100%}
         .egho-auth-brand-logo{display:block!important;width:auto!important;height:68px!important;max-width:150px!important;object-fit:contain!important;object-position:left center!important;flex:none!important}
         .egho-auth-brand-copy{display:grid!important;gap:3px!important;line-height:1.1!important;min-width:0!important}
-        .egho-auth-brand-copy strong{color:#fff!important;font-size:18px!important;font-weight:800!important;letter-spacing:-.2px!important;white-space:nowrap!important}
-        .egho-auth-brand-copy small{color:rgba(255,255,255,.72)!important;font-size:10px!important;font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase!important;white-space:nowrap!important}
+        .egho-auth-brand-copy strong{color:#0A2145!important;font-size:18px!important;font-weight:800!important;letter-spacing:-.2px!important;white-space:nowrap!important}
+        .egho-auth-brand-copy small{color:#44546F!important;font-size:10px!important;font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase!important;white-space:nowrap!important}
         @media(max-width:720px){
             .egho-auth-visual-top{align-items:center!important;gap:12px!important;flex-wrap:wrap!important}
             .egho-auth-brand-logo{height:60px!important;max-width:130px!important}
@@ -72,7 +72,7 @@
     @include('partials.analytics.meta-pixel-head')
 </head>
 
-<body class="auth-body sg-auth-body">
+<body class="auth-body sg-auth-body eh-body">
 
     @include('partials.analytics.meta-pixel-noscript')
 

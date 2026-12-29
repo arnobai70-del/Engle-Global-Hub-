@@ -158,7 +158,7 @@ class ContentEntryController extends Controller
             // An existing entry keeps its URL unless a new slug is entered explicitly.
             'slug' => Str::slug((string) ($request->input('slug') ?: $entry->slug)) ?: FreeSlug::make((string) $request->input('title'), ContentEntry::query()->where('type', $type->value), str_replace('_', '-', $type->value)),
             'sort_order' => $request->input('sort_order') ?? $entry->sort_order ?? 0,
-            'source_urls' => collect(preg_split('/\R/', (string) $request->input('source_urls_text', '')))->map(fn ($line) => trim($line))->filter()->values()->all(),
+            'source_urls' => collect(preg_split('/\R/u', (string) $request->input('source_urls_text', '')))->map(fn ($line) => trim($line))->filter()->values()->all(),
         ]);
 
         if ($type === ContentType::PageSection && blank($request->input('title'))) {

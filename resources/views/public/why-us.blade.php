@@ -28,7 +28,7 @@
     <x-site.page-hero id="why-title" photo="why-us.hero" :current="__('Why Us')" :title="__('Why choose Eagle Global Hub')" :lead="__('Studying abroad or planning a trip is a big decision. Here is how we work, what you can expect from us, and what we will never do.')" :crumbs="[[__('Home'), route('home')]]">
         <x-slot:actions>
             <a class="v2-btn v2-btn-red" href="{{ $consultationUrl }}">{{ __('Book a free consultation') }}</a>
-            <a class="v2-btn v2-btn-ghost-light" href="@pagelink('why-us.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a>
+            <a class="v2-btn v2-btn-outline" href="@pagelink('why-us.contact-us', route('support'), 'Contact Us')">{{ __('Contact Us') }}</a>
         </x-slot:actions>
     </x-site.page-hero>
 

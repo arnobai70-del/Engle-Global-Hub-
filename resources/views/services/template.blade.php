@@ -16,7 +16,7 @@
         <x-slot:actions>
             <a class="v2-btn v2-btn-red" href="@pagelink('service.send-an-enquiry', '#quote-form', 'Send an enquiry')">{{ __('Send an enquiry') }}</a>
             @if($whatsappUrl)<a class="v2-btn v2-btn-wa" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">{{ __('WhatsApp us') }}</a>@endif
-            @if($liveSearchUrl ?? null)<a class="v2-btn v2-btn-ghost-light" href="{{ $liveSearchUrl }}">{{ __('Search online') }}</a>@endif
+            @if($liveSearchUrl ?? null)<a class="v2-btn v2-btn-outline" href="{{ $liveSearchUrl }}">{{ __('Search online') }}</a>@endif
         </x-slot:actions>
         @if($page['facts'] !== [])
         <x-slot:aside>

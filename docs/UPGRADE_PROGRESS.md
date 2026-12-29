@@ -528,3 +528,69 @@ Same computer and same data, 10 Mbit/s and 60 ms delay, median values. A local m
 | `npm run build`, Pint | Passed |
 
 Not tested live: real phones and the live server.
+
+---
+
+# Prompt 5: the locked homepage (29 December 2026)
+
+It replaces the look of prompt 4 (aircraft windows, boarding pass form, moving route) on the homepage and, after the owner approved it, on every other public page. The admin panel keeps its own look.
+
+## Where things are
+
+- `resources/views/home.blade.php` prepares the data; each section is one file in `resources/views/home/`.
+- `public/css/egh-site-v3.css` has the shared parts (colours, header, footer, buttons, headings); `public/css/egh-home-v3.css` has the homepage sections; `public/css/egh-pages.css` has every other page. They work on pages whose body has the class `eh-body`, which all public, sign-in and error pages have.
+- `resources/views/components/site/page-hero.blade.php` is the light top band of the other pages, with a real photo on the right.
+- `HomepageSections` reads study countries, places and articles. `RetiredPageContent` lists saved texts, photos and links that the new design no longer shows.
+
+## Where staff change each section
+
+Texts, button links, photos, the order and show or hide of every section: **Website > Website pages > Homepage**. Words between two stars are red, for example `Our *Services*`.
+
+| Section | Content comes from |
+|---|---|
+| Menus, footer columns, Our Services cards | Website > Menus & branding |
+| Logo, phone, email, address, social links | Website > Homepage |
+| Study Destinations | Study destinations (published ones) |
+| Guide links | Appear when a guide or institution is published |
+| Our Simple Process | Page section "how-it-works" (a time after `|` shows as small red text) |
+| Explore Bangladesh | Destinations: published, with a photo, featured first, at most 6 |
+| Get Inspired | Website content > Get Inspired: the 4 newest |
+| Common Questions | Website content > FAQ: the first 5 |
+| Our numbers, yearly costs, trade licence, Google rating, map | Business facts |
+| Partners, success stories, team | Shown only with a logo, a published story or a team photo |
+
+## The other public pages
+
+- Same colours, headings, buttons, cards and form fields as the homepage. Texts, routes, forms and rules are unchanged.
+- Legal, error, sign-in and account pages stay calm, without a large photo. The student and partner portals only got the matching buttons and cards.
+- The hero of the homepage has its WhatsApp button again. It shows only when the phone number in the dashboard is usable.
+- Removed because nothing uses them any more: `egh-polish.css`, two Poppins fonts and five photos in `public/images/polish`.
+- Fixed on the way: lists and paragraphs written in Bengali lost the letter অ, because the line split worked on bytes. It now works on letters.
+
+## Homepage size and time
+
+Same computer and same data, 10 Mbit/s and 60 ms delay, median of 4. A local measurement, not the live server.
+
+| Screen | Before | After |
+|---|---|---|
+| 390 px | 395 KB, load 1.2 s, main content 1.2 s | 603 KB at first, 947 KB after scrolling to the end, load 1.7 s, main content 1.4 s |
+| 1440 px | 610 KB, load 1.6 s, main content 1.5 s | 1006 KB at first, 1772 KB after scrolling to the end, load 2.0 s, main content 1.9 s |
+
+The new homepage is heavier because it has about 40 photos instead of 10. Hero photos load first; photos further down load when a visitor comes near them.
+
+## Tests that expected the old look
+
+| Test | Change and reason |
+|---|---|
+| `HomepageMockupContractTest` | New order of sections and new class names. The cards have no button text any more: the test now checks that the whole card is the link |
+| `HomepageServiceCardsTest`, `SitePolishTest` | New class names, shorter built-in card texts, up to seven cards in one row |
+| `HomepageNewsTickerTest` | New class name of the hero |
+| `MalaysiaFirstSiteTest` | New headline; step times are no longer built in, so it checks the EMGS step and the "never promise approval" note, and that Malaysia comes before Singapore |
+| `SeoAndPerformanceTest`, `SiteImagesTest` | New hero photos; the size and credit check now also covers `images/home` and `images/study` |
+| `SitePhotosTest` | Photos are `<img>` instead of a background. The plane credit follows the plane (on, off, replaced). A service card shows an uploaded photo or its icon |
+| `WebsitePagesTest`, `HomepageContentManagementTest` | They used old homepage sentences as examples; now they use texts of the new page |
+| `StudyDestinationTest` | The hero photo is a real `<img>` with alt text again, no longer a background with a label |
+
+New: `HomepageSectionsTest` (shown, hidden while empty, feature off, editable in both languages, permission, old saved order, old values kept, WhatsApp button only with a usable number) and a test in `WhyUsAndAccountTypesTest` that Bengali lists keep every letter.
+
+Complete suite: 1304 passed, 0 failed, 11,385 assertions.

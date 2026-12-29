@@ -12,7 +12,7 @@ final class SiteImagesTest extends TestCase
     public function test_every_site_photo_is_webp_under_300kb_and_credited(): void
     {
         $credits = (string) file_get_contents(base_path('docs/IMAGE_CREDITS.md'));
-        $files = glob(public_path('images/{malaysia,singapore,pages,polish}/*'), GLOB_BRACE);
+        $files = glob(public_path('images/{malaysia,singapore,pages,polish,home,study}/*'), GLOB_BRACE);
 
         $this->assertNotEmpty($files);
         foreach ($files as $file) {
@@ -27,14 +27,13 @@ final class SiteImagesTest extends TestCase
         $this->assertStringContainsString('Unsplash License', $credits);
     }
 
-    public function test_homepage_hero_uses_the_kuala_lumpur_photo_with_a_navy_overlay(): void
+    public function test_homepage_hero_shows_a_person_in_front_of_kuala_lumpur(): void
     {
         $html = (string) $this->get(route('home'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('v2-hero-photo', $html);
-        $this->assertStringContainsString(asset('images/malaysia/petronas-towers-night.webp'), $html);
+        $this->assertStringContainsString('<img  src="'.asset('images/home/hero-kuala-lumpur.webp').'"', $html);
+        $this->assertStringContainsString('<img  src="'.asset('images/home/hero-student.webp').'" alt="A young man with a backpack and books"', $html);
         $this->assertStringContainsString('<meta property="og:image" content="'.asset('images/malaysia/petronas-towers-night.webp').'">', $html);
-        $this->assertMatchesRegularExpression('/\.v2-hero\.v2-hero-photo \{\s*background:\s*linear-gradient\(90deg, rgba\(10, 31, 68, \.94\)/', (string) file_get_contents(public_path('css/egh-v2.css')));
     }
 
     public function test_public_pages_use_only_local_credited_photos(): void

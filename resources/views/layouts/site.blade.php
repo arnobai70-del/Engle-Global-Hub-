@@ -34,11 +34,10 @@
     @endif
     @stack('head')
     <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/poppins-700-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ $themeCss('css/egh-sg.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-v2.css') }}">
-    <link rel="stylesheet" href="{{ $themeCss('css/egh-polish.css') }}">
-    <link rel="stylesheet" href="{{ $themeCss('css/egh-pages.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss('css/egh-site-v3.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss(request()->routeIs('home')?'css/egh-home-v3.css':'css/egh-pages.css') }}">
     @include('partials.analytics.meta-pixel-head')
     {{-- Travelpayouts Drive: provider-supplied tag, production only (config services.travelpayouts.drive_script).
          Added after the page has loaded and isolated, so a failure in it can never break the site's own scripts. --}}
@@ -57,7 +56,7 @@
     </script>
     @endif
 </head>
-<body class="site-body sg-body @yield('body_class')" data-route="{{ $routeName }}" data-sending-label="{{ __('Sending…') }}">
+<body class="site-body sg-body eh-body @yield('body_class')" data-route="{{ $routeName }}" data-sending-label="{{ __('Sending…') }}">
 @include('partials.analytics.meta-pixel-noscript')
 <a href="#main-content" class="site-skip-link">{{ __('Skip to content') }}</a>
 @php
@@ -72,11 +71,12 @@
     <div class="sg-topbar">
         <div class="sg-shell sg-topbar-inner">
             <div class="sg-topbar-links">
-                @if($officeHours)<span class="sg-topbar-hours">{{ $officeHours }}</span>@endif
+                @if(filled(data_get($siteContact, 'address')))<span class="sg-topbar-office"><x-site.line-icon name="building-2" size="18" />{{ __('Walk-in office in Gulshan, Dhaka') }}</span>@endif
+                @if($officeHours)<span class="sg-topbar-hours"><x-site.line-icon name="calendar" size="18" />{{ $officeHours }}</span>@endif
             </div>
             <div class="sg-topbar-contact">
-                @if($phoneHref)<a href="{{ $phoneHref }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>{{ data_get($siteContact,'phone') }}</a>@endif
-                @if(data_get($siteContact,'email'))<a href="mailto:{{ data_get($siteContact,'email') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>{{ data_get($siteContact,'email') }}</a>@endif
+                @if($phoneHref)<a class="sg-topbar-phone" href="{{ $phoneHref }}"><x-site.line-icon name="phone" size="18" />{{ data_get($siteContact,'phone') }}</a>@endif
+                @if(data_get($siteContact,'email'))<a class="sg-topbar-mail" href="mailto:{{ data_get($siteContact,'email') }}"><x-site.line-icon name="mail" size="18" />{{ data_get($siteContact,'email') }}</a>@endif
                 <span class="sg-locale" aria-label="{{ __('Language') }}">
                     <a class="egho-switch" href="{{ request()->fullUrlWithQuery(['lang'=>'en']) }}" hreflang="en" lang="en" {!! $currentLocale==='en'?'aria-current="true" ':'' !!}data-locale-switch>EN</a>
                     <span aria-hidden="true">|</span>
@@ -172,14 +172,13 @@
         {{-- One footer band per page type (App\Services\Content\PageType); a view may set @section('page_type'). --}}
         @php($pageType = in_array($t = trim($__env->yieldContent('page_type')), \App\Services\Content\PageType::ALL, true) ? $t : app(\App\Services\Content\PageType::class)->for(request()))
         @include('partials.footer-cta', ['type' => $pageType])
-        <div class="sg-footer-main">
+        @php($footerMenu = app(\App\Services\Navigation\MenuService::class)->tree('footer'))
+        <div class="sg-footer-main" style="--footer-columns: {{ $footerMenu !== null ? max(1, count($footerMenu)) : 4 }}">
             <div class="sg-footer-about">
                 <a href="{{ route('home') }}" class="sg-brand sg-brand-light"><img class="sg-brand-logo" src="{{ $siteLogo }}" alt="{{ $siteName }} logo" width="240" height="241" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ asset('images/eagle-global-hub-logo.png') }}'"><span class="sg-brand-copy"><strong>{{ $siteName }}</strong></span></a>
                 <p>{{ filled($siteFooterDescription ?? null) ? __($siteFooterDescription) : __('Malaysia and Singapore student consultancy, visa and travel support from Dhaka.') }}</p>
-                <ul class="sg-footer-contact">@if(data_get($siteContact,'address'))<li>{{ data_get($siteContact,'address') }}</li>@endif @if($phoneHref)<li><a href="{{ $phoneHref }}">{{ data_get($siteContact,'phone') }}</a></li>@endif @if(data_get($siteContact,'email'))<li><a href="mailto:{{ data_get($siteContact,'email') }}">{{ data_get($siteContact,'email') }}</a></li>@endif</ul>
                 @include('partials.trust.social-links', ['links' => $siteSocial])
             </div>
-            @php($footerMenu = app(\App\Services\Navigation\MenuService::class)->tree('footer'))
             @if($footerMenu !== null)
                 @include('partials.menus.footer', ['items' => $footerMenu])
             @else
@@ -214,10 +213,14 @@
                 @endforeach
             </ul></div>
             @endif
+            <div class="sg-footer-reach"><h3>{{ __('Contact Us') }}</h3><ul class="sg-footer-contact">
+                @if($phoneHref)<li><x-site.line-icon name="phone" size="18" /><a href="{{ $phoneHref }}">{{ data_get($siteContact,'phone') }}</a></li>@endif
+                @if(data_get($siteContact,'email'))<li><x-site.line-icon name="mail" size="18" /><a href="mailto:{{ data_get($siteContact,'email') }}">{{ data_get($siteContact,'email') }}</a></li>@endif
+                @if(data_get($siteContact,'address'))<li><x-site.line-icon name="map-pin" size="18" /><span>{{ data_get($siteContact,'address') }}</span></li>@endif
+            </ul></div>
         </div>
-        <p class="sg-photo-credits">{!! __('Photos (cropped or edited, :licence):', ['licence' => '<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer license">CC BY 2.0</a>']) !!} @foreach(\App\Services\Content\PagePhotos::credits() as $credit)<a href="{{ $credit['url'] }}" target="_blank" rel="noopener noreferrer">{{ $credit['text'] }}</a>{{ $loop->last ? '.' : ', ' }}@endforeach</p>
         @php($credentials = $facts->credentials())
-        <div class="sg-footer-bottom"><small>&copy; {{ now()->year }} {{ $siteName }}@if($credentials['trade_licence']) · {{ __('Trade licence :number', ['number' => $credentials['trade_licence']]) }}@endif @if($credentials['registration']) · {{ __('Registration :number', ['number' => $credentials['registration']]) }}@endif @if($credentials['maps_url']) · <a href="{{ $credentials['maps_url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Find us on Google Maps') }}</a>@endif @if($credentials['reviews_url']) · <a href="{{ $credentials['reviews_url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Google reviews') }}</a>@endif</small><small>@if(\Illuminate\Support\Facades\Route::has('search'))<a href="{{ route('search') }}">{{ __('Search') }}</a> · @endif<a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a> · <a href="{{ route('terms') }}">{{ __('Terms & Conditions') }}</a></small></div>
+        <div class="sg-footer-bottom"><small>&copy; {{ now()->year }} {{ $siteName }}@if($credentials['trade_licence']) · {{ __('Trade licence :number', ['number' => $credentials['trade_licence']]) }}@endif @if($credentials['registration']) · {{ __('Registration :number', ['number' => $credentials['registration']]) }}@endif @if($credentials['maps_url']) · <a href="{{ $credentials['maps_url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Find us on Google Maps') }}</a>@endif @if($credentials['reviews_url']) · <a href="{{ $credentials['reviews_url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Google reviews') }}</a>@endif</small>@foreach(\App\Services\Content\PagePhotos::credits() as $credit)<small class="sg-photo-credits"><a href="{{ $credit['url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Plane photo by :name', ['name' => $credit['name']]) }}</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer license">CC BY 2.0</a> ({{ __('edited') }})</small>@endforeach<small>@if(\Illuminate\Support\Facades\Route::has('search'))<a href="{{ route('search') }}">{{ __('Search') }}</a> · @endif<a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a> · <a href="{{ route('terms') }}">{{ __('Terms & Conditions') }}</a></small></div>
     </div>
 </footer>
 <script src="{{ $themeCss('js/egh-sg-nav.js') }}" defer></script>

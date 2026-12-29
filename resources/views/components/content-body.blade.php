@@ -4,8 +4,8 @@
     blank lines separate blocks; a block starting with "## " is a heading;
     a block whose lines all start with "- " is a bulleted list.
 --}}
-@foreach(preg_split('/\R{2,}/', trim((string) $text)) as $block)
-    @php($lines = preg_split('/\R/', trim($block)))
+@foreach(preg_split('/\R{2,}/u', trim((string) $text)) as $block)
+    @php($lines = preg_split('/\R/u', trim($block)))
     @if(trim($block) === '')
         @continue
     @elseif(str_starts_with($lines[0], '## ') && count($lines) === 1)

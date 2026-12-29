@@ -44,7 +44,7 @@ class PageContent
                 continue;
             }
 
-            $points = collect(preg_split('/\R/', (string) $section->localized('body')) ?: [])
+            $points = collect(preg_split('/\R/u', (string) $section->localized('body')) ?: [])
                 ->map(fn (string $line): string => trim((string) preg_replace('/^[-*•]\s*/u', '', trim($line))))
                 ->filter()
                 ->map(function (string $line): array {
