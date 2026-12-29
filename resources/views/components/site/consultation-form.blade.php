@@ -10,8 +10,8 @@
         <input type="hidden" name="form" value="{{ $source }}">
         <input type="hidden" name="destination" value="{{ $destination }}">
         <input type="hidden" name="return_anchor" value="{{ $anchor }}">
-        <h2>{{ $title ?? __('Free consultation') }}</h2>
-        <p>{{ $subtitle ?? ($facts->get('reply_time') ? __('A consultant calls you back: :time.', ['time' => $facts->get('reply_time')]) : __('A consultant calls you back to discuss your options.')) }}</p>
+        <h2><x-site.accent :text="$title ?? __('Free consultation')" /></h2>
+        @if($subtitle !== '')<p>{{ $subtitle ?? ($facts->get('reply_time') ? __('A consultant calls you back: :time.', ['time' => $facts->get('reply_time')]) : __('A consultant calls you back to discuss your options.')) }}</p>@endif
         <x-site.lead-success />
         @if($errors->any() && old('form') === $source)<ul class="v2-errors" role="alert">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
         <label class="v2-field" for="{{ $anchor }}-name">{{ __('Full name') }}<input id="{{ $anchor }}-name" name="full_name" autocomplete="name" required maxlength="150" value="{{ old('form') === $source ? old('full_name') : '' }}" placeholder="{{ __('Your name') }}"></label>
