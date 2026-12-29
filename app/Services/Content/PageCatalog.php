@@ -58,7 +58,11 @@ class PageCatalog
         'footer' => ['Bottom of every page (footer)', 'Every page', null, ['layouts/site.blade.php#footer', 'partials/footer-cta.blade.php', 'components/site/mobile-bar.blade.php', 'components/site/whatsapp-float.blade.php'], ['menus', 'homepage', 'facts']],
         'forms' => ['Enquiry forms', 'Every page', null, ['components/site/consultation-form.blade.php', 'components/site/quote-form.blade.php', 'partials/explore/trip-form.blade.php', 'components/site/lead-success.blade.php'], []],
 
-        'home' => ['Homepage', 'Main pages', 'home', ['home.blade.php', 'partials/trust/partners.blade.php', 'app/Services/Content/HomepageServiceCards.php'], ['homepage', 'menus', 'faq', 'team', 'stories', 'facts', 'news'], ['how-it-works']],
+        'home' => ['Homepage', 'Main pages', 'home', [
+            'home.blade.php', 'home/hero.blade.php', 'home/i-want-to.blade.php', 'home/destinations.blade.php', 'home/guides.blade.php', 'home/services.blade.php',
+            'home/visas.blade.php', 'home/why.blade.php', 'home/travel.blade.php', 'home/process.blade.php', 'home/track.blade.php', 'home/explore.blade.php',
+            'home/business.blade.php', 'home/inspired.blade.php', 'home/proof.blade.php', 'home/questions.blade.php', 'app/Services/Content/HomepageServiceCards.php',
+        ], ['homepage', 'menus', 'countries', 'places', 'articles', 'faq', 'team', 'stories', 'facts', 'news'], ['how-it-works']],
         'about' => ['About us', 'Main pages', 'about', ['public/about.blade.php', 'partials/trust/credentials.blade.php', 'app/Services/SiteFacts.php'], ['facts', 'team', 'media', 'legal', 'seo'], ['about-intro', 'about-values', 'mission', 'vision', 'why-different']],
         'why-us' => ['Why us', 'Main pages', 'why-us', ['public/why-us.blade.php', 'app/Services/Content/WhyUsContent.php'], ['faq', 'stories', 'facts', 'seo'], ['why-us', 'why-us-promises', 'why-us-steps']],
         'support' => ['Support and contact', 'Main pages', 'support', ['public/support.blade.php'], ['contacts', 'faq', 'homepage', 'facts', 'seo'], ['support-intro']],
@@ -276,7 +280,7 @@ class PageCatalog
             str_contains($file, 'student-visa-mega') => 'Student Visa menu',
             str_contains($file, 'footer-cta') => 'Coloured band above the footer',
             str_contains($file, 'mobile-bar'), str_contains($file, 'whatsapp-float') => 'Buttons on phones',
-            $index === 0 => 'Top of the page and lists',
+            $index === 0, str_contains($file, 'home/hero') => 'Top of the page and lists',
             default => 'Other texts',
         };
     }

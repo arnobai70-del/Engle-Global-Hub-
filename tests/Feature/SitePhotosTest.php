@@ -54,25 +54,25 @@ final class SitePhotosTest extends TestCase
         $this->assertSame(828, getimagesize(Storage::disk('public')->path(PagePhotos::smallName($path)))[0]);
         $this->assertCount(2, Storage::disk('public')->allFiles('pages'), 'the uploaded file itself is not kept');
         $this->get(route('home'))->assertOk()
-            ->assertSee("--v2-hero-image: url('".PagePhotos::uploadedUrl($path)."'); --v2-hero-image-mobile: url('".PagePhotos::uploadedUrl($path, true)."')", false);
+            ->assertSee('srcset="'.PagePhotos::uploadedUrl($path, true).'"><img  src="'.PagePhotos::uploadedUrl($path).'"', false);
 
         $this->savePage('home', [])->assertSessionHasNoErrors();
         $this->get(route('home'))->assertSee(basename($path), false);
 
         $this->savePage('home', ['remove_photo_hero' => '1'])->assertSessionHasNoErrors();
         $this->get(route('home'))->assertDontSee(basename($path), false)
-            ->assertSee("--v2-hero-image: url('".asset('images/malaysia/petronas-towers-night.webp')."')", false);
+            ->assertSee('src="'.asset('images/home/hero-kuala-lumpur.webp').'"', false);
     }
 
-    public function test_phones_can_have_their_own_photo_in_the_windows(): void
+    public function test_phones_can_have_their_own_photo_at_the_top(): void
     {
         $this->actingAs($this->staff());
         $this->savePage('home', ['photo_hero-mobile' => UploadedFile::fake()->image('phone.jpg', 600, 900)])->assertSessionHasNoErrors();
 
         $path = app(PageState::class)->layout('home')['images']['hero-mobile'];
         $this->get(route('home'))
-            ->assertSee("--v2-hero-image: url('".asset('images/malaysia/petronas-towers-night.webp')."')", false)
-            ->assertSee("--v2-hero-image-mobile: url('".PagePhotos::uploadedUrl($path)."')", false);
+            ->assertSee('src="'.asset('images/home/hero-kuala-lumpur.webp').'"', false)
+            ->assertSee('srcset="'.PagePhotos::uploadedUrl($path).'"', false);
     }
 
     #[DataProvider('refusedFiles')]
@@ -130,32 +130,31 @@ final class SitePhotosTest extends TestCase
 
     public function test_the_flying_plane_can_be_switched_off(): void
     {
-        $this->get(route('home'))->assertDontSee('no-plane', false);
+        $this->get(route('home'))->assertSee('plane-climb', false)->assertSee('Plane photo by ThiagoPM');
         $this->actingAs($this->staff());
         $this->savePage('home', ['options' => ['plane' => '0']])->assertSessionHasNoErrors();
-        $this->get(route('home'))->assertSee('no-plane', false);
+        $this->get(route('home'))->assertDontSee('plane-climb', false)->assertDontSee('Plane photo by ThiagoPM');
         $this->savePage('home', ['options' => ['plane' => '1']]);
-        $this->get(route('home'))->assertDontSee('no-plane', false);
+        $this->get(route('home'))->assertSee('plane-climb', false)->assertSee('Plane photo by ThiagoPM');
+        $this->savePage('home', ['photo_plane' => UploadedFile::fake()->image('own.jpg')]);
+        $this->get(route('home'))->assertDontSee('Plane photo by ThiagoPM');
     }
 
-    public function test_a_service_card_has_its_own_photo_and_the_credit_follows_it(): void
+    public function test_a_service_card_shows_its_own_photo_or_the_icon(): void
     {
         $this->actingAs($this->staff('admin'));
         $this->post(route('admin.menus.store'), $this->form())->assertSessionHasNoErrors();
         $item = MenuItem::query()->where('location', 'home_tiles')->sole();
-        $this->get(route('about'))->assertSee('Bedroom by Megan Robertson')->assertSee('https://www.flickr.com/photos/megrobertson/8375509472/', false);
+        $this->get(route('home'))->assertDontSee('eh-service-photo', false);
 
         $this->patch(route('admin.menus.update', $item), $this->form(['photo' => UploadedFile::fake()->image('room.jpg', 1000, 700), 'photo_alt_en' => 'Our hostel room']))->assertSessionHasNoErrors();
         $path = (string) $item->refresh()->photo_path;
-        $this->get(route('home'))->assertSee('class="v2-service-card has-photo"', false)
-            ->assertSee("--pl-card-photo: url('".PagePhotos::uploadedUrl($path, true)."')", false)
-            ->assertSee('Our hostel room');
-        $this->get(route('about'))->assertDontSee('Bedroom by Megan Robertson')->assertSee('Plane by ThiagoPM');
+        $this->get(route('home'))->assertSee('class="eh-service-photo" src="'.PagePhotos::uploadedUrl($path, true).'" alt="Our hostel room"', false);
 
         $this->patch(route('admin.menus.update', $item), $this->form(['remove_photo' => '1']))->assertSessionHasNoErrors();
         $this->assertNull($item->refresh()->photo_path);
         $this->assertSame([], Storage::disk('public')->allFiles());
-        $this->get(route('home'))->assertSee('Bedroom by Megan Robertson')->assertDontSee('--pl-card-photo', false);
+        $this->get(route('home'))->assertDontSee('eh-service-photo', false);
     }
 
     #[DataProvider('cardCounts')]
@@ -165,13 +164,13 @@ final class SitePhotosTest extends TestCase
             MenuItem::query()->create($this->tile(['label_en' => 'Card '.$order, 'target' => 'route:'.$route, 'sort_order' => $order]));
         }
 
-        $this->get(route('home'))->assertOk()->assertSee('class="v2-services v2-services-'.$columns.'" data-cards="'.$count.'"', false);
+        $this->get(route('home'))->assertOk()->assertSee('class="eh-cards" data-cards="'.$count.'" style="--eh-columns: '.$columns.'"', false);
     }
 
     /** @return array<string, array{int, int}> */
     public static function cardCounts(): array
     {
-        return ['three' => [3, 3], 'four' => [4, 4], 'six' => [6, 3], 'seven' => [7, 4]];
+        return ['three' => [3, 3], 'four' => [4, 4], 'six' => [6, 6], 'seven' => [7, 7]];
     }
 
     public function test_an_address_cannot_leave_the_style_attribute(): void

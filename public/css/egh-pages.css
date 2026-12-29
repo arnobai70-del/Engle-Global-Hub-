@@ -82,3 +82,13 @@
 @media (max-width: 760px) { .site-body :is(.v2-form-card, .v2-errors, .v2-finder-ask) { scroll-margin-top: 190px; } }
 
 .site-body .egho-contact-card + .sg-stats, .site-body .sg-stats + .egho-contact-card { margin-top: 1rem; }
+
+/* Header and footer parts shared with the new homepage: icons in the top bar and the contact column. */
+.sg-topbar :is(.sg-topbar-office, .sg-topbar-hours) { display: inline-flex; align-items: center; gap: .45rem; }
+.sg-topbar-links svg { width: 16px; height: 16px; }
+.eh-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.sg-footer-main { grid-template-columns: 1.5fr repeat(var(--footer-columns, 4), minmax(0, 1fr)) 1.4fr; }
+.sg-footer-contact li { display: flex; align-items: flex-start; gap: .6rem; overflow-wrap: anywhere; }
+.sg-footer-contact li svg { margin-top: .2rem; }
+@media (max-width: 1100px) { .sg-footer-main { grid-template-columns: 1fr 1fr; } .sg-footer-main :is(.sg-footer-about, .sg-footer-reach) { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .sg-footer-main { grid-template-columns: 1fr; } .sg-footer-contact li { align-items: center; } }

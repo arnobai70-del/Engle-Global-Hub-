@@ -11,13 +11,9 @@ use Illuminate\Support\Facades\Storage;
  */
 class PagePhotos
 {
-    /** The Creative Commons photos, whose credit must stay visible: file => [credit, source]. */
+    /** The Creative Commons photos, whose credit must stay visible: file => [photographer, source]. */
     private const CREDITS = [
-        'images/polish/plane-climb.webp' => ['Plane by ThiagoPM', 'https://www.flickr.com/photos/thpm/16991677945'],
-        'images/polish/study.webp' => ['Books by Jay Tamboli', 'https://www.flickr.com/photos/jaytamboli/3114225003'],
-        'images/polish/student-pass.webp' => ['Pen by Nam-ho Park', 'https://www.flickr.com/photos/namho/7857993164'],
-        'images/polish/visa.webp' => ['Passport stamps by Darren Foreman', 'https://www.flickr.com/photos/dsf/12692000325'],
-        'images/polish/housing.webp' => ['Bedroom by Megan Robertson', 'https://www.flickr.com/photos/megrobertson/8375509472/'],
+        'images/polish/plane-climb.webp' => ['ThiagoPM', 'https://www.flickr.com/photos/thpm/16991677945'],
     ];
 
     private const TOP = 'Photo at the top';
@@ -30,11 +26,29 @@ class PagePhotos
      */
     private const PHOTOS = [
         'home' => [
-            'hero' => ['images/malaysia/petronas-towers-night.webp', 'Photo in the three windows', 'Petronas Towers in Kuala Lumpur at night'],
-            'hero-mobile' => ['images/malaysia/petronas-towers-night-mobile.webp', 'Photo in the windows on phones', ''],
-            'feature' => ['images/malaysia/kuala-lumpur-skyline.webp', 'Background of the first service card', ''],
-            'estimate' => ['images/malaysia/kuala-lumpur-day.webp', 'Photo above the cost estimate', ''],
-            'faq' => ['images/malaysia/petronas-towers-night-mobile.webp', 'Photo beside the questions', ''],
+            'person' => ['images/home/hero-student.webp', 'Person at the top', 'A young man with a backpack and books'],
+            'hero' => ['images/home/hero-kuala-lumpur.webp', 'City behind the person', ''],
+            'hero-mobile' => ['images/home/hero-kuala-lumpur-mobile.webp', 'City behind the person, on phones', ''],
+            'hero-second' => ['images/home/hero-singapore.webp', 'City on the right side', ''],
+            'plane' => ['images/polish/plane-climb.webp', 'Flying plane', ''],
+            'study-malaysia' => ['images/study/malaysia.webp', 'Study destinations: Malaysia', 'Petronas Towers in Kuala Lumpur'],
+            'study-singapore' => ['images/study/singapore.webp', 'Study destinations: Singapore', 'Marina Bay, Singapore'],
+            'visa-student' => ['images/home/visa-student.webp', 'Student Visa', 'Four young people with books and bags'],
+            'visa-tourist' => ['images/home/visa-tourist.webp', 'Tourist Visa', 'A traveller with a suitcase'],
+            'visa-business' => ['images/home/visa-business.webp', 'Business Visa', 'Two people shaking hands'],
+            'visa-work' => ['images/home/visa-work.webp', 'Work Visa', 'A worker with a safety helmet and a clipboard'],
+            'travel-holiday' => ['images/pages/beach.webp', 'Holiday Packages', 'A boat beside a tropical beach'],
+            'travel-business-class' => ['images/pages/business-class.webp', 'Business Class', 'Business class seats in an aircraft'],
+            'travel-group' => ['images/home/travel-group.webp', 'Group Tours', 'A group walking in the hills'],
+            'travel-private' => ['images/pages/car.webp', 'Private Tours', 'A red car on an open road'],
+            'travel-transport' => ['images/pages/train.webp', 'Trains, Bus, Cars & Bike', 'A passenger train in a forest in Bangladesh'],
+            'travel-hotels' => ['images/pages/hotel-room.webp', 'Hotels', 'A bright hotel room'],
+            'travel-foreigner' => ['images/home/travel-foreigner.webp', 'Foreigner Support', 'A guide talking to a group of visitors'],
+            'phone' => ['images/home/phone.webp', 'Phone in Follow Your File Online', ''],
+            'business-trade' => ['images/home/business-export.webp', 'Export & Import', 'A container ship at sea'],
+            'business-construction' => ['images/pages/cranes.webp', 'Civil & Construction', 'Cranes on a building site'],
+            'business-partner' => ['images/home/business-partner.webp', 'Become a B2B Partner', 'People shaking hands in an office'],
+            'caller' => ['images/home/call-us.webp', 'Person on the red card', 'A woman with a headset'],
         ],
         'sign-in' => ['side' => ['images/malaysia/petronas-towers-night.webp', 'Photo beside the form', '']],
         'about' => ['hero' => ['images/pages/dhaka-river.webp', self::TOP, 'Dhaka city from above']],
@@ -84,24 +98,19 @@ class PagePhotos
         'service-civil-construction' => ['hero' => ['images/pages/cranes.webp', self::TOP, 'Cranes on a building site']],
     ];
 
-    /**
-     * The built-in photo of a homepage card: part of its link => photo. The first match counts. The five
-     * "polish" photos are drawn by public/css/egh-polish.css, which chooses them in the same way.
-     */
-    private const CARDS = [
-        'air-ticket' => 'images/polish/plane-climb.webp',
-        'hotels' => 'images/polish/housing.webp',
-        'visa' => 'images/polish/visa.webp',
-        'student-pass' => 'images/polish/student-pass.webp',
-        'study-in-malaysia' => 'images/polish/study.webp',
-        'study-in-singapore' => 'images/singapore/marina-bay.webp',
-        'study-in' => 'images/pages/graduation.webp',
-        'explore-bangladesh' => 'images/pages/lalbagh-fort.webp',
-        'tour-packages' => 'images/pages/beach.webp',
-        'travel-services' => 'images/pages/suitcase.webp',
-        'flights' => 'images/pages/plane-wing.webp',
-        'tours' => 'images/pages/bandarban.webp',
+    /** Built-in photos of the study countries: ISO code => [photo, the part of it to show in a card]. */
+    private const COUNTRIES = [
+        'MY' => ['images/study/malaysia.webp', '50% 30%'],
+        'SG' => ['images/study/singapore.webp', '40% 50%'],
+        'GB' => ['images/study/united-kingdom.webp', '50% 30%'],
+        'JP' => ['images/study/japan.webp', '75% 50%'],
+        'KR' => ['images/study/south-korea.webp', '90% 50%'],
+        'BG' => ['images/study/bulgaria.webp', '50% 50%'],
+        'CY' => ['images/study/cyprus.webp', '60% 60%'],
     ];
+
+    /** Homepage photos of the earlier design. A photo that staff chose for them is kept and listed in the editor. */
+    public const RETIRED = ['home' => ['feature' => 'Background of the first service card', 'estimate' => 'Photo above the cost estimate', 'faq' => 'Photo beside the questions']];
 
     /** Built-in photos of real places in Bangladesh, for places without a photo of their own: slug => photo. */
     private const PLACES = [
@@ -150,18 +159,16 @@ class PagePhotos
         return array_values(array_unique(array_filter(array_merge(...array_map(fn (array $photos): array => array_column($photos, 2), array_values(self::PHOTOS))))));
     }
 
-    /** The built-in photo of a homepage card, chosen by where the card leads. Null: the drawn icon is shown. */
-    public static function cardDefault(string $url): ?string
+    /**
+     * The small built-in photo of a study country and the part of it to show, or null.
+     *
+     * @return array{url: string, position: string}|null
+     */
+    public static function country(string $code): ?array
     {
-        $url = strtolower($url);
-        foreach (self::CARDS as $part => $file) {
-            if (str_contains($url, $part)) {
-                return $file;
-            }
-        }
-        $slug = basename((string) parse_url($url, PHP_URL_PATH));
+        $photo = self::COUNTRIES[strtoupper($code)] ?? null;
 
-        return self::find('service-'.$slug, 'hero')['default'] ?? null;
+        return $photo === null ? null : ['url' => self::address(asset(self::small($photo[0]))), 'position' => $photo[1]];
     }
 
     /** The smaller copy of a built-in photo when there is one, otherwise the photo. */
@@ -193,20 +200,16 @@ class PagePhotos
     }
 
     /**
-     * Credits for the Creative Commons photos on the website now.
+     * Credits for the Creative Commons photos on the current page. The plane is the only one,
+     * and it flies on the homepage until staff switch it off or choose another picture.
      *
-     * @return list<array{text: string, url: string}>
+     * @return list<array{name: string, url: string}>
      */
     public static function credits(): array
     {
-        // The plane is part of the design (contact band, air tickets), so it is always in use.
-        $used = ['images/polish/plane-climb.webp' => true];
-        foreach (app(HomepageServiceCards::class)->cards() as $card) {
-            if ($card['photo_default'] !== null) {
-                $used[$card['photo_default']] = true;
-            }
-        }
+        $state = app(PageState::class);
+        $showsPlane = request()->routeIs('home') && $state->isOn('home.plane') && ! $state->hasOwnImage('home.plane');
 
-        return array_map(fn (array $credit): array => ['text' => $credit[0], 'url' => $credit[1]], array_values(array_intersect_key(self::CREDITS, $used)));
+        return $showsPlane ? array_map(fn (array $credit): array => ['name' => $credit[0], 'url' => $credit[1]], array_values(self::CREDITS)) : [];
     }
 }

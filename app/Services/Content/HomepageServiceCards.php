@@ -16,7 +16,8 @@ use Throwable;
  * The homepage service cards. Titles, icons and links come from Admin › Menus
  * (homepage tiles); a card's description is the one typed in admin, or the
  * built-in text for the original tiles. A card that repeats an earlier card's
- * link or title is shown only once, and admin warns about both problems.
+ * link or title is shown only once, and admin warns about both problems. A photo
+ * that staff uploaded for a card replaces its line icon.
  */
 class HomepageServiceCards
 {
@@ -30,7 +31,7 @@ class HomepageServiceCards
     }
 
     /**
-     * @return list<array{key: ?string, title: string, url: string, icon: string, new_tab: bool, body: string, cta: string, photo: ?string, photo_alt: string, photo_default: ?string, has_photo: bool}>
+     * @return list<array{key: ?string, title: string, url: string, icon: string, new_tab: bool, body: string, photo: ?string, photo_alt: string}>
      */
     public function cards(): array
     {
@@ -59,16 +60,15 @@ class HomepageServiceCards
             }
             $seenLinks[$link] = true;
             $seenTitles[$title] = true;
-            [$builtInBody, $cta] = $this->builtInText()[$card['key'] ?? ''] ?? ['', __('Learn more')];
             $unique[] = [
                 'key' => $card['key'],
                 'title' => $card['title'],
                 'url' => $card['url'],
                 'icon' => $card['icon'],
                 'new_tab' => $card['new_tab'],
-                'body' => $card['description'] ?? $builtInBody,
-                'cta' => $cta,
-                ...$this->photo($card['url'], $card['photo'] ?? null, $card['photo_alt'] ?? ''),
+                'body' => $card['description'] ?? $this->builtInText()[$card['key'] ?? ''] ?? '',
+                'photo' => filled($card['photo'] ?? null) ? PagePhotos::uploadedUrl((string) $card['photo'], true) : null,
+                'photo_alt' => $card['photo_alt'] ?? '',
             ];
         }
 
@@ -107,8 +107,8 @@ class HomepageServiceCards
                     'icon' => 'cap',
                     'new_tab' => false,
                     'body' => __('Course, admission and student visa guidance for :country. Ask us about current requirements.', ['country' => __($country->name)]),
-                    'cta' => __('Explore options'),
-                    ...$this->photo($url, null, ''),
+                    'photo' => null,
+                    'photo_alt' => '',
                 ];
             }
         } catch (Throwable) {
@@ -116,24 +116,6 @@ class HomepageServiceCards
         }
 
         return $unique;
-    }
-
-    /**
-     * The photo of a card. The approved stylesheet already shows its own photo for the first
-     * five services ("images/polish"); every other photo is printed on the card.
-     *
-     * @return array{photo: ?string, photo_alt: string, photo_default: ?string, has_photo: bool}
-     */
-    private function photo(string $url, ?string $path, string $alt): array
-    {
-        $default = filled($path) ? null : PagePhotos::cardDefault($url);
-        $photo = match (true) {
-            filled($path) => PagePhotos::uploadedUrl((string) $path, true),
-            $default === null || str_starts_with($default, 'images/polish/') => null,
-            default => PagePhotos::address(asset(PagePhotos::small($default))),
-        };
-
-        return ['photo' => $photo, 'photo_alt' => $alt, 'photo_default' => $default, 'has_photo' => $photo !== null];
     }
 
     /**
@@ -149,7 +131,7 @@ class HomepageServiceCards
         $seenTitles = [];
         foreach ($tiles as $tile) {
             $problems = [];
-            if (blank($tile->description_en) && ($this->builtInText()[(string) $tile->key][0] ?? '') === '') {
+            if (blank($tile->description_en) && ($this->builtInText()[(string) $tile->key] ?? '') === '') {
                 $problems[] = 'No description: the card shows only its title. Add a short description.';
             }
             $link = $this->normalisedLink((string) $this->targets->url($tile->target, $tile->fragment));
@@ -185,25 +167,25 @@ class HomepageServiceCards
     }
 
     /**
-     * Built-in descriptions and button text for the original tiles.
+     * Built-in descriptions for the original tiles.
      *
-     * @return array<string, array{0: string, 1: string}>
+     * @return array<string, string>
      */
     private function builtInText(): array
     {
         return [
-            'tile-malaysia' => [__('Universities and colleges in Malaysia: course shortlist, admission application and document check.'), __('Start here')],
-            'tile-student-pass-my' => [__('Your EMGS Student Pass and eVAL application, prepared and followed with you.'), __('Learn more')],
-            'tile-singapore' => [__('Diplomas and degrees in Singapore, with Student\'s Pass (ICA) guidance.'), __('Explore Singapore')],
-            'tile-visa' => [__('Tourist, business and student visa guidance with a document checklist.'), __('Ask about a visa')],
-            'tile-flights' => [__('Student fares and group bookings. Send your dates, we reply with options.'), __('Get a fare quote')],
-            'tile-housing' => [__('Student hostels, shared rooms and airport arrival guidance.'), __('Ask about housing')],
-            'tile-tours' => [__('Holiday and group tour packages in Bangladesh and abroad.'), __('Get a package')],
+            'tile-malaysia' => __('Course, admission and documents'),
+            'tile-student-pass-my' => __('EMGS and eVAL, followed with you'),
+            'tile-singapore' => __('Diplomas and degrees in Singapore'),
+            'tile-visa' => __('Tourist, business and student visa'),
+            'tile-flights' => __('Student fares and group booking'),
+            'tile-housing' => __('Hotels, hostels and shared rooms'),
+            'tile-tours' => __('Holidays at home and abroad'),
             // Keys of the first release's tiles, still present on older databases.
-            'tile-study' => [__('Diplomas and degrees in Singapore, with Student\'s Pass (ICA) guidance.'), __('Explore Singapore')],
-            'tile-students-pass' => [__('Singapore Student\'s Pass (ICA) guidance and a document checklist.'), __('Learn more')],
-            'tile-hotels' => [__('Hotels, student hostels and shared rooms, confirmed with you before booking.'), __('Ask about housing')],
-            'tile-explore' => [__('Historical sites, beaches, hills and forests, with help planning your trip.'), __('Explore Bangladesh')],
+            'tile-study' => __('Diplomas and degrees in Singapore'),
+            'tile-students-pass' => __('Singapore Student\'s Pass guidance'),
+            'tile-hotels' => __('Hotels, hostels and shared rooms'),
+            'tile-explore' => __('Beaches, hills and heritage'),
         ];
     }
 

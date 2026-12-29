@@ -2,15 +2,15 @@
 
 namespace Tests\Feature;
 
-use App\Models\MenuItem;
-use App\Models\Country;
 use App\Enums\BusinessService;
+use App\Models\Country;
+use App\Models\MenuItem;
 use App\Models\ServiceDestination;
 use App\Models\User;
-use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\CountrySeeder;
-use Database\Seeders\ServiceDestinationSeeder;
 use Database\Seeders\MenuSeeder;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\ServiceDestinationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,7 +27,7 @@ final class HomepageServiceCardsTest extends TestCase
 
         $html = (string) $this->get(route('home'))->assertOk()->getContent();
 
-        $this->assertSame(2, substr_count($html, 'class="v2-service-card"'));
+        $this->assertSame(2, substr_count($html, 'class="eh-service"'));
         $this->assertStringContainsString('Student fares from Dhaka.', $html);
         $this->assertStringContainsString('Rooms near campus.', $html);
         $this->assertStringNotContainsString('Cheap flights', $html);
@@ -82,8 +82,8 @@ final class HomepageServiceCardsTest extends TestCase
         $this->tile(['label_en' => 'Work visa', 'target' => 'route:work-visa.index', 'sort_order' => 3]);
 
         $html = (string) $this->get(route('home'))->assertOk()->getContent();
-        $this->assertStringContainsString('Diplomas and degrees in Singapore, with Student&#039;s Pass (ICA) guidance.', $html);
-        $this->assertStringContainsString('Hotels, student hostels and shared rooms, confirmed with you before booking.', $html);
+        $this->assertStringContainsString('Diplomas and degrees in Singapore', $html);
+        $this->assertStringContainsString('Hotels, hostels and shared rooms', $html);
 
         $this->actingAs($admin)->get(route('admin.menus.index', ['location' => 'home_tiles']))->assertOk()
             ->assertDontSee('Study in Singapore: No description')

@@ -74,11 +74,10 @@ class SitePolishTest extends TestCase
     {
         $page = (string) $this->get(route('home'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('Study abroad, visas and travel from one team', $page);
-        $this->assertMatchesRegularExpression('/class="v2-services v2-services-(\d)" data-cards="(\d+)"/', $page);
-        preg_match('/class="v2-services v2-services-(\d)" data-cards="(\d+)"/', $page, $grid);
-        $cards = (int) $grid[2];
-        $this->assertSame($cards % 4 === 0 || $cards === 7 ? '4' : '3', $grid[1]);
+        $this->assertStringContainsString('Our <span class="eh-accent">Services</span>', $page);
+        $this->assertMatchesRegularExpression('/class="eh-cards" data-cards="(\d+)" style="--eh-columns: (\d)"/', $page);
+        preg_match('/class="eh-cards" data-cards="(\d+)" style="--eh-columns: (\d)"/', $page, $grid);
+        $this->assertSame($grid[1], $grid[2], 'up to seven cards share one row');
     }
 
     public function test_one_phone_number_gives_the_same_display_call_and_whatsapp_link_everywhere(): void

@@ -21,7 +21,7 @@ final class WebsitePagesTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const TITLE = 'Study in Malaysia, with a team that walks every step with you.';
+    private const TITLE = 'Admission, Student Pass, flight and housing, arranged from Dhaka.';
 
     protected function setUp(): void
     {
@@ -128,7 +128,7 @@ final class WebsitePagesTest extends TestCase
         $this->save('home', ['texts' => $this->text(self::TITLE, '<script>alert(1)</script>Hello <b>you</b>', '')], 'publish');
         $this->get(route('home'))->assertSee('alert(1)Hello you')->assertDontSee('<script>alert(1)', false);
 
-        $this->save('home', ['texts' => $this->text('Call :phone', 'Call us', '')], 'publish')->assertSessionHasErrors('texts.'.md5('Call :phone').'.en');
+        $this->save('home', ['texts' => $this->text(':count countries', 'Many countries', '')], 'publish')->assertSessionHasErrors('texts.'.md5(':count countries').'.en');
     }
 
     public function test_only_people_who_may_manage_content_can_edit_and_see_the_link(): void
