@@ -594,3 +594,14 @@ The new homepage is heavier because it has about 40 photos instead of 10. Hero p
 New: `HomepageSectionsTest` (shown, hidden while empty, feature off, editable in both languages, permission, old saved order, old values kept, WhatsApp button only with a usable number) and a test in `WhyUsAndAccountTypesTest` that Bengali lists keep every letter.
 
 Complete suite: 1304 passed, 0 failed, 11,385 assertions.
+
+# Prompt 7: animations and effects (29 December 2026)
+
+The locked design is unchanged while nothing moves. New on screen: a search icon and saved-items list in the top bar, hearts on tour, place and course cards, on/off switches in the dashboard, and a "Received" stamp after a form is sent.
+
+- Everything is in `public/css/egh-motion.css` and `public/js/egh-motion.js` (together at most 12 KB compressed, checked by `MotionTest`). The page arrival (reveal) and the guard against sending a form twice stay in `egh-sg-nav.js`.
+- Switch: Admin › Website pages › Homepage › "Animations". It covers the whole public site and is on by default. The news ticker keeps its own switch.
+- With reduced motion or the switch off nothing moves and everything still works. Without JavaScript the search icon is a link to the search page, the hearts stay hidden and delete buttons ask with the normal confirmation.
+- Hold to delete covers forms with `_method=DELETE` and `confirm()`. Refunds, payments, invoices and the two-factor reset keep the confirmation.
+- Saved items stay in the visitor's own browser (`localStorage`, key `egh-saved`); nothing is sent to the server.
+- Lighthouse, phone, homepage, run in turns on the same computer (median of 5): performance 82 before and 84 after, layout shift 0 before and after. Single runs vary by about 10 points on this computer.
