@@ -5,7 +5,7 @@
     <x-site.section-heading id="explore-title" :text="__('Explore *Bangladesh*')" />
     <div class="eh-places" style="--eh-columns: {{ min(6, max(3, $places->count())) }}">
         @foreach($places as $place)
-            <a class="eh-tile" href="{{ $place['url'] }}"><picture><source media="(max-width: 760px)" srcset="{{ $place['photo_small'] }}"><img src="{{ $place['photo'] }}" alt="{{ $place['alt'] }}" width="640" height="900" loading="lazy" decoding="async"></picture><h3>{{ $place['name'] }}@if($place['category'])<small>{{ $place['category'] }}</small>@endif</h3></a>
+            <div class="eh-place"><a class="eh-tile" href="{{ $place['url'] }}"><picture><source media="(max-width: 760px)" srcset="{{ $place['photo_small'] }}"><img src="{{ $place['photo'] }}" alt="{{ $place['alt'] }}" width="640" height="900" loading="lazy" decoding="async"></picture><h3>{{ $place['name'] }}@if($place['category'])<small>{{ $place['category'] }}</small>@endif</h3></a><x-site.save-heart type="place" :id="basename(parse_url($place['url'], PHP_URL_PATH))" :name="$place['name']" :url="$place['url']" /></div>
         @endforeach
     </div>
     <div class="eh-explore-links">
