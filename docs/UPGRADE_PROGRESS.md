@@ -593,4 +593,4 @@ The new homepage is heavier because it has about 40 photos instead of 10. Hero p
 
 New: `HomepageSectionsTest` (shown, hidden while empty, feature off, editable in both languages, permission, old saved order, old values kept, WhatsApp button only with a usable number) and a test in `WhyUsAndAccountTypesTest` that Bengali lists keep every letter.
 
-Complete suite: 1302 passed, 0 failed, 11,210 assertions.
+Complete suite: 1304 passed, 0 failed, 11,385 assertions.
