@@ -63,11 +63,7 @@ requires a visible credit, so the website footer names the ones in use
 
 | File | Photographer | Original photo | Where it is used |
 |---|---|---|---|
-| `public/images/polish/plane-climb.webp`, `public/images/polish/plane-right.webp` | ThiagoPM | [PR-OAU Avianca Brasil](https://www.flickr.com/photos/thpm/16991677945) | Homepage: flying plane, contact band, air ticket card |
-| `public/images/polish/study.webp` | Jay Tamboli | [Art books in the White House library](https://www.flickr.com/photos/jaytamboli/3114225003) | Homepage: Study in Malaysia card |
-| `public/images/polish/student-pass.webp` | Nam-ho Park | [Mom's old 60's era Parker 45 fountain pen lives again with new nib.](https://www.flickr.com/photos/namho/7857993164) | Homepage: Student Pass card |
-| `public/images/polish/visa.webp` | Darren Foreman | [3 passport stamps in one day](https://www.flickr.com/photos/dsf/12692000325) | Homepage: visa card |
-| `public/images/polish/housing.webp` | Megan Robertson | [IMG_4518](https://www.flickr.com/photos/megrobertson/8375509472/) | Homepage: housing card |
+| `public/images/polish/plane-climb.webp` | ThiagoPM | [PR-OAU Avianca Brasil](https://www.flickr.com/photos/thpm/16991677945) | Homepage: flying plane |
 
 ## New homepage (December 2026)
 
