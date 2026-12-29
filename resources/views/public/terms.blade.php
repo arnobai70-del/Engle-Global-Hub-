@@ -32,7 +32,7 @@
             <section class="egho-doc-stack">
                 <article class="egho-doc-card">
                     <h2>{{ $termsSection->localized('title') }}</h2>
-                    @foreach(preg_split('/\R{2,}/', trim((string) $termsSection->localized('body'))) as $paragraph)<p>{!! nl2br(e($paragraph)) !!}</p>@endforeach
+                    @foreach(preg_split('/\R{2,}/u', trim((string) $termsSection->localized('body'))) as $paragraph)<p>{!! nl2br(e($paragraph)) !!}</p>@endforeach
                     <p><small>{{ __('Last updated') }}: {{ $termsSection->updated_at->format('j M Y') }}</small></p>
                 </article>
             </section>
