@@ -91,7 +91,7 @@ class TourPackage extends Model
     /** @return list<string> one entry per line of a list field */
     public function points(string $field): array
     {
-        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $this->localized($field)) ?: []), fn (string $line): bool => $line !== ''));
+        return array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $this->localized($field)) ?: []), fn (string $line): bool => $line !== ''));
     }
 
     /** @return list<string> departure dates (Y-m-d) from today on */
