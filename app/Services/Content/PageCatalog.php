@@ -104,7 +104,7 @@ class PageCatalog
     private const SEARCH_VIEWS = ['hotels' => ['hotels/index.blade.php'], 'tours' => ['tours/index.blade.php'], 'visa' => ['visa/index.blade.php']];
 
     /** Extras that can be switched off: page => key => name. */
-    private const OPTIONS = ['home' => ['plane' => 'Flying plane']];
+    private const OPTIONS = ['home' => ['plane' => 'Flying plane', 'animations' => 'Animations']];
 
     private const SEARCH_LABEL = 'Online search page (shown while a provider is connected)';
 

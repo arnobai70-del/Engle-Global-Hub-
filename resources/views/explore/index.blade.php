@@ -77,6 +77,7 @@
                 <div class="v2-explore-grid">
                     @foreach($destinations as $destination)
                         <article class="v2-explore-card">
+                            <x-site.save-heart type="place" :id="$destination->slug" :name="$destination->localized('name')" :url="route('explore-bangladesh.show', $destination->slug)" />
                             <a class="v2-explore-card-media" href="{{ route('explore-bangladesh.show', $destination->slug) }}" tabindex="-1" aria-hidden="true">
                                 @if(! $destination->cover_image_path && ($placePhoto = \App\Services\Content\PagePhotos::place($destination->slug, true)))
                                     <img src="{{ $placePhoto }}" alt="{{ $destination->localized('name') }}" loading="lazy" decoding="async" width="640" height="420">

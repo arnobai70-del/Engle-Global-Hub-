@@ -133,8 +133,10 @@
 })();
 
 /* Duplicate-submission guard: once a POST form is submitted, its submit buttons are
-   disabled and show a "Sending…" label, so a double click cannot send it twice. */
+   disabled and show a "Sending…" label, so a double click cannot send it twice.
+   The pressed button gets [data-sending], which egh-motion.css shows as a progress bar. */
 (function () {
+    var contents = new WeakMap();
     var label = document.body.getAttribute('data-sending-label') || 'Sending…';
     document.addEventListener('submit', function (event) {
         var form = event.target;
@@ -142,11 +144,16 @@
         if (form.dataset.submitted === '1') { event.preventDefault(); return; }
         form.dataset.submitted = '1';
         form.setAttribute('aria-busy', 'true');
+        var pressed = event.submitter || form.querySelector('button[type="submit"], button:not([type])');
         // Wait one tick so the browser has already collected the clicked button's name and value.
         setTimeout(function () {
             form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach(function (button) {
                 button.disabled = true;
-                if (button.tagName === 'BUTTON') { button.dataset.label = button.textContent; button.textContent = label; }
+                if (button.tagName !== 'BUTTON') return;
+                contents.set(button, Array.prototype.slice.call(button.childNodes));
+                button.style.minWidth = button.offsetWidth + 'px';
+                if (button === pressed) button.setAttribute('data-sending', '');
+                button.textContent = label;
             });
         }, 0);
     });
@@ -156,7 +163,10 @@
         document.querySelectorAll('form[data-submitted="1"]').forEach(function (form) {
             form.dataset.submitted = ''; form.removeAttribute('aria-busy');
             form.querySelectorAll('button[disabled], input[type="submit"][disabled]').forEach(function (button) {
-                button.disabled = false; if (button.dataset.label) button.textContent = button.dataset.label;
+                button.disabled = false;
+                button.removeAttribute('data-sending');
+                button.style.minWidth = '';
+                if (contents.has(button)) button.replaceChildren.apply(button, contents.get(button));
             });
         });
     });
@@ -198,11 +208,13 @@
 
 /* Scroll reveal (progressive enhancement): content is never hidden while waiting. Blocks that
    start below the screen are marked [data-reveal]; when the browser reports one is about to
-   enter (30% before it is visible) it plays a short fade-up animation. If the observer never
-   fires, nothing changes and the content simply stays visible. Off with reduced motion and when printing. */
+   enter it plays a short fade-up animation, one card after another. If the observer never fires,
+   nothing changes and the content simply stays visible. Off with reduced motion, when printing and
+   when "Animations" is switched off (Admin › Website pages › Homepage). */
 (function () {
     if (!('IntersectionObserver' in window) || typeof WeakSet !== 'function') return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (document.body.getAttribute('data-motion') === 'off') return;
     var selector = [
         '.v2-section .v2-head', '.v2-section .v2-head-center', '.v2-services > *', '.v2-timeline > li',
         '.v2-costs > *', '.v2-guides > *', '.v2-facts > *', '.v2-fact-tiles > *', '.v2-team > *', '.v2-stories > *',
@@ -210,8 +222,13 @@
         '.v2-directory > *', '.v2-course', '.v2-contact-card', '.v2-section .v2-card', '.v2-living > *',
         '.sg-section .sg-card', '.sg-steps > *', '.sg-tiles > *'
     ].join(',');
+    // Homepage sections and photo cards start closer to the screen, so that visitors see them rise.
+    var closer = [
+        '.v2-explore-card', '.eh-article-card', '.eh-heading', '.eh-cards > *', '.eh-visas > *', '.eh-why', '.eh-travel > *', '.eh-steps > *', '.eh-track',
+        '.eh-places > *', '.eh-business > *', '.eh-articles > *', '.eh-team > *', '.eh-panel'
+    ].join(',');
     var seen = new WeakSet();
-    var observer = new IntersectionObserver(function (entries) {
+    var reveal = function (entries, observer) {
         entries.forEach(function (entry) {
             var element = entry.target;
             if (!seen.has(element)) {
@@ -227,7 +244,7 @@
             if (!entry.isIntersecting) return;
             observer.unobserve(element);
             var position = element.parentElement ? Array.prototype.indexOf.call(element.parentElement.children, element) : 0;
-            element.style.setProperty('--egh-reveal-delay', (Math.min(position, 3) * 0.05) + 's');
+            element.style.setProperty('--egh-reveal-delay', (Math.min(position, 6) * 0.06) + 's');
             element.classList.add('egh-reveal-in');
             var finish = function () {
                 element.classList.remove('egh-reveal-in');
@@ -238,10 +255,11 @@
             // Safety net: if the animation never ends (paused tab, print), drop it after 1.5s.
             window.setTimeout(finish, 1500);
         });
-    }, { rootMargin: '0px 0px 30% 0px', threshold: 0 });
-    document.querySelectorAll(selector).forEach(function (element) {
-        if (!element.parentElement || !element.parentElement.closest('[data-reveal]')) observer.observe(element);
-    });
+    };
+    var early = new IntersectionObserver(reveal, { rootMargin: '0px 0px 30% 0px', threshold: 0 });
+    var late = new IntersectionObserver(reveal, { rootMargin: '0px 0px 40px 0px', threshold: 0 });
+    document.querySelectorAll(selector).forEach(function (element) { early.observe(element); });
+    document.querySelectorAll(closer).forEach(function (element) { late.observe(element); });
 })();
 
 /* Cost calculator (Study in Malaysia): live yearly total in MYR and Taka from the amounts

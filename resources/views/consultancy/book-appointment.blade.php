@@ -19,6 +19,7 @@
                 <div class="v2-success v2-book-done" role="status" data-lead-success>
                     <strong>{{ __('Your consultation is booked for :when.', ['when' => $booking['when']]) }}</strong>
                     <p>{{ __('We sent the details to :email. Your reference is :reference.', ['email' => $booking['email'], 'reference' => $booking['reference']]) }}</p>
+                    <span class="eh-stamp" aria-hidden="true">{{ __('Received') }}</span>
                 </div>
             @endif
 

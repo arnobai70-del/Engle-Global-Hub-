@@ -42,6 +42,7 @@
                 <div class="v2-explore-grid">
                     @foreach($packages as $package)
                         <article class="v2-explore-card">
+                            <x-site.save-heart type="tour" :id="$package->slug" :name="$package->localized('title')" :url="route('tour-packages.show', $package->slug)" />
                             <a class="v2-explore-card-media" href="{{ route('tour-packages.show', $package->slug) }}" tabindex="-1" aria-hidden="true">
                                 @if($package->coverUrl())<img src="{{ $package->coverUrl() }}" alt="{{ $package->cover_image_alt ?: $package->localized('title') }}" loading="lazy" decoding="async" width="640" height="400">@else<span class="v2-explore-card-placeholder"></span>@endif
                             </a>

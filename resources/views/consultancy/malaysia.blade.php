@@ -73,9 +73,10 @@
                 <div class="v2-courses">
                     @foreach($courses as $course)
                         <article class="v2-course" data-course-level="{{ $course->study_level }}">
-                            <div class="v2-course-top">
+                            <div class="v2-course-top" id="course-{{ $course->id }}">
                                 @if($course->study_level)<span class="v2-pill v2-pill-level">{{ __($levels[$course->study_level] ?? $course->study_level) }}</span>@endif
                                 @if($course->intakes->first())<small>{{ __('Next intake: :month', ['month' => $course->intakes->first()->starts_on->translatedFormat('M Y')]) }}</small>@endif
+                                <x-site.save-heart type="course" :id="$course->id" :name="$course->name" :url="route('consultancy.malaysia').'#course-'.$course->id" />
                             </div>
                             <h3>{{ $course->name }}</h3>
                             <p>{{ $course->institution?->name }}@if($course->duration_months) · {{ trans_choice(':count month|:count months', $course->duration_months, ['count' => $course->duration_months]) }}@endif</p>
