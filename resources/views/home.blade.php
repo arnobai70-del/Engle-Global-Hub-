@@ -8,7 +8,7 @@
 @section('og_description', data_get($homeContent, 'seo.og_description'))
 @section('og_image', data_get($homeContent, 'seo.og_image'))
 @section('twitter_card', data_get($homeContent, 'seo.twitter_card', 'summary_large_image'))
-@section('body_class', 'sg-home-body sg-body-v2 eh-body')
+@section('body_class', 'sg-home-body sg-body-v2')
 
 @php
     $settings = data_get($homeContent, 'settings', []);

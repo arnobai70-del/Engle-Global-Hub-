@@ -17,8 +17,6 @@
         $currentLocale=app()->getLocale();
         $routeName=(string) request()->route()?->getName();
         $leanPage=request()->routeIs('home','consultancy.malaysia','consultancy.singapore','consultancy.malaysia.guides.index','consultancy.guides.index','about','why-us','support','services.show','explore-bangladesh.index','explore-bangladesh.show','tour-packages.index','tour-packages.show','admin.tour-packages.preview','consultancy.malaysia.eligibility','consultancy.malaysia.courses','consultancy.malaysia.cost-calculator','appointments.book');
-        // The approved white and navy look. The homepage has it first; the other pages follow.
-        $newLook=request()->routeIs('home');
         $flightsUrl=auth()->check()?(auth()->user()->can('flights.search')?route('flights.index'):route('dashboard')):route('login');
         $phoneHref=app(\App\Services\SiteFacts::class)->telUrl();
     @endphp
@@ -36,16 +34,10 @@
     @endif
     @stack('head')
     <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    @if(! $newLook)<link rel="preload" href="{{ asset('fonts/poppins-700-latin.woff2') }}" as="font" type="font/woff2" crossorigin>@endif
     <link rel="stylesheet" href="{{ $themeCss('css/egh-sg.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-v2.css') }}">
-    @if($newLook)
     <link rel="stylesheet" href="{{ $themeCss('css/egh-site-v3.css') }}">
-    <link rel="stylesheet" href="{{ $themeCss('css/egh-home-v3.css') }}">
-    @else
-    <link rel="stylesheet" href="{{ $themeCss('css/egh-polish.css') }}">
-    <link rel="stylesheet" href="{{ $themeCss('css/egh-pages.css') }}">
-    @endif
+    <link rel="stylesheet" href="{{ $themeCss(request()->routeIs('home')?'css/egh-home-v3.css':'css/egh-pages.css') }}">
     @include('partials.analytics.meta-pixel-head')
     {{-- Travelpayouts Drive: provider-supplied tag, production only (config services.travelpayouts.drive_script).
          Added after the page has loaded and isolated, so a failure in it can never break the site's own scripts. --}}
@@ -64,7 +56,7 @@
     </script>
     @endif
 </head>
-<body class="site-body sg-body @yield('body_class')" data-route="{{ $routeName }}" data-sending-label="{{ __('Sending…') }}">
+<body class="site-body sg-body eh-body @yield('body_class')" data-route="{{ $routeName }}" data-sending-label="{{ __('Sending…') }}">
 @include('partials.analytics.meta-pixel-noscript')
 <a href="#main-content" class="site-skip-link">{{ __('Skip to content') }}</a>
 @php
