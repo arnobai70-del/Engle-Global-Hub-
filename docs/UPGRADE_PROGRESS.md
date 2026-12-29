@@ -533,12 +533,13 @@ Not tested live: real phones and the live server.
 
 # Prompt 5: the locked homepage (29 December 2026)
 
-It replaces the look of prompt 4 (aircraft windows, boarding pass form, moving route) on the homepage. The other public pages follow after the owner has approved the homepage.
+It replaces the look of prompt 4 (aircraft windows, boarding pass form, moving route) on the homepage and, after the owner approved it, on every other public page. The admin panel keeps its own look.
 
 ## Where things are
 
 - `resources/views/home.blade.php` prepares the data; each section is one file in `resources/views/home/`.
-- `public/css/egh-site-v3.css` has the shared parts (colours, header, footer, buttons, headings); `public/css/egh-home-v3.css` has the homepage sections. Both work only on pages whose body has the class `eh-body`.
+- `public/css/egh-site-v3.css` has the shared parts (colours, header, footer, buttons, headings); `public/css/egh-home-v3.css` has the homepage sections; `public/css/egh-pages.css` has every other page. They work on pages whose body has the class `eh-body`, which all public, sign-in and error pages have.
+- `resources/views/components/site/page-hero.blade.php` is the light top band of the other pages, with a real photo on the right.
 - `HomepageSections` reads study countries, places and articles. `RetiredPageContent` lists saved texts, photos and links that the new design no longer shows.
 
 ## Where staff change each section
@@ -557,6 +558,14 @@ Texts, button links, photos, the order and show or hide of every section: **Webs
 | Common Questions | Website content > FAQ: the first 5 |
 | Our numbers, yearly costs, trade licence, Google rating, map | Business facts |
 | Partners, success stories, team | Shown only with a logo, a published story or a team photo |
+
+## The other public pages
+
+- Same colours, headings, buttons, cards and form fields as the homepage. Texts, routes, forms and rules are unchanged.
+- Legal, error, sign-in and account pages stay calm, without a large photo. The student and partner portals only got the matching buttons and cards.
+- The hero of the homepage has its WhatsApp button again. It shows only when the phone number in the dashboard is usable.
+- Removed because nothing uses them any more: `egh-polish.css`, two Poppins fonts and five photos in `public/images/polish`.
+- Fixed on the way: lists and paragraphs written in Bengali lost the letter অ, because the line split worked on bytes. It now works on letters.
 
 ## Homepage size and time
 
@@ -580,7 +589,8 @@ The new homepage is heavier because it has about 40 photos instead of 10. Hero p
 | `SeoAndPerformanceTest`, `SiteImagesTest` | New hero photos; the size and credit check now also covers `images/home` and `images/study` |
 | `SitePhotosTest` | Photos are `<img>` instead of a background. The plane credit follows the plane (on, off, replaced). A service card shows an uploaded photo or its icon |
 | `WebsitePagesTest`, `HomepageContentManagementTest` | They used old homepage sentences as examples; now they use texts of the new page |
+| `StudyDestinationTest` | The hero photo is a real `<img>` with alt text again, no longer a background with a label |
 
-New: `HomepageSectionsTest` (shown, hidden while empty, feature off, editable in both languages, permission, old saved order, old values kept).
+New: `HomepageSectionsTest` (shown, hidden while empty, feature off, editable in both languages, permission, old saved order, old values kept, WhatsApp button only with a usable number) and a test in `WhyUsAndAccountTypesTest` that Bengali lists keep every letter.
 
 Complete suite: 1302 passed, 0 failed, 11,210 assertions.
