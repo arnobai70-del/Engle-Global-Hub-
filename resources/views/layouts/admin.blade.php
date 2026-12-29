@@ -184,6 +184,7 @@
 
     @stack('head')
     <link rel="stylesheet" href="{{ $themeCss('css/egh-sg-admin.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss('css/egh-motion.css') }}">
 </head>
 
 @php
@@ -432,6 +433,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <script src="{{ $themeCss('js/egh-admin.js') }}" defer></script>
+<script src="{{ $themeCss('js/egh-motion.js') }}" data-hold="{{ __('Hold to delete') }}" defer></script>
 @yield('scripts')
 
 </body>

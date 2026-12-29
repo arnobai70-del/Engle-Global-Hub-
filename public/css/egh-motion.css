@@ -1,0 +1,164 @@
+/* Animations (site and admin). At rest a page looks the same without this file. Admin > Website pages > Homepage > "Animations" sets data-motion. */
+body {
+    --mo-press: .16s;
+    --mo-hover: .22s;
+    --mo-move: .26s;
+    --mo-enter: .45s;
+    --mo-ease: cubic-bezier(.2, .7, .2, 1);
+    --mo-settle: cubic-bezier(.34, 1.45, .5, 1);
+}
+
+/* Switched off; the news ticker has its own switch. */
+body[data-motion="off"] :not(.egho-news-ticker-track), body[data-motion="off"] ::before, body[data-motion="off"] ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+body[data-motion="off"] :is(a, article, div):hover { translate: none !important; }
+
+/* 1. Admin switches */
+.admin-body :is(.feature-control-toggle, .feature-control-check, .admin-sections .admin-check, [data-ticker-settings] .stu-check) input[type="checkbox"],
+.admin-body input[type="checkbox"]:is([name="sms"], [name="whatsapp"], [name^="options["]) {
+    appearance: none; position: relative; flex: none; box-sizing: border-box; width: 42px !important; height: 24px !important; min-height: 0 !important; margin: 0; padding: 0 !important; vertical-align: middle;
+    border: 0; border-radius: 12px; background: #8492A6; cursor: pointer; transition: background-color var(--mo-hover) ease;
+}
+.admin-body :is(.feature-control-toggle, .feature-control-check, .admin-sections .admin-check, [data-ticker-settings] .stu-check) input[type="checkbox"]::before,
+.admin-body input[type="checkbox"]:is([name="sms"], [name="whatsapp"], [name^="options["])::before {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9px; background: #fff; box-shadow: 0 1px 3px rgba(10, 33, 69, .35); transition: translate var(--mo-hover) var(--mo-settle);
+}
+.admin-body :is(.feature-control-toggle, .feature-control-check, .admin-sections .admin-check, [data-ticker-settings] .stu-check) input[type="checkbox"]:checked,
+.admin-body input[type="checkbox"]:is([name="sms"], [name="whatsapp"], [name^="options["]):checked { background: #1F7A45; }
+.admin-body input[type="checkbox"]:checked::before { translate: 18px 0; }
+.admin-body input[type="checkbox"].mo-flip::before { animation: mo-squash var(--mo-hover) ease-in-out; }
+@keyframes mo-squash { 45% { scale: 1.42 .84; } }
+@media (forced-colors: active) { .admin-body input[type="checkbox"] { appearance: auto !important; } .admin-body input[type="checkbox"]::before { display: none; } }
+
+/* 2. Hold to delete */
+.mo-hold { position: relative; isolation: isolate; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mo-hold::before { content: ""; position: absolute; z-index: -1; inset: 0; background: rgba(196, 32, 46, .24); transform-origin: 0 50%; scale: 0 1; transition: scale var(--mo-hover) ease-out; }
+.mo-hold.is-holding::before { scale: 1 1; transition: scale .9s linear; }
+.mo-hint { position: fixed; z-index: 3000; padding: 7px 12px; border-radius: 7px; background: #0A2145; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.3; pointer-events: none; }
+.mo-hint:empty { display: none; }
+
+/* 4. Tab pill */
+[data-course-filter], [data-booking-days], .v2-explore-filter { position: relative; }
+.mo-pill { position: absolute; top: 0; left: 0; z-index: 0; background: var(--brand-navy); pointer-events: none; }
+.mo-gliding > :not(.mo-pill) { position: relative; z-index: 1; background: transparent !important; transition: color var(--mo-press) ease; }
+.mo-gliding > .mo-to { color: #fff !important; }
+.mo-gliding > .mo-from { color: var(--brand-navy) !important; }
+
+/* 5. Skeletons */
+.mo-host { position: relative; }
+.mo-bone { position: absolute; z-index: 1; overflow: hidden; background: #E1E8F1; pointer-events: none; }
+.mo-loading { pointer-events: none; }
+.mo-loading > * { position: relative; overflow: hidden; }
+.mo-loading > * > * { visibility: hidden; }
+.mo-loading > *::before { content: ""; position: absolute; inset: 0; background:
+    linear-gradient(#E1E8F1, #E1E8F1) 0 0 / 100% 46% no-repeat, linear-gradient(#E1E8F1, #E1E8F1) 20px 58% / 60% 20px no-repeat,
+    linear-gradient(#EAEFF6, #EAEFF6) 20px 73% / 82% 13px no-repeat, linear-gradient(#EAEFF6, #EAEFF6) 20px 85% / 44% 13px no-repeat, #fff; }
+.mo-loading > .v2-course::before { background:
+    linear-gradient(#E1E8F1, #E1E8F1) 22px 16% / 30% 20px no-repeat, linear-gradient(#E1E8F1, #E1E8F1) 22px 44% / 68% 20px no-repeat, linear-gradient(#EAEFF6, #EAEFF6) 22px 82% / 48% 14px no-repeat, #fff; }
+.mo-bone::after, .mo-loading > *::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .65) 50%, transparent 70%); translate: -100% 0; }
+
+/* 6. Pressed button while sending */
+button[data-sending] { position: relative; isolation: isolate; overflow: hidden; }
+button[data-sending]::before { content: ""; position: absolute; z-index: -1; inset: 0; background: currentColor; opacity: .26; transform-origin: 0 50%; scale: 0 1; }
+
+/* 8, 10. Top bar: search and saved list */
+.eh-body .sg-topbar-inner { position: relative; }
+.sg-topbar-tools { display: inline-flex; align-items: center; gap: 4px; }
+.eh-search { display: flex; margin: 0; }
+.eh-body .sg-topbar .eh-search-open { position: relative; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; margin-right: -13px; }
+.eh-search input { position: absolute; z-index: 2; top: 1px; right: -13px; box-sizing: border-box; width: min(340px, 100% + 26px); height: 44px; padding: 0 50px 0 16px; border: 0; border-radius: 7px; background: #fff; color: var(--eh-navy); font: 500 16px/1.2 var(--sg-body); }
+.eh-search input::placeholder { color: var(--eh-muted); opacity: 1; }
+.eh-search input::-webkit-search-cancel-button { display: none; }
+.eh-search input[hidden] { display: none; }
+.eh-body .sg-topbar .eh-search.is-open .eh-search-open { color: var(--eh-navy); }
+.eh-body .eh-saved > summary { position: relative; display: grid; place-items: center; justify-content: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 7px; background: none; color: #fff; cursor: pointer; list-style: none; }
+.eh-saved > summary::after { display: none; }
+.eh-saved > summary svg { fill: #E5394A; stroke: #fff; }
+.eh-body .eh-saved [data-saved-count] { position: absolute; top: 4px; right: 1px; min-width: 17px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--eh-navy); font-size: 11.5px; font-weight: 700; line-height: 17px; text-align: center; }
+.eh-body .eh-saved .sg-dd-menu { position: absolute; top: calc(100% + 3px); right: 0; left: auto; display: block; width: min(330px, 100vw - 40px); max-height: min(60vh, 420px); padding: 14px 8px 8px; overflow-y: auto; border: 1px solid var(--eh-line); border-radius: 11px; background: #fff; box-shadow: var(--eh-shadow); }
+.eh-body .eh-saved p { margin: 0 10px 6px; color: var(--eh-navy); font-weight: 700; }
+.eh-saved ul { margin: 0; padding: 0; list-style: none; }
+.eh-saved li { display: flex; align-items: center; gap: 2px; }
+.eh-body .sg-topbar .eh-saved li a { display: flex; flex: 1; align-items: center; justify-content: flex-start; min-width: 0; min-height: 44px; padding: 6px 10px; color: var(--eh-navy); font-weight: 550; line-height: 1.3; overflow-wrap: anywhere; }
+.eh-body .eh-saved li button { display: grid; flex: none; place-items: center; width: 44px; min-height: 44px; padding: 0; color: var(--eh-muted); }
+@media (max-width: 1179px) { .eh-body .eh-saved .sg-dd-menu { position: absolute; } }
+@media (max-width: 760px) {
+    .sg-topbar-tools { gap: 0; }
+    .eh-body .eh-saved .sg-dd-menu { right: -44px; }
+}
+@media (max-width: 440px) { .eh-body .sg-topbar-inner:has(.eh-saved:not([hidden])) { gap: 0; } .eh-body .sg-topbar-inner:has(.eh-saved:not([hidden])) .sg-topbar-phone svg { display: none; } .eh-body .sg-topbar-inner:has(.eh-saved:not([hidden])) .sg-topbar-phone { font-size: 13px; } }
+
+/* 10. Heart on a card */
+.eh-place, .v2-explore-card { position: relative; }
+.eh-heart { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--eh-navy); cursor: pointer; }
+.eh-heart[hidden] { display: none; }
+.eh-heart::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(10, 33, 69, .2); }
+.eh-heart svg, .eh-heart-fill { grid-area: 1 / 1; position: relative; width: 24px; height: 24px; }
+.eh-heart svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; }
+.eh-heart[aria-pressed="true"] svg { color: var(--eh-red); }
+.eh-heart-fill { overflow: hidden; clip-path: path("M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"); }
+.eh-heart-fill::before { content: ""; position: absolute; top: -5px; left: 0; width: 72px; height: 32px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 32'%3E%3Cpath fill='%23C4202E' d='M0 4q6-6 12 0t12 0 12 0 12 0 12 0 12 0v28H0z'/%3E%3C/svg%3E"); translate: -48px 29px; transition: translate .5s var(--mo-ease); }
+.eh-heart[aria-pressed="true"] .eh-heart-fill::before { translate: 0 0; }
+:is(.eh-place, .v2-explore-card) > .eh-heart { position: absolute; z-index: 2; top: 7px; right: 7px; }
+.v2-course-top > .eh-heart { margin: -12px -12px -12px -4px; }
+.v2-course-top > .eh-heart::before { display: none; }
+.v2-course-top > small { margin-left: auto; }
+@media (max-width: 440px) { .v2-course-top:has(> .eh-heart) { gap: 3px; } .v2-course-top > .eh-heart { margin: -12px -16px -12px -8px; } }
+
+/* 13, 14. Route between the steps, ticks on the phone */
+.mo-air { position: relative; }
+.mo-air-plane { position: absolute; top: 0; left: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; fill: var(--eh-navy); stroke: #fff; stroke-width: 1; opacity: 0; transition: opacity .3s ease; }
+.mo-air .eh-steps li:not(:last-child)::after { clip-path: inset(-3px calc(100% - var(--mo-p, 0) * 100%) -3px 0); }
+@media (max-width: 1100px) { .mo-air .eh-steps li:not(:last-child)::after { clip-path: inset(0 -3px calc(100% - var(--mo-p, 0) * 100%) -3px); } }
+.mo-wait svg { opacity: 0; }
+
+/* 16. Stamp */
+.v2-success:has(> .eh-stamp) { overflow: clip; overflow-clip-margin: 18px; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
+.v2-success > .eh-stamp { grid-column: 2; grid-row: 1 / span 4; align-self: center; display: grid; place-items: center; box-sizing: border-box; width: 82px; height: 82px; border: 2.5px solid #1F7A45; border-radius: 50%; outline: 1.5px solid #1F7A45; outline-offset: -8px; color: #186338; font: 800 13px/1.15 var(--sg-heading); text-align: center; rotate: -12deg; }
+.v2-success > :not(.eh-stamp) { grid-column: 1; }
+
+/* What moves by itself */
+@media (prefers-reduced-motion: no-preference) {
+    /* 5 */
+    .mo-bone::after, .mo-loading > *::after { animation: mo-shimmer 1.3s linear infinite; }
+    /* 6: never full */
+    button[data-sending]::before { animation: mo-progress 14s linear both; }
+    /* 7 */
+    @media (min-width: 1180px) {
+        .eh-body .sg-header:not(.sg-nav-collapsed) .sg-dd > .sg-dd-menu { transform-origin: var(--mo-from, 24px) 0; animation: mo-menu .19s var(--mo-ease); }
+    }
+    .eh-body .eh-saved .sg-dd-menu { transform-origin: var(--mo-from, 100%) 0; animation: mo-menu .19s var(--mo-ease); }
+    /* 9 */
+    :is(.eh-cards, .eh-travel, .eh-places, .v2-explore-grid) { perspective: 1100px; }
+    /* 12 */
+    .eh-hero-plane { animation: mo-takeoff 1.2s cubic-bezier(.16, .7, .3, 1) both; }
+    /* 14 */
+    .mo-play svg { animation: mo-tick .35s var(--mo-settle) calc(.25s + var(--mo-i) * .28s) both; }
+    .mo-play span:nth-of-type(3) svg { animation: mo-tick .35s var(--mo-settle) .81s both, mo-pulse .55s ease-in-out 1.5s 2; }
+    /* 16 */
+    .v2-success > .eh-stamp { animation: mo-stamp .34s cubic-bezier(.5, 0, .8, .6) .3s both; }
+    /* 17 */
+    @supports (interpolate-size: allow-keywords) {
+        .eh-body :is(.eh-questions, .sg-faq) details { interpolate-size: allow-keywords; }
+        .eh-body :is(.eh-questions, .sg-faq) details::details-content { height: 0; overflow: clip; overflow-clip-margin: 4px; transition: height var(--mo-move) var(--mo-ease), content-visibility var(--mo-move) allow-discrete; }
+        .eh-body :is(.eh-questions, .sg-faq) details[open]::details-content { height: auto; }
+    }
+    /* 18: switched on in layouts/site */
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+}
+/* Photo zoom; the clip keeps the edge in place. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(.eh-country-photo, .v2-explore-card-media, .eh-business-card) { overflow: hidden; }
+    :is(.eh-country-photo, .eh-tile, .eh-business-card, .v2-explore-card-media) img { transition: scale .3s ease; }
+    :is(.eh-article, .eh-article-card, .eh-visa) > img { clip-path: inset(0 round var(--mo-round, 0px)); transition: scale .3s ease, clip-path .3s ease; }
+    .eh-article > img { --mo-round: 11px; }
+    body:not([data-motion="off"]) :is(.eh-country, .eh-tile, .eh-business-card, .v2-explore-card):hover :is(.eh-country-photo img, picture img, .v2-explore-card-media img, .eh-business-card > img) { scale: 1.04; }
+    body:not([data-motion="off"]) :is(.eh-article, .eh-article-card, .eh-visa):hover > img { scale: 1.04; clip-path: inset(1.923% round var(--mo-round, 0px)); }
+}
+@keyframes mo-shimmer { to { translate: 100% 0; } }
+@keyframes mo-progress { 0% { scale: 0 1; } 4% { scale: .38 1; } 14% { scale: .62 1; } 45% { scale: .82 1; } 100% { scale: .93 1; } }
+@keyframes mo-menu { from { opacity: 0; scale: .9; } }
+@keyframes mo-takeoff { from { opacity: 0; translate: -300px 210px; rotate: 9deg; } 35% { opacity: 1; } }
+@keyframes mo-tick { from { opacity: 0; scale: .3; } }
+@keyframes mo-pulse { 50% { scale: 1.45; } }
+@keyframes mo-stamp { from { opacity: 0; scale: 2.3; rotate: -32deg; } }
+@media print { .mo-air .eh-steps li::after { clip-path: none !important; } .mo-wait svg { opacity: 1 !important; } .eh-heart, .mo-hint, .mo-air-plane { display: none !important; } }

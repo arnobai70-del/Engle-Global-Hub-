@@ -19,6 +19,8 @@
         $leanPage=request()->routeIs('home','consultancy.malaysia','consultancy.singapore','consultancy.malaysia.guides.index','consultancy.guides.index','about','why-us','support','services.show','explore-bangladesh.index','explore-bangladesh.show','tour-packages.index','tour-packages.show','admin.tour-packages.preview','consultancy.malaysia.eligibility','consultancy.malaysia.courses','consultancy.malaysia.cost-calculator','appointments.book');
         $flightsUrl=auth()->check()?(auth()->user()->can('flights.search')?route('flights.index'):route('dashboard')):route('login');
         $phoneHref=app(\App\Services\SiteFacts::class)->telUrl();
+        // "Animations" can be switched off for the whole website in Admin › Website pages › Homepage.
+        $motionOn=app(\App\Services\Content\PageState::class)->isOn('home.animations');
     @endphp
     <title>{{ $fullTitle }}</title><meta name="description" content="{{ $pageDescription }}"><meta name="robots" content="{{ $robots }}"><link rel="canonical" href="{{ $canonical }}">@if($hreflangBase)<link rel="alternate" hreflang="en" href="{{ $hreflangBase }}"><link rel="alternate" hreflang="bn" href="{{ $hreflangBase }}?lang=bn"><link rel="alternate" hreflang="x-default" href="{{ $hreflangBase }}">@endif
     <meta property="og:type" content="website"><meta property="og:site_name" content="{{ $siteName }}"><meta property="og:title" content="{{ $ogTitle ?: $fullTitle }}"><meta property="og:description" content="{{ $ogDescription ?: $pageDescription }}"><meta property="og:url" content="{{ $canonical }}">@if($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
@@ -38,6 +40,8 @@
     <link rel="stylesheet" href="{{ $themeCss('css/egh-v2.css') }}">
     <link rel="stylesheet" href="{{ $themeCss('css/egh-site-v3.css') }}">
     <link rel="stylesheet" href="{{ $themeCss(request()->routeIs('home')?'css/egh-home-v3.css':'css/egh-pages.css') }}">
+    <link rel="stylesheet" href="{{ $themeCss('css/egh-motion.css') }}">
+    @if($motionOn)<style>@media (prefers-reduced-motion: no-preference) { @@view-transition { navigation: auto; } }</style>@endif
     @include('partials.analytics.meta-pixel-head')
     {{-- Travelpayouts Drive: provider-supplied tag, production only (config services.travelpayouts.drive_script).
          Added after the page has loaded and isolated, so a failure in it can never break the site's own scripts. --}}
@@ -56,7 +60,7 @@
     </script>
     @endif
 </head>
-<body class="site-body sg-body eh-body @yield('body_class')" data-route="{{ $routeName }}" data-sending-label="{{ __('Sending…') }}">
+<body class="site-body sg-body eh-body @yield('body_class')" data-motion="{{ $motionOn ? 'on' : 'off' }}" data-route="{{ $routeName }}" data-sending-label="{{ __('Sending…') }}">
 @include('partials.analytics.meta-pixel-noscript')
 <a href="#main-content" class="site-skip-link">{{ __('Skip to content') }}</a>
 @php
@@ -77,10 +81,21 @@
             <div class="sg-topbar-contact">
                 @if($phoneHref)<a class="sg-topbar-phone" href="{{ $phoneHref }}"><x-site.line-icon name="phone" size="18" />{{ data_get($siteContact,'phone') }}</a>@endif
                 @if(data_get($siteContact,'email'))<a class="sg-topbar-mail" href="mailto:{{ data_get($siteContact,'email') }}"><x-site.line-icon name="mail" size="18" />{{ data_get($siteContact,'email') }}</a>@endif
+                <span class="sg-topbar-tools">
                 <span class="sg-locale" aria-label="{{ __('Language') }}">
                     <a class="egho-switch" href="{{ request()->fullUrlWithQuery(['lang'=>'en']) }}" hreflang="en" lang="en" {!! $currentLocale==='en'?'aria-current="true" ':'' !!}data-locale-switch>EN</a>
                     <span aria-hidden="true">|</span>
                     <a class="egho-switch" href="{{ request()->fullUrlWithQuery(['lang'=>'bn']) }}" hreflang="bn" lang="bn" {!! $currentLocale==='bn'?'aria-current="true" ':'' !!}data-locale-switch>বাংলা</a>
+                </span>
+                {{-- Saved tours, places and courses: kept only in the visitor's browser, hidden while empty (egh-motion.js). --}}
+                <details class="sg-dd eh-saved" data-saved data-remove="{{ __('Remove :name') }}" hidden>
+                    <summary aria-label="{{ __('Saved items') }}"><x-site.line-icon name="heart" size="22" /><span data-saved-count></span></summary>
+                    <div class="sg-dd-menu"><p>{{ __('Saved items') }}</p><ul></ul></div>
+                </details>
+                <form class="eh-search" method="GET" action="{{ route('search') }}" role="search">
+                    <input type="search" name="q" minlength="2" maxlength="100" required placeholder="{{ __('Search') }}" aria-label="{{ __('Search') }}" hidden>
+                    <a class="eh-search-open" href="{{ route('search') }}" aria-label="{{ __('Search') }}"><x-site.line-icon name="search" size="20" /></a>
+                </form>
                 </span>
             </div>
         </div>
@@ -224,6 +239,7 @@
     </div>
 </footer>
 <script src="{{ $themeCss('js/egh-sg-nav.js') }}" defer></script>
+<script src="{{ $themeCss('js/egh-motion.js') }}" data-hold="{{ __('Hold to delete') }}" defer></script>
 <x-site.whatsapp-float />
 <x-site.mobile-bar />
 <x-site.edit-bar :data="\Illuminate\Support\Arr::where(get_defined_vars(), static fn (mixed $value): bool => $value instanceof \Illuminate\Database\Eloquent\Model)" />
