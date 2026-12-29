@@ -9,13 +9,15 @@
         @if($entries->isEmpty())
             <section class="egho-contact-card"><p>{{ __('Nothing has been published here yet. Please check back soon or contact our team.') }}</p></section>
         @else
-            <div class="egho-contact-grid">
+            <div class="eh-article-list">
                 @foreach($entries as $entry)
-                    <article class="egho-contact-card">
-                        @if($entry->cover)<img src="{{ $entry->cover->url() }}" alt="{{ $entry->cover->alt_text }}" loading="lazy" @if($entry->cover->width) width="{{ $entry->cover->width }}" height="{{ $entry->cover->height }}" @endif style="width:100%;height:auto;border-radius:12px">@endif
-                        <h2><a href="{{ $entry->publicUrl() }}">{{ $entry->localized('title') }}</a></h2>
-                        @if($entry->category || $entry->location)<p class="egho-eyebrow">{{ mb_strtoupper(trim($entry->category.' '.($entry->location ? '· '.$entry->location : ''), ' ·')) }}</p>@endif
-                        <p>{{ $entry->localized('summary') }}</p>
+                    <article class="eh-article-card">
+                        @if($entry->cover)<img src="{{ $entry->cover->url() }}" alt="{{ $entry->cover->alt_text }}" loading="lazy" decoding="async" @if($entry->cover->width) width="{{ $entry->cover->width }}" height="{{ $entry->cover->height }}" @endif>@endif
+                        <div>
+                            <h2><a href="{{ $entry->publicUrl() }}">{{ $entry->localized('title') }}</a></h2>
+                            @if($entry->category || $entry->location)<p class="egho-eyebrow">{{ implode(' · ', array_filter([$entry->category, $entry->location])) }}</p>@endif
+                            <p>{{ $entry->localized('summary') }}</p>
+                        </div>
                     </article>
                 @endforeach
             </div>

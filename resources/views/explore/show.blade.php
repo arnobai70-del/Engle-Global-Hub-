@@ -8,7 +8,7 @@
     $cover = $destination->cover_image_path ? $storage->url($destination->cover_image_path) : null;
     $facts = app(\App\Services\SiteFacts::class);
     $tripWhatsapp = $facts->whatsappUrl('Hello Eagle Global Hub, I am planning a trip to Bangladesh ('.$destination->name.') and would like help with ...');
-    $paragraphs = static fn (?string $text): array => $text !== null && trim($text) !== '' ? (preg_split('/\R{2,}/', trim($text)) ?: []) : [];
+    $paragraphs = static fn (?string $text): array => $text !== null && trim($text) !== '' ? (preg_split('/\R{2,}/u', trim($text)) ?: []) : [];
     $mapUrl = $destination->hasCoordinates() ? 'https://www.openstreetmap.org/?mlat='.$destination->latitude.'&mlon='.$destination->longitude.'#map=12/'.$destination->latitude.'/'.$destination->longitude : null;
     $mapEmbed = $destination->hasCoordinates()
         ? 'https://www.openstreetmap.org/export/embed.html?bbox='.($destination->longitude - 0.08).'%2C'.($destination->latitude - 0.05).'%2C'.($destination->longitude + 0.08).'%2C'.($destination->latitude + 0.05).'&layer=mapnik&marker='.$destination->latitude.'%2C'.$destination->longitude
@@ -52,8 +52,8 @@
 <main>
     <x-site.page-hero id="destination-title" photo="explore-place.hero" :credit="$cover ? $destination->cover_image_alt : null" :own="$cover ?? \App\Services\Content\PagePhotos::place($destination->slug)" :own-alt="$destination->cover_image_alt ?: $name" :title="$name" :lead="$summary" :crumbs="[[__('Home'), route('home')], [__('Explore Bangladesh'), route('explore-bangladesh.index')]]">
         <x-slot:pills>
-            @if($destination->categoryLabel())<a class="v2-pill v2-pill-light" href="{{ route('explore-bangladesh.index', ['category' => $destination->category]) }}">{{ $destination->categoryLabel() }}</a>@endif
-            @if($destination->region)<span class="v2-pill v2-pill-light">{{ __($destination->region) }}</span>@endif
+            @if($destination->categoryLabel())<a class="v2-pill" href="{{ route('explore-bangladesh.index', ['category' => $destination->category]) }}">{{ $destination->categoryLabel() }}</a>@endif
+            @if($destination->region)<span class="v2-pill">{{ __($destination->region) }}</span>@endif
         </x-slot:pills>
         <x-slot:actions>
             <a class="v2-btn v2-btn-red" href="#plan-trip">{{ __('Plan a trip to :place', ['place' => $name]) }}</a>
