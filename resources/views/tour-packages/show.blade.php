@@ -57,7 +57,7 @@
 <main>
     @if($preview)<p class="v2-notice" role="status">{{ __('Preview for staff. Visitors see this page only when the package is published.') }}</p>@endif
     <x-site.page-hero id="package-title" photo="tour-package.hero" :own="$cover" :own-alt="$place" :title="$title" :lead="$summary" :crumbs="[[__('Home'), route('home')], [__('Tour packages'), route('tour-packages.index')]]">
-        <x-slot:pills><span class="v2-pill v2-pill-light">{{ $package->lengthLabel() }}</span><span class="v2-pill v2-pill-light">{{ $place }}</span></x-slot:pills>
+        <x-slot:pills><span class="v2-pill">{{ $package->lengthLabel() }}</span><span class="v2-pill">{{ $place }}</span></x-slot:pills>
         @if($priceAdult)<p class="v2-package-price is-large"><strong>{{ $priceAdult }}</strong> <small>{{ __('per adult') }}</small></p>@endif
         <x-slot:actions>
             <a class="v2-btn v2-btn-red" href="#book">{{ __('Book or enquire') }}</a>
