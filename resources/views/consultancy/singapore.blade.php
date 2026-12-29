@@ -123,7 +123,7 @@
     @endpageblock
     @pageblocks('singapore')
 
-    <section class="v2-section v2-section-navy" aria-label="{{ __('Living cost and application') }}">
+    <section class="v2-section v2-section-band" aria-label="{{ __('Living cost and application') }}">
         <span id="consultation" class="v2-anchor" aria-hidden="true"></span>
         <div class="v2-shell v2-split v2-split-top">
             <div id="living-cost">
@@ -133,9 +133,9 @@
                         <caption class="sg-visually-hidden">{{ __('Monthly living cost (estimate)') }}</caption>
                         <tbody>@foreach($living as $row)<tr><th scope="row">{{ $row['label'] }}</th><td>{{ $row['value'] }}</td></tr>@endforeach</tbody>
                     </table>
-                    <p class="v2-small v2-small-light">{{ __('Estimates only. Costs depend on your area, housing and lifestyle.') }}</p>
+                    <p class="v2-small">{{ __('Estimates only. Costs depend on your area, housing and lifestyle.') }}</p>
                 @else
-                    <p class="v2-lead-light">{{ __('Living costs depend on your area, housing and lifestyle. Your consultant gives you a written monthly estimate with your course shortlist.') }}</p>
+                    <p class="v2-lead">{{ __('Living costs depend on your area, housing and lifestyle. Your consultant gives you a written monthly estimate with your course shortlist.') }}</p>
                 @endif
             </div>
             <x-site.consultation-form destination="SG" source="singapore" anchor="apply" :title="__('Apply for a free consultation')" :qualification="true" />

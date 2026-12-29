@@ -158,7 +158,7 @@
             @if($costs->isNotEmpty())
             <div id="costs" data-section="costs">
                 <h2 class="v2-h2">{{ __('Costs (estimate)') }}</h2>
-                <table class="v2-living v2-living-light">
+                <table class="v2-living">
                     <caption class="sg-visually-hidden">{{ __('Costs (estimate)') }}</caption>
                     <tbody>@foreach($costs as $cost)<tr><th scope="row">{{ $cost['item']->localized('title') }}@if($cost['item']->localized('body'))<br><small>{{ $cost['item']->localized('body') }}</small>@endif</th><td>{{ $cost['amount'] }}@if($cost['bdt'])<br><small>≈ {{ $cost['bdt'] }}</small>@endif @include('consultancy.partials.source', ['item' => $cost['item']])</td></tr>@endforeach</tbody>
                 </table>
@@ -209,11 +209,11 @@
     @endif
     @pageblocks('study-destination')
 
-    <section class="v2-section v2-section-navy" aria-label="{{ __('Apply') }}">
+    <section class="v2-section v2-section-band" aria-label="{{ __('Apply') }}">
         <div class="v2-shell v2-split v2-split-top">
             <div>
                 <h2 class="v2-h2">{{ __('Plan your studies in :country', $names) }}</h2>
-                <p class="v2-lead-light">{{ __('Tell us your results and budget. A consultant checks the entry requirements for your course and explains the visa steps and costs in writing.') }}</p>
+                <p class="v2-lead">{{ __('Tell us your results and budget. A consultant checks the entry requirements for your course and explains the visa steps and costs in writing.') }}</p>
             </div>
             <x-site.consultation-form :destination="$study['code']" source="study-destination" anchor="apply" :title="__('Apply for a free consultation')" :qualification="true" />
         </div>
